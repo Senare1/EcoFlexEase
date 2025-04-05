@@ -1,0 +1,105 @@
+
+/* Style général du modal */*/
+.modal-dialog {
+  max-width: 1000px; /* Largeur maximale pour un design large **/
+  width: 1000px; /* S'adapte à la taille du contenu **/
+  margin: auto; /* Centre le modal horizontalement et verticalement **/
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 60px); /* Assure un espacement en haut et en bas **/
+}
+
+.modal-content {
+  min-width: 800px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  max-height: 90vh; /* Limite la hauteur pour éviter de dépasser l'écran */
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  background-color: #007bff;
+  color: white;
+  border-bottom: 1px solid #ddd;
+  padding: 16px 24px;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+
+.modal-title {
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.modal-body {
+  min-width: auto;
+  padding: 24px;
+  overflow-y: auto; /* Permet le défilement si le contenu dépasse **/
+  flex-grow: 1; /* Prend tout l'espace disponible **/
+}
+
+.modal-footer {
+  border-top: 1px solid #ddd;
+  padding: 8px;
+  justify-content: space-between;
+}
+
+/* DualListBox CSS */
+.dual-listbox {
+  padding: 20px;
+  border: 1px solid #007bff;
+  border-radius: 8px;
+  background-color: #f8f9fa;
+}
+
+.dual-listbox legend {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #007bff;
+  margin-bottom: 10px;
+}
+
+.listbox {
+  padding: 16px;
+  border: 2px dashed #ccc;
+  border-radius: 8px;
+  background-color: #ffffff;
+  min-height: 300px;
+  transition: border-color 0.3s ease;
+}
+
+.listbox ul {
+  list-style-type: none;
+  padding: 0;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.listbox ul::-webkit-scrollbar {
+  width: 8px;
+}
+
+.listbox ul::-webkit-scrollbar-thumb {
+  background-color: #007bff;
+  border-radius: 4px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .modal-dialog {
+    max-width: 100%; /* Utilise tout l'espace disponible **/
+    margin: 10px;
+  }
+
+  .modal-content {
+    min-width: 250px;
+  }
+  .listbox {
+    min-height: 250px;
+  }
+}
+
+

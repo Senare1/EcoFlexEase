@@ -1,0 +1,99 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap");
+@import url("https://fonts.googleapis.com/css?family=Montserrat:400,500,600,700");
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.not_found_container {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: "Poppins", sans-serif;
+  position: relative;
+  text-align: center;
+}
+
+.not_found_cog-wheel1,
+.not_found_cog-wheel2 {
+  transform: scale(0.7);
+}
+
+.not_found_cog1,
+.not_found_cog2 {
+  width: 40vmin;
+  height: 40vmin;
+  border-radius: 50%;
+  border: 6vmin solid #f3c623;
+  position: relative;
+}
+
+.not_found_cog2 {
+  border: 6vmin solid #4f8a8b;
+}
+
+.not_found_top,
+.not_found_down,
+.not_found_left,
+.not_found_right,
+.not_found_left-top,
+.not_found_left-down,
+.not_found_right-top,
+.not_found_right-down {
+  width: 10vmin;
+  height: 10vmin;
+  background-color: #f3c623;
+  position: absolute;
+}
+
+.not_found_cog2 .not_found_top,
+.not_found_cog2 .not_found_down,
+.not_found_cog2 .not_found_left,
+.not_found_cog2 .not_found_right,
+.not_found_cog2 .not_found_left-top,
+.not_found_cog2 .not_found_left-down,
+.not_found_cog2 .not_found_right-top,
+.not_found_cog2 .not_found_right-down {
+  background-color: #4f8a8b;
+}
+
+.not_found_top { top: -14vmin; left: 9vmin; }
+.not_found_down { bottom: -14vmin; left: 9vmin; }
+.not_found_left { left: -14vmin; top: 9vmin; }
+.not_found_right { right: -14vmin; top: 9vmin; }
+
+.not_found_left-top { transform: rotateZ(-45deg); left: -8vmin; top: -8vmin; }
+.not_found_left-down { transform: rotateZ(45deg); left: -8vmin; top: 25vmin; }
+.not_found_right-top { transform: rotateZ(45deg); right: -8vmin; top: -8vmin; }
+.not_found_right-down { transform: rotateZ(-45deg); right: -8vmin; top: 25vmin; }
+
+.not_found_cog2 {
+  position: relative;
+  left: -10.2vmin;
+  bottom: 10vmin;
+}
+
+.not_found_h1 {
+  color: #142833;
+}
+
+.not_found_first-four,
+.not_found_second-four {
+  font-size: 40vmin;
+}
+
+.not_found_first-four { position: relative; left: 6vmin; }
+.not_found_second-four { position: relative; right: 18vmin; z-index: -1; }
+
+.not_found_wrong-para {
+  font-family: "Montserrat", sans-serif;
+  position: absolute;
+  bottom: 15vmin;
+  padding: 3vmin 12vmin 3vmin 3vmin;
+  font-weight: 600;
+  color: #092532;
+}
