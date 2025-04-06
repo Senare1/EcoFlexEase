@@ -3,7 +3,7 @@ const admin = [
     name:"adminDashobard",
     label:"Dashboard",
     icon:"fas fa-tachometer-alt",
-    link:'/admin/dash',
+    link:'/admins/dash',
   },
   
   {
@@ -20,7 +20,7 @@ const admin = [
       label: 'Agents',
       icon: 'fas fa-users',
       children: [
-        { label: 'Tous', link: '/admin/all_users', icon: 'fas fa-th' },
+        { label: 'Tous', link: '/admins/users/all', icon: 'fas fa-th' },
       ],
     },
     {

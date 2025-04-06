@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom';
 import Select from 'react-select';
 import Swal from 'sweetalert2';
 import api from '../../../services/api';
+import useGrantingStore from './GrantingStore';
 
 const beneficiaryTypeOptions = [
   { key: "offices", label: "Bureau" },
@@ -58,6 +59,15 @@ const GrantingCUModal = ({ isOpen, onClose, resource = null, material = null }) 
     granting_motive_id: ""
   });
   
+  const {
+    resources,
+    sub_resources,
+    selected,
+    fetchResources,
+    createResource,
+    updateResource,
+  } = useGrantingStore();
+
   const [errors, setErrors] = useState({});
   const [beneficiaryOptions, setBeneficiaryOptions] = useState([]);
   const [grantingMotives, setGrantingMotives] = useState([]);
@@ -207,8 +217,8 @@ const GrantingCUModal = ({ isOpen, onClose, resource = null, material = null }) 
         beneficiary_type: formData.beneficiaryType,
         material_id: formData.material_id,
         granting_date: formData.granting_date,
-        endGrantingDate: formData.expire_date,
-        motive_id: formData.granting_motive_id
+        expire_date: formData.expire_date,
+        granting_motive_id: formData.granting_motive_id
       };
 
       let response;
@@ -226,6 +236,7 @@ const GrantingCUModal = ({ isOpen, onClose, resource = null, material = null }) 
           title: 'Succès',
           text: resource ? 'Octroi mis à jour avec succès' : 'Octroi créé avec succès'
         });
+        fetchResources()
         onClose(true); // Indique un succès pour rafraîchir les données
       }
     } catch (error) {
@@ -286,7 +297,7 @@ const GrantingCUModal = ({ isOpen, onClose, resource = null, material = null }) 
                   onChange={(selectedOption) => 
                     setFormData({...formData, material_id: selectedOption?.value || ""})
                   }
-                  value={materials.find(m => m.id === formData.material_id)}
+                  // value={materials.find(m => m.id === formData.material_id)}
                   classNamePrefix="select"
                   placeholder="Sélectionner le matériel"
                   isSearchable={true}
@@ -344,7 +355,7 @@ const GrantingCUModal = ({ isOpen, onClose, resource = null, material = null }) 
                   onChange={(selectedOption) => 
                     setFormData({...formData, beneficiaryId: selectedOption?.value || ""})
                   }
-                  value={beneficiaryOptions.find(b => b.id === formData.beneficiaryId)}
+                  // value={beneficiaryOptions.find(b => b.id === formData.beneficiaryId)}
                   classNamePrefix="select"
                   placeholder="Sélectionner le bénéficiaire"
                   isSearchable={true}
@@ -408,7 +419,7 @@ const GrantingCUModal = ({ isOpen, onClose, resource = null, material = null }) 
                   onChange={(selectedOption) => 
                     setFormData({...formData, granting_motive_id: selectedOption?.value || ""})
                   }
-                  value={grantingMotives.find(m => m.id === formData.granting_motive_id)}
+                  // value={grantingMotives.find(m => m.id === formData.granting_motive_id)}
                   classNamePrefix="select"
                   placeholder="Sélectionner le motif"
                   isSearchable={true}
