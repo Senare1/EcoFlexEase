@@ -1,0 +1,165 @@
+<?php
+
+namespace App\Http\Controllers\Inventaires;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Inventaires\InventoryRequest;
+use App\Http\Resources\Inventaires\InventoryResource;
+use App\Http\Resources\Materiels\MaterialResource;
+use App\Models\Inventaires\Inventory;
+use App\Models\Materiels\Agency;
+use App\Models\Materiels\Material;
+use App\Models\Materiels\Office;
+use App\Models\Materiels\Partition;
+use App\Models\Utilisateurs\User;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+
+class InventoryController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        // $user = Auth::user();
+        // if(!$user) return response()->json(["status"=>false,"inventories"=>[]]);
+
+        return response()->json([
+            "status"=>true,
+            "message"=>"Succès.",
+            "inventories"=>InventoryResource::collection(Inventory::all()),
+        ]);
+    }
+
+    /**
+     * Retourne le modèle d'occupant en fonction du type
+     */
+    public function occupant_model($occupant_type)
+    {
+        return match($occupant_type){
+            "offices" => Office::class,
+            "agencies" => Agency::class,
+            "partitions" => Partition::class,
+            "users" => User::class,
+            default => null
+        };
+    }
+
+    public function store(InventoryRequest $request)
+    {
+        $user = Auth::user();
+
+        if (!in_array(strtolower($user->role->name), ["chef d'inventaire", "chef inventoriste", "inventoriste"])) {
+            return response()->json(["status" => false, "message" => "Vous n'êtes pas autorisé"], 401);
+        }
+
+        $material = Material::find($request->material_id);
+        if($material) {
+            $last_inventory = $material->inventories()->where("is_actual", true)->first();
+            if ($last_inventory) {
+                $last_inventory->update([
+                    "is_actual" => false
+                ]);
+            }
+
+            $inventory = Inventory::create([
+                "inventory_date" => $request->inventory_date,
+                "material_id" => $request->material_id,
+                "occupant_id" => $request->occupant_id ?? null,
+                "occupant_type" => $request->occupant_type ?? null,
+                "inventor_id" => $user?->id,
+                "inventory_session_id" => $request->inventory_session_id,
+                "material_status" => $request->material_status,
+                "material_state" => $request->material_state,
+                "observation" => $request->observation,
+                "material_label" => $request->material_label,
+                "material_model" => $request->material_model,
+                "material_acquiry_date" => $request->material_acquiry_date,
+                "material_acquiry_value" => $request->material_acquiry_value,
+                "code_immobilisation" => $request->code_immobilisation,
+                "material_localisation" => $request->material_localisation,
+                "material_description" => $request->material_description,
+                "material_designation_name" => $request->material_designation_name,
+                "is_actual" => true,
+            ]);
+
+            if($inventory) {
+
+                $images = ['material_image_top', 'material_image_down', 'material_image_left', 'material_image_right'];
+                foreach ($images as $image) {
+                    if ($request->hasFile($image)) {
+                        $fileName = "inventaire_de_materiel_du_".$image .'_' . Carbon::now()->format('Y_m_d_H_i_s') . "." . $request->file($image)->extension();
+                        $path = $request->file($image)->storeAs('storage/inventories', $fileName);
+                        $inventory->$image = str_replace('public/', 'storage/', $path);
+                    }
+                }
+                $inventory->save();
+
+                return response()->json([
+                    "status" => true,
+                    "message" => "Inventaire créé avec succès.",
+                    "inventory" => new InventoryResource($inventory),
+                ]);
+            }
+
+        }
+    }
+
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Inventory $inventory)
+    {
+        $inventory->load("material");
+
+        return response()->json([
+            "status"=>true,
+            "message"=>"Succès.",
+            "inventory"=>new InventoryResource($inventory),
+            "material"=>new MaterialResource($inventory->material)
+        ]);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(InventoryRequest $request, Inventory $inventory)
+    {
+        $inventory->update($request->validated());
+        return response()->json([
+            "status"=>true,
+            "message"=>"Inventaire mis à jour avec succès.",
+            "inventory"=>new InventoryResource($inventory),
+        ]);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Inventory $inventory)
+    {
+        // Tableau des attributs d'image
+        $imageAttributes = ['material_image_top', 'material_image_down', 'material_image_left', 'material_image_right'];
+
+        // Parcourir les attributs d'image et supprimer les fichiers correspondants
+        foreach ($imageAttributes as $attribute) {
+            $imagePath = $inventory->$attribute;
+
+            // Vérifier si le chemin d'image existe et supprimer le fichier
+            if ($imagePath && Storage::exists($imagePath)) {
+                Storage::delete($imagePath);
+            }
+        }
+
+        Inventory::onlyTrashed()->forceDelete();
+        $inventory->forceDelete();
+
+        return response()->json([
+            "status"=>true,
+            "message"=>"Inventaire retirée avec succès.",
+        ],204);
+    }
+}
