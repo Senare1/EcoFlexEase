@@ -65,7 +65,7 @@ const Home = () => {
         {menuItems.map((item, index) => (
           <div 
             key={index} 
-            className="col-xl-3 col-lg-4 col-md-6 col-sm-6"
+            className="col-xl-4 col-lg-4 col-md-6 col-sm-6"
           >
             <div 
               className={`card h-100 border-0 shadow-sm hover-scale transition-all ${activeCard === index ? 'border-2 border-primary' : ''}`}
