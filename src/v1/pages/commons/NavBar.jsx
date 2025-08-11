@@ -1,154 +1,302 @@
-import React, { useState } from 'react'
-import { Link } from 'react-router-dom';
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
 
 const NavBar = () => {
-    const [activeMenu, setActiveMenu] = useState(null);
+  const [activeMenu, setActiveMenu] = useState(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-    const toggleMenu = (menu) => {
-        setActiveMenu(activeMenu === menu ? null : menu);
-    };
+  const toggleMenu = (menu) => {
+    setActiveMenu(activeMenu === menu ? null : menu);
+  };
 
-    const user = { unom: "John", uprenom: "Doe" }; // Example user data, replace with actual user state
+  const toggleMobileMenu = () => {
+    setMobileMenuOpen(!mobileMenuOpen);
+  };
 
-    return (
-        <nav className="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
-            <div className="container-fluid">
-                {/* Logo à gauche */}
-                <Link className="navbar-brand me-5" to="/gesflo/home">
-                    <img
-                        src="images/vehicule_assure.jpeg"
-                        alt="Ap"
-                        width="40"
-                        height="40"
-                        className="d-inline-block align-top rounded-circle"
-                    />
-                    <span className="ms-2 d-none d-md-inline">GesFlo</span>
-                </Link>
+  const user = { unom: "John", uprenom: "Doe" };
 
-                {/* Bouton toggle pour mobile */}
-                <button
-                    className="navbar-toggler"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#navbarContent"
-                    aria-controls="navbarContent"
-                    aria-expanded="false"
-                    aria-label="Toggle navigation"
-                >
-                    <span className="navbar-toggler-icon"></span>
-                </button>
+  return (
+    <nav className="navbar navbar-expand-lg navbar-dark bg-primary">
+      <div className="container-fluid px-3 px-md-4">
+        {/* Logo avec texte visible */}
+        <Link
+          className="navbar-brand d-flex align-items-center me-4"
+          to="/gesflo/home"
+          style={{ minWidth: "160px" }}
+        >
+          <img
+            src="images/vehicule_assure.jpeg"
+            alt="Logo GesFlo"
+            width="40"
+            height="40"
+            className="d-inline-block align-top rounded-circle me-2 border border-2 border-white"
+          />
+          <span className="font-weight-bold d-none d-sm-inline">GesFlo</span>
+        </Link>
 
-                {/* Contenu de la navbar */}
-                <div className="collapse navbar-collapse" id="navbarContent">
-                    <ul className="navbar-nav me-auto mb-2 mb-lg-0">
-                        {/* Menu principal avec sous-menus */}
-                        <li
-                            className="nav-item "
-                            onMouseEnter={() => toggleMenu('accueil')}
-                            onMouseLeave={() => toggleMenu(null)}
-                        >
-                            <Link
-                                className="nav-link "
-                                to="/gesflo/home"
-                            >
-                                <i class="bi bi-house me-2"></i>Accueil
-                            </Link>
-                        </li>
-                        <li className="nav-item">
-                            <Link
-                                className="nav-link "
-                                to="/gesflo/wallet-analyse"
-                            >
-                                <i class="bi bi-graph-up-arrow me-2"></i>Analyse du portefeuille
-                            </Link>
-                        </li>
-                        <li className="nav-item">
-                            <Link
-                                className="nav-link "
-                                to="/gesflo/situation-financiere"
-                            >
-                                <i class="bi bi-graph-up-arrow me-2"></i>Situation financière
-                            </Link>
-                        </li>
-                        <li className="nav-item">
-                            <Link
-                                className="nav-link "
-                                to="/gesflo/correspondance"
-                            >
-                                <i class="bi bi-graph-up-arrow me-2"></i>Correspondance
-                            </Link>
-                        </li>
+        {/* Bouton toggle mobile amélioré */}
+        <button
+          className="navbar-toggler border-0 py-2"
+          type="button"
+          onClick={toggleMobileMenu}
+          aria-expanded={mobileMenuOpen}
+          aria-label="Toggle navigation"
+        >
+          <span className="navbar-toggler-icon"></span>
+        </button>
 
-                        <li className="nav-item">
-                            <Link className="nav-link" to="/gesflo/statistics">
-                                <i class="bi bi-graph-up-arrow me-2"></i> Statisitiques
-                            </Link>
-                        </li>
-                    </ul>
+        {/* Contenu principal de la navbar */}
+        <div
+          className={`collapse navbar-collapse ${mobileMenuOpen ? "show" : ""}`}
+          id="navbarContent"
+        >
+          <ul className="navbar-nav me-auto">
+            {/* Items de menu avec icônes appropriées */}
+            <li
+              className="nav-item "
+              onMouseEnter={() => toggleMenu("accueil")}
+              onMouseLeave={() => toggleMenu(null)}
+            >
+              <Link className="nav-link " to="/gesflo/home">
+                <i class="bi bi-house me-2"></i>Accueil
+              </Link>
+            </li>
 
-                    {/* Partie droite de la navbar */}
-                    <div className="d-flex align-items-center">
-                        {/* Icône d'alarme avec dropdown */}
-                        <div className="dropdown me-3">
-                            <button
-                                className="btn btn-light position-relative border-0"
-                                id="alarmDropdown"
-                                data-bs-toggle="dropdown"
-                                aria-expanded="false"
-                            >
-                                <i className="bi bi-bell-fill"></i>
-                                <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                                    3
-                                </span>
-                            </button>
-                            <ul className="dropdown-menu dropdown-menu-end" aria-labelledby="alarmDropdown">
-                                <li><h6 className="dropdown-header">Notifications</h6></li>
-                                <li><Link className="dropdown-item" to="#">Nouveau message</Link></li>
-                                <li><Link className="dropdown-item" to="#">Mise à jour disponible</Link></li>
-                                <li><hr className="dropdown-divider" /></li>
-                                <li><Link className="dropdown-item" to="#">Voir toutes</Link></li>
-                            </ul>
-                        </div>
+            <li className="nav-item mx-1">
+              <Link
+                className="nav-link d-flex align-items-center py-2 px-3"
+                to="/gesflo/wallet-analyse"
+              >
+                <i
+                  className="bi bi-pie-chart me-2"
+                  style={{ fontSize: "1.1rem" }}
+                ></i>
+                <span>Analyse du portefeuille</span>
+              </Link>
+            </li>
 
-                        {/* Profil avec dropdown */}
-                        <div className="dropdown">
-                            <button
-                                className="btn btn-light dropdown-toggle d-flex align-items-center"
-                                id="profileDropdown"
-                                data-bs-toggle="dropdown"
-                                aria-expanded="false"
-                            >
-                                <img
-                                    src="images/vehicule_assure.jpeg"
-                                    alt="Profile"
-                                    width="32"
-                                    height="32"
-                                    className="rounded-circle me-2"
-                                />
-                                <span className="d-none d-md-inline">John Doe</span>
-                            </button>
-                            <ul className="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
-                                <Link to="/profile" className='dropdown-item' >
-                                    <span style={{ fontWeight: 'bold', color: 'green' }}>
-                                        <i className="bi bi-person me-2"></i> {user ? `${user.unom} ${user.uprenom}` : "Profil"}
-                                    </span>
-                                </Link>
-                                <li><Link className="dropdown-item" to="/about">
-                                    <i className="bi bi-globe me-2"></i>
-                                    A propos
-                                </Link>
-                                </li>
-                                <li><hr className="dropdown-divider" /></li>
-                                <li><Link className="dropdown-item text-danger" onClick={() => {}}>
-                                    <i className="bi bi-box-arrow-right me-2 text-danger"></i>
-                                    Déconnexion</Link></li>
-                            </ul>
-                        </div>
+            <li className="nav-item mx-1">
+              <Link
+                className="nav-link d-flex align-items-center py-2 px-3"
+                to="/gesflo/situation-financiere"
+              >
+                <i
+                  className="bi bi-cash-coin me-2"
+                  style={{ fontSize: "1.1rem" }}
+                ></i>
+                <span>Situation financière</span>
+              </Link>
+            </li>
+
+            <li className="nav-item mx-1">
+              <Link
+                className="nav-link d-flex align-items-center py-2 px-3"
+                to="/gesflo/correspondance"
+              >
+                <i
+                  className="bi bi-envelope me-2"
+                  style={{ fontSize: "1.1rem" }}
+                ></i>
+                <span>Correspondance</span>
+              </Link>
+            </li>
+
+            <li className="nav-item mx-1">
+              <Link
+                className="nav-link d-flex align-items-center py-2 px-3"
+                to="/gesflo/statistics"
+              >
+                <i
+                  className="bi bi-bar-chart me-2"
+                  style={{ fontSize: "1.1rem" }}
+                ></i>
+                <span>Statistiques</span>
+              </Link>
+            </li>
+          </ul>
+
+          {/* Section utilisateur et notifications */}
+          <div className="d-flex align-items-center ms-lg-3 mt-3 mt-lg-0">
+            {/* Notifications */}
+            <div className="dropdown me-2 me-lg-3">
+              <button
+                className="btn btn-link text-white position-relative p-2"
+                id="alarmDropdown"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                <i className="bi bi-bell" style={{ fontSize: "1.3rem" }}></i>
+                <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                  3<span className="visually-hidden">Notifications</span>
+                </span>
+              </button>
+              <ul
+                className="dropdown-menu dropdown-menu-end border-0 shadow"
+                aria-labelledby="alarmDropdown"
+                style={{ minWidth: "280px" }}
+              >
+                <li>
+                  <h6 className="dropdown-header d-flex justify-content-between">
+                    <span>Notifications</span>
+                    <small className="text-primary">3 nouvelles</small>
+                  </h6>
+                </li>
+                <li>
+                  <Link className="dropdown-item py-2" to="#">
+                    <div className="d-flex">
+                      <i className="bi bi-chat-text-fill text-primary me-2"></i>
+                      <div>
+                        <div>Nouveau message</div>
+                        <small className="text-muted">Il y a 5 min</small>
+                      </div>
                     </div>
-                </div>
+                  </Link>
+                </li>
+                <li>
+                  <Link className="dropdown-item py-2" to="#">
+                    <div className="d-flex">
+                      <i className="bi bi-download text-primary me-2"></i>
+                      <div>
+                        <div>Mise à jour disponible</div>
+                        <small className="text-muted">Il y a 1 heure</small>
+                      </div>
+                    </div>
+                  </Link>
+                </li>
+                <li>
+                  <hr className="dropdown-divider my-1" />
+                </li>
+                <li>
+                  <Link
+                    className="dropdown-item text-center text-primary py-2"
+                    to="#"
+                  >
+                    Voir toutes
+                  </Link>
+                </li>
+              </ul>
             </div>
-        </nav>
-    )
-}
 
-export default NavBar
+            {/* Profil utilisateur */}
+            <div className="dropdown">
+              <button
+                className="btn btn-link text-white dropdown-toggle d-flex align-items-center p-0"
+                id="profileDropdown"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                <div className="position-relative me-2">
+                  <img
+                    src="images/logo.png"
+                    alt="Profile"
+                    width="36"
+                    height="36"
+                    className="rounded-circle border border-2 border-white"
+                  />
+                  <span className="position-absolute bottom-0 end-0 p-1 bg-success border border-2 border-white rounded-circle"></span>
+                </div>
+                <span
+                  className="d-none d-lg-inline"
+                  style={{ fontWeight: "500" }}
+                >
+                  {user ? `${user.unom} ${user.uprenom}` : "Profil"}
+                </span>
+              </button>
+              <ul
+                className="dropdown-menu dropdown-menu-end border-0 shadow mt-2"
+                aria-labelledby="profileDropdown"
+                style={{ minWidth: "220px" }}
+              >
+                <li>
+                  <Link to="/profile" className="dropdown-item py-2">
+                    <i className="bi bi-person me-2"></i>
+                    Mon profil
+                  </Link>
+                </li>
+                <li>
+                  <Link className="dropdown-item py-2" to="/about">
+                    <i className="bi bi-info-circle me-2"></i>À propos
+                  </Link>
+                </li>
+                <li>
+                  <Link className="dropdown-item py-2" to="#">
+                    <i className="bi bi-gear me-2"></i>
+                    Paramètres
+                  </Link>
+                </li>
+                <li>
+                  <hr className="dropdown-divider my-1" />
+                </li>
+                <li>
+                  <Link
+                    className="dropdown-item py-2 text-danger"
+                    onClick={() => {}}
+                  >
+                    <i className="bi bi-box-arrow-right me-2"></i>
+                    Déconnexion
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Styles CSS pour améliorer l'apparence */}
+      <style>{`
+                .navbar {
+                    background-color: #2c3e50 !important;
+                    padding: 0.5rem 0;
+                }
+                
+                .navbar-brand {
+                    font-size: 1.25rem;
+                }
+                
+                .nav-link {
+                    color: rgba(255, 255, 255, 0.85) !important;
+                    font-weight: 500;
+                    transition: all 0.2s ease;
+                    border-radius: 4px;
+                }
+                
+                .nav-link:hover, .nav-link:focus {
+                    color: white !important;
+                    background-color: rgba(255, 255, 255, 0.1) !important;
+                }
+                
+                .dropdown-menu {
+                    border-radius: 8px;
+                }
+                
+                .dropdown-item {
+                    padding: 0.5rem 1rem;
+                    transition: all 0.2s ease;
+                }
+                
+                .dropdown-item:hover, .dropdown-item:focus {
+                    background-color: #f8f9fa !important;
+                }
+                
+                @media (max-width: 991.98px) {
+                    .navbar-collapse {
+                        padding: 1rem;
+                        background-color: #2c3e50;
+                        border-radius: 0 0 8px 8px;
+                        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                    }
+                    
+                    .nav-item {
+                        margin-bottom: 0.5rem;
+                    }
+                    
+                    .nav-link {
+                        padding: 0.75rem 1rem !important;
+                    }
+                }
+            `}</style>
+    </nav>
+  );
+};
+
+export default NavBar;
