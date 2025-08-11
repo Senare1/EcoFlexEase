@@ -16,9 +16,7 @@ const LayoutPage = () => {
       {/* Contenu principal */}
       <main className="flex-grow-1">
         {/* Le contenu de votre page ira ici */}
-        <div className="container-fluid ">
             {<Outlet />}
-        </div>
       </main>
 
       {/* Footer */}

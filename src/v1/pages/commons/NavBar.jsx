@@ -16,8 +16,8 @@ const NavBar = () => {
                 {/* Logo à gauche */}
                 <Link className="navbar-brand me-5" to="/gesflo/home">
                     <img
-                        src="images/logo192.png"
-                        alt="App Logo"
+                        src="images/vehicule_assure.jpeg"
+                        alt="Ap"
                         width="40"
                         height="40"
                         className="d-inline-block align-top rounded-circle"
@@ -119,7 +119,7 @@ const NavBar = () => {
                                 aria-expanded="false"
                             >
                                 <img
-                                    src="images/logo192.png"
+                                    src="images/vehicule_assure.jpeg"
                                     alt="Profile"
                                     width="32"
                                     height="32"
@@ -139,7 +139,7 @@ const NavBar = () => {
                                 </Link>
                                 </li>
                                 <li><hr className="dropdown-divider" /></li>
-                                <li><Link className="dropdown-item text-danger" to="/logout">
+                                <li><Link className="dropdown-item text-danger" onClick={() => {}}>
                                     <i className="bi bi-box-arrow-right me-2 text-danger"></i>
                                     Déconnexion</Link></li>
                             </ul>
