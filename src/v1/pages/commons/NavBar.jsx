@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import logo192 from '../../../../public/images/logo192.png'; // Assurez-vous que le chemin est correct
+import UserAvatar from "../../components/ui/UserAvatar";
 
 const NavBar = () => {
   const [activeMenu, setActiveMenu] = useState(null);
@@ -25,7 +27,7 @@ const NavBar = () => {
           style={{ minWidth: "160px" }}
         >
           <img
-            src="images/vehicule_assure.jpeg"
+            src={logo192}
             alt="Logo GesFlo"
             width="40"
             height="40"
@@ -126,7 +128,7 @@ const NavBar = () => {
                 aria-expanded="false"
               >
                 <i className="bi bi-bell" style={{ fontSize: "1.3rem" }}></i>
-                <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                <span className="position-absolute top-50 start-80 translate-middle badge rounded-pill bg-danger">
                   3<span className="visually-hidden">Notifications</span>
                 </span>
               </button>
@@ -180,27 +182,22 @@ const NavBar = () => {
             {/* Profil utilisateur */}
             <div className="dropdown">
               <button
-                className="btn btn-link text-white dropdown-toggle d-flex align-items-center p-0"
+                className="btn btn-link text-white d-flex align-items-center p-0"
                 id="profileDropdown"
                 data-bs-toggle="dropdown"
                 aria-expanded="false"
               >
-                <div className="position-relative me-2">
+                {logo192 ? <div className="position-relative me-2">
                   <img
-                    src="images/logo.png"
+                    src={logo192}
                     alt="Profile"
-                    width="36"
-                    height="36"
+                    width="40"
+                    height="40"
                     className="rounded-circle border border-2 border-white"
                   />
                   <span className="position-absolute bottom-0 end-0 p-1 bg-success border border-2 border-white rounded-circle"></span>
-                </div>
-                <span
-                  className="d-none d-lg-inline"
-                  style={{ fontWeight: "500" }}
-                >
-                  {user ? `${user.unom} ${user.uprenom}` : "Profil"}
-                </span>
+                </div> :
+               <UserAvatar user={user} />}
               </button>
               <ul
                 className="dropdown-menu dropdown-menu-end border-0 shadow mt-2"
