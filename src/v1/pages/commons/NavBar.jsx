@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import logo192 from '../../../../public/images/logo192.png'; // Assurez-vous que le chemin est correct
 import UserAvatar from "../../components/ui/UserAvatar";
+import logo192 from "../../../assets/images/logo192.png";
 
 const NavBar = () => {
   const [activeMenu, setActiveMenu] = useState(null);

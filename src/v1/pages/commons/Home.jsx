@@ -3,46 +3,54 @@ import { useState } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import '../../../assets/css/home.css'; // Assurez-vous que ce fichier contient les styles nécessaires
+import { Navigate, useNavigate } from 'react-router-dom';
 
 const Home = () => {
   const [activeCard, setActiveCard] = useState(null);
+  const navigate = useNavigate();
   
   const menuItems = [
     {
       title: "Tableau de bord",
       icon: "bi-speedometer2",
       color: "primary",
-      description: "Vue d'ensemble de vos activités et indicateurs clés"
+      description: "Vue d'ensemble de vos activités et indicateurs clés",
+      url:"/gesflo/dashboard"
     },
     {
       title: "Analyse du portefeuille",
       icon: "bi-pie-chart",
       color: "success",
-      description: "Analyse détaillée de vos investissements et actifs"
+      description: "Analyse détaillée de vos investissements et actifs",
+      url:"/gesflo/wallet-analyse"
     },
     {
       title: "Correspondance",
       icon: "bi-envelope",
       color: "info",
-      description: "Gérez vos échanges et communications"
+      description: "Gérez vos échanges et communications",
+      url:"/gesflo/correspondance"
     },
     {
       title: "Situation financière",
       icon: "bi-graph-up",
       color: "warning",
-      description: "Bilan complet de votre santé financière"
+      description: "Bilan complet de votre santé financière",
+      url:"/gesflo/situation-financiere"
     },
     {
       title: "Statistiques",
       icon: "bi-bar-chart",
       color: "danger",
-      description: "Données analytiques et tendances"
+      description: "Données analytiques et tendances",
+      url:"/gesflo/statistics"
     },
     {
       title: "Paramètres",
       icon: "bi-gear",
       color: "secondary",
-      description: "Personnalisez votre expérience utilisateur"
+      description: "Personnalisez votre expérience utilisateur",
+      url:"/gesflo/settings"
     }
   ];
 
@@ -66,11 +74,13 @@ const Home = () => {
           <div 
             key={index} 
             className="col-xl-4 col-lg-4 col-md-6 col-sm-6"
+            
           >
             <div 
-              className={`card h-100 border-0 shadow-sm hover-scale transition-all ${activeCard === index ? 'border-2 border-primary' : ''}`}
+              className={`card h-100 border border-3 shadow-sm hover-scale transition-all ${activeCard === index ? 'border-2 border-primary' : ''}`}
               onMouseEnter={() => setActiveCard(index)}
               onMouseLeave={() => setActiveCard(null)}
+              onClick={()=>navigate(item.url)}
             >
               <div className="card-body text-center p-4">
                 <div className={`icon-wrapper bg-${item.color}-subtle mb-4 mx-auto rounded-circle p-3`}>

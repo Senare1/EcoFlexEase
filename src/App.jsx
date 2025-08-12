@@ -12,8 +12,14 @@ import Home from './v1/pages/commons/Home'
 import WalletAnalyse from './v1/pages/commons/WalletAnalyse'
 import Statistics from './v1/pages/commons/Statistics'
 import AboutPage from './v1/pages/commons/AboutPage'
+import VehiculeAssurePage from './v1/pages/assurés/vehicules/VehiculeAssurePage'
+import VehiculeNonAssurePage from './v1/pages/assurés/vehicules/VehiculeNonAssurePage'
+import VehiculeNonRenouvelePage from './v1/pages/assurés/vehicules/VehiculeNonRenouvelePage'
+import AssureDashboard from './v1/pages/assurés/DashBoard'
+import Dashboard from './v1/pages/assurés/DashBoard'
 
 const App = () => {
+
   return (
     <Router>
       <Routes>
@@ -31,6 +37,11 @@ const App = () => {
           <Route path='statistics' element={<Statistics />} />
           <Route path='situation-financiere' element={<SituationFinanciere />} />
           <Route path='correspondance' element={<Correspondance />} />
+
+          <Route path="dashboard" element={<Dashboard />} />
+          <Route path="vehicules-assures" element={<VehiculeAssurePage />} />
+          <Route path="vehicules-non-assures" element={<VehiculeNonAssurePage />} />
+          <Route path="vehicules-non-renouveles" element={<VehiculeNonRenouvelePage />} />
         </Route>
       </Routes>
     </Router>
