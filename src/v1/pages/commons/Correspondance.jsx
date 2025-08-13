@@ -12,40 +12,45 @@ const Correspondance = () => {
   const menuItems = [
     {
       title: "Incorporation",
-      icon: "bi-speedometer2",
+      icon: "bi-truck", // Représente l'arrivée de véhicules
+      // Alternative: "bi-box-arrow-in-down" pour symboliser l'incorporation
       color: "primary",
-      description: "Vue d'ensemble de vos activités et indicateurs clés",
+      description: "Vue d'ensemble sur les incorporations de véhicule",
       url:"/gesflo/dashboard"
     },
     {
       title: "Retrait",
-      icon: "bi-pie-chart",
+      icon: "bi-box-arrow-right", // Symbole clair de retrait/sortie
+      // Alternative: "bi-truck-flatbed" pour les départs de véhicules
       color: "success",
-      description: "Analyse détaillée de vos investissements et actifs",
+      description: "Vue d'ensemble sur les retraits de véhicule",
       url:"/gesflo/wallet-analyse"
     },
     {
       title: "Renouvellement",
-      icon: "bi-envelope",
+      icon: "bi-arrow-repeat", // Icône de cycle/renouvellement
+      // Alternative: "bi-arrow-clockwise" pour insister sur le processus
       color: "info",
-      description: "Gérez vos échanges et communications",
+      description: "Vue d'ensemble sur les renouvellements d'assurance",
       url:"/gesflo/correspondance"
     },
     {
       title: "Transmission de courriers",
-      icon: "bi-graph-up",
+      icon: "bi-envelope-paper", // Spécifique aux courriers physiques
+      // Alternative: "bi-send" pour l'envoi numérique
       color: "warning",
-      description: "Bilan complet de votre santé financière",
+      description: "Bilan complet sur les courriers",
       url:"/gesflo/situation-financiere"
     },
     {
-      title: "Declaration de sinistre",
-      icon: "bi-bar-chart",
+      title: "Déclaration de sinistre",
+      icon: "bi-exclamation-octagon", // Alerte sinistre
+      // Alternative: "bi-file-earmark-medical" pour un aspect déclaration formelle
       color: "danger",
-      description: "Données analytiques et tendances",
+      description: "Bilan sur les sinistres déclarés",
       url:"/gesflo/statistics"
     }
-  ];
+];
 
 
   return (
@@ -54,10 +59,10 @@ const Correspondance = () => {
       <div className="row mb-5">
         <div className="col-12 text-center">
           <h1 className="display-5 fw-bold text-primary mb-3 animate__animated animate__fadeIn">
-            Bienvenue sur votre espace
+            Espace correspondances
           </h1>
           <p className="lead text-muted">
-            Sélectionnez un module pour commencer
+       
           </p>
         </div>
       </div>
@@ -97,7 +102,7 @@ const Correspondance = () => {
       </div>
 
       {/* Quick Stats Section (Optional) */}
-      <div className="row mt-5 pt-4 animate__animated animate__fadeInUp">
+      {/* <div className="row mt-5 pt-4 animate__animated animate__fadeInUp">
         <div className="col-12">
           <div className="card shadow-sm border-0">
             <div className="card-body p-4">
@@ -126,7 +131,7 @@ const Correspondance = () => {
             </div>
           </div>
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };

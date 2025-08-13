@@ -12,19 +12,19 @@ const SituationFinanciere = () => {
   const menuItems = [
     {
       title: "Solde compte primes",
-      icon: "bi-car",
+      icon: "bi-wallet2", // Icône de portefeuille (représente un solde financier)
       color: "primary",
-      description: "Vue d'ensemble de vos activités et indicateurs clés",
-      url:"/gesflo/solde-compte-primes"
+      description: "Vue d'ensemble sur votre solde prime",
+      url: "/gesflo/solde-compte-primes"
     },
     {
       title: "Solde par avenant",
-      icon: "bi-car",
+      icon: "bi-file-earmark-text", // Icône de document (pour un avenant/modification)
       color: "success",
-      description: "Analyse détaillée de vos investissements et actifs",
-      url:"/gesflo/solde-par-avenant"
-    },
-  ];
+      description: "Vue d'ensemble sur votre solde par avenant",
+      url: "/gesflo/solde-par-avenant"
+    }
+];;
 
   return (
     <div className="container-fluid py-5">
@@ -32,7 +32,7 @@ const SituationFinanciere = () => {
       <div className="row mb-5">
         <div className="col-12 text-center">
           <h1 className="display-5 fw-bold text-primary mb-3 animate__animated animate__fadeIn">
-            Votre santé financière
+            Espace santé financière
           </h1>
           {/* <p className="lead text-muted">
             Sélectionnez un module pour commencer
@@ -74,7 +74,7 @@ const SituationFinanciere = () => {
       </div>
 
       {/* Quick Stats Section (Optional) */}
-      <div className="row mt-5 pt-4 animate__animated animate__fadeInUp">
+      {/* <div className="row mt-5 pt-4 animate__animated animate__fadeInUp">
         <div className="col-12">
           <div className="card shadow-sm border-0">
             <div className="card-body p-4">
@@ -103,7 +103,7 @@ const SituationFinanciere = () => {
             </div>
           </div>
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };

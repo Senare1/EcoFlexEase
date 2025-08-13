@@ -103,7 +103,7 @@ const Home = () => {
       </div>
 
       {/* Quick Stats Section (Optional) */}
-      <div className="row mt-5 pt-4 animate__animated animate__fadeInUp">
+      {/* <div className="row mt-5 pt-4 animate__animated animate__fadeInUp">
         <div className="col-12">
           <div className="card shadow-sm border-0">
             <div className="card-body p-4">
@@ -132,7 +132,7 @@ const Home = () => {
             </div>
           </div>
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };

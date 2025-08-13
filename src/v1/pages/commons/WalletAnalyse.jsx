@@ -11,48 +11,48 @@ const WalletAnalyse = () => {
   
   const menuItems = [
     {
-      title: "Vehicules assurés",
-      icon: "bi-car",
-      color: "primary",
-      description: "Vue d'ensemble de vos activités et indicateurs clés",
-      url:"/gesflo/vehicules-assures"
-    },
-    {
-      title: "Vehicules non assurés",
-      icon: "bi-car",
+      title: "Véhicules assurés",
+      icon: "bi-shield-check", // Icône de protection/assurance
       color: "success",
-      description: "Analyse détaillée de vos investissements et actifs",
-      url:"/gesflo/vehicules-non-assures"
+      description: "Vue d'ensemble des véhicules assurés",
+      url: "/gesflo/vehicules-assures"
     },
     {
-      title: "Vehiucules non renouvelés",
-      icon: "bi-car",
-      color: "info",
-      description: "Gérez vos échanges et communications",
-      url:"/gesflo/vehicules-non-renouveles"
+      title: "Véhicules non assurés",
+      icon: "bi-car-front", // Icône de véhicule sans bouclier (non assuré)
+      color: "danger",
+      description: "Vue d'ensemble des véhicules non assurés",
+      url: "/gesflo/vehicules-non-assures"
+    },
+    {
+      title: "Véhicules non renouvelés",
+      icon: "bi-calendar-x", // Icône de calendrier avec une croix (expiration)
+      color: "warning",
+      description: "Vue d'ensemble des véhicules non renouvelés",
+      url: "/gesflo/vehicules-non-renouveles"
     },
     {
       title: "Sinistres en cours",
-      icon: "bi-graph-up",
+      icon: "bi-exclamation-triangle", // Icône d'alerte/avertissement
       color: "warning",
-      description: "Bilan complet de votre santé financière",
-      url:"/gesflo/sinistres-en-cours"
+      description: "Bilan complet sur les sinistres en cours",
+      url: "/gesflo/sinistres-en-cours"
     },
     {
-      title: "Sinistres par vehicule",
-      icon: "bi-bar-chart",
-      color: "danger",
-      description: "Données analytiques et tendances",
-      url:"/gesflo/sinistres-par-vehicule"
+      title: "Sinistres par véhicule",
+      icon: "bi-car-front-fill", // Icône de véhicule remplie + statistiques
+      color: "info",
+      description: "Bilan complet sur les sinistres par véhicule",
+      url: "/gesflo/sinistres-par-vehicule"
     },
     {
       title: "Sinistres par conducteur",
-      icon: "bi-gear",
+      icon: "bi-person-badge", // Icône de profil conducteur
       color: "secondary",
-      description: "Personnalisez votre expérience utilisateur",
-      url:"/gesflo/sinistres-par-conducteur"
+      description: "Bilan complet sur les sinistres par conducteur",
+      url: "/gesflo/sinistres-par-conducteur"
     }
-  ];
+];
 
   return (
     <div className="container-fluid py-5">
@@ -60,7 +60,7 @@ const WalletAnalyse = () => {
       <div className="row mb-5">
         <div className="col-12 text-center">
           <h1 className="display-5 fw-bold text-primary mb-3 animate__animated animate__fadeIn">
-            Bienvenue sur votre portefeuille
+         Espace portefeuille
           </h1>
           {/* <p className="lead text-muted">
             Sélectionnez un module pour commencer
@@ -102,7 +102,7 @@ const WalletAnalyse = () => {
       </div>
 
       {/* Quick Stats Section (Optional) */}
-      <div className="row mt-5 pt-4 animate__animated animate__fadeInUp">
+      {/* <div className="row mt-5 pt-4 animate__animated animate__fadeInUp">
         <div className="col-12">
           <div className="card shadow-sm border-0">
             <div className="card-body p-4">
@@ -131,7 +131,7 @@ const WalletAnalyse = () => {
             </div>
           </div>
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };
