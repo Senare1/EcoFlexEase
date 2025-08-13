@@ -15,8 +15,13 @@ import AboutPage from './v1/pages/commons/AboutPage'
 import VehiculeAssurePage from './v1/pages/assurés/vehicules/VehiculeAssurePage'
 import VehiculeNonAssurePage from './v1/pages/assurés/vehicules/VehiculeNonAssurePage'
 import VehiculeNonRenouvelePage from './v1/pages/assurés/vehicules/VehiculeNonRenouvelePage'
-import AssureDashboard from './v1/pages/assurés/DashBoard'
 import Dashboard from './v1/pages/assurés/DashBoard'
+import SinistreParVehiculePage from './v1/pages/assurés/sinistres/SinistreParVehiculePage'
+import SinistreParConducteurPage from './v1/pages/assurés/sinistres/SinistreParConducteurPage'
+import DeclarationPage from './v1/pages/assurés/sinistres/DeclarationPage'
+import DemandeEnCours from './v1/pages/assurés/avenants/DemandeEnCours'
+import SinistreEnCoursPage from './v1/pages/assurés/sinistres/SinistreEnCourPage'
+import AvenantImpayePage from './v1/pages/assurés/avenants/AvenantImpayePage'
 
 const App = () => {
 
@@ -42,6 +47,14 @@ const App = () => {
           <Route path="vehicules-assures" element={<VehiculeAssurePage />} />
           <Route path="vehicules-non-assures" element={<VehiculeNonAssurePage />} />
           <Route path="vehicules-non-renouveles" element={<VehiculeNonRenouvelePage />} />
+
+          <Route path="sinistres-par-vehicule" element={<SinistreParVehiculePage />} />
+          
+          <Route path="sinistres-par-conducteur" element={<SinistreParConducteurPage />} />
+          <Route path="sinistres-en-cours" element={<SinistreEnCoursPage />} />
+
+          <Route path='declaration-sinistre' element={<DeclarationPage />} />
+          <Route path='solde-par-avenant' element={<AvenantImpayePage />} />
         </Route>
       </Routes>
     </Router>

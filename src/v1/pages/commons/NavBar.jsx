@@ -259,7 +259,7 @@ const NavBar = () => {
                 
                 .nav-link:hover, .nav-link:focus {
                     color: white !important;
-                    background-color: rgba(255, 255, 255, 0.1) !important;
+                    background-color: blue !important;
                 }
                 
                 .dropdown-menu {

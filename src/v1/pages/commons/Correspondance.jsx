@@ -48,7 +48,7 @@ const Correspondance = () => {
       // Alternative: "bi-file-earmark-medical" pour un aspect déclaration formelle
       color: "danger",
       description: "Bilan sur les sinistres déclarés",
-      url:"/gesflo/statistics"
+      url:"/gesflo/declaration-sinistre"
     }
 ];
 

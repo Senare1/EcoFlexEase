@@ -1,12 +1,15 @@
 import React from 'react';
 import useDebounce from '../hooks/useDebounce';
+import 'bootstrap/dist/css/bootstrap.min.css';
+import 'bootstrap-icons/font/bootstrap-icons.css';
+import '../../../assets/css/accordion.css';
 
-const AccordionAndSearchBar = ({children, onSearchChange}) => {
-    const [handleAngle, setHandleAngle] = React.useState(true);
+const AccordionAndSearchBar = ({ children, onSearchChange }) => {
+    const [isExpanded, setIsExpanded] = React.useState(false);
     const [searchValue, setSearchValue] = React.useState('');
     const debouncedSearchValue = useDebounce(searchValue, 300);
+    const accordionId = React.useId(); // Génère un ID unique pour l'accordéon
 
-    // Déclenche onSearchChange uniquement après le délai
     React.useEffect(() => {
         if (onSearchChange) {
             onSearchChange(debouncedSearchValue);
@@ -18,47 +21,50 @@ const AccordionAndSearchBar = ({children, onSearchChange}) => {
     };
 
     return (
-        
-        <div className="row">
-            <div className="col-md-12">
-                <div id="accordion">
-                    <div className="card">
-                        <div className="card-header" id="headingOne">
-                            <h5 className="mb-0 d-flex justify-content-between">
+        <div className="row mb-4">
+            <div className="col-12">
+                <div className="accordion" id={`accordion-${accordionId}`}>
+                    <div className="accordion-item border-0 shadow-sm">
+                        <div className="accordion-header">
+                            <div className="d-flex justify-content-between align-items-center p-1 bg-white rounded">
                                 <button
-                                    className="btn btn-link font-weight-bold text-purple d-inline-flex align-items-center"
-                                    data-toggle="collapse"
-                                    data-target="#collapseOne"
-                                    aria-expanded="true"
-                                    aria-controls="collapseOne"
-                                    onClick={() => setHandleAngle(!handleAngle)}
+                                    className="accordion-button bg-white text-decoration-none shadow-none d-flex align-items-center"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target={`#collapse-${accordionId}`}
+                                    aria-expanded={isExpanded}
+                                    aria-controls={`collapse-${accordionId}`}
+                                    onClick={() => setIsExpanded(!isExpanded)}
                                 >
-                                    Filtres
-                                    <i className={`fas fa-angle-${handleAngle ? "right" : "down"} ml-2`}></i>
+                                    <span className="fw-bold text-purple me-2">Filtres</span>
                                 </button>
 
-                                <form className="form-inline">
-                                    <input
-                                        className="form-control mr-sm-2"
-                                        type="search"
-                                        placeholder="Rechercher ..."
-                                        aria-label="Search"
-                                        on
-                                        autoComplete="off"
-                                        value={searchValue}
-                                        onChange={handleSearchChange}
-                                    />
+                                <form className="d-flex ms-auto" style={{ maxWidth: '300px' }}>
+                                    <div className="input-group">
+                                        <input
+                                            className="form-control border-end-0"
+                                            type="search"
+                                            placeholder="Rechercher..."
+                                            aria-label="Search"
+                                            autoComplete="off"
+                                            value={searchValue}
+                                            onChange={handleSearchChange}
+                                        />
+                                        <span className="input-group-text bg-white border-start-0">
+                                            <i className="bi bi-search"></i>
+                                        </span>
+                                    </div>
                                 </form>
-                            </h5>
+                            </div>
                         </div>
 
                         <div
-                            id="collapseOne"
-                            className={"collapse"}
-                            aria-labelledby="headingOne"
-                            data-parent="#accordion"
+                            id={`collapse-${accordionId}`}
+                            className={`accordion-collapse collapse ${isExpanded ? 'show' : ''}`}
+                            aria-labelledby={`heading-${accordionId}`}
+                            data-bs-parent={`#accordion-${accordionId}`}
                         >
-                            <div className="card-body">
+                            <div className="accordion-body p-3">
                                 {children}
                             </div>
                         </div>
@@ -68,4 +74,5 @@ const AccordionAndSearchBar = ({children, onSearchChange}) => {
         </div>
     );
 };
+
 export default AccordionAndSearchBar;

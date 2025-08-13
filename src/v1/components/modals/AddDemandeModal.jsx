@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
-import { useAuth } from "../../contexts/AuthContext";
-import Select from "react-select"
+import Select from "react-select";
+import '../.././../assets/css/demande.css';
+
 const AddDemandeModal = ({ targetButton }) => {
   const [formData, setFormData] = useState({
     ncourrier: "",
@@ -13,14 +14,16 @@ const AddDemandeModal = ({ targetButton }) => {
     nchrono: "",
     envoyerpar: "",
   });
+
   const [activeForm, setActiveForm] = useState("incorporation");
   const [selectedRows, setSelectedRows] = useState([]);
+  const numPoliceOptions = [];
+  // const { userInfo } = useAuth();
 
-  // Données fictives pour le tableau
   const tableData = [
     {
       id: 1,
-      codeIntermediaire: "INT001|",
+      codeIntermediaire: "INT001",
       numeroPolice: "2023-000011188337",
       codeRisque: "RISK001",
       typeVehicule: "Voiture",
@@ -28,409 +31,287 @@ const AddDemandeModal = ({ targetButton }) => {
       marque: "Toyota",
       immatriculation: "AB-123-CD",
     },
-    {
-      id: 2,
-      codeIntermediaire: "INT002",
-      numeroPolice: "2025-0000118374337",
-      codeRisque: "RISK002",
-      typeVehicule: "Camion",
-      premiereCirculation: "15/06/2019",
-      marque: "Ford",
-      immatriculation: "EF-456-GH",
-    },
-    {
-      id: 3,
-      codeIntermediaire: "INT003",
-      numeroPolice: "2024-000011093337",
-      codeRisque: "RISK003",
-      typeVehicule: "Moto",
-      premiereCirculation: "30/11/2021",
-      marque: "Honda",
-      immatriculation: "IJ-789-KL",
-    },
+    // ... autres données
   ];
+
+  // const { numPoliceOptions } = useMemo(() => {
+  //   const uniqueNumPolices = [...new Set(userInfo.polices.map(a => a.NUMEPOLI))];
+  //   return {
+  //     numPoliceOptions: uniqueNumPolices.map(num => ({ value: num, label: num })),
+  //   };
+  // }, [userInfo.polices]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prevState) => ({
-      ...prevState,
-      [name]: value,
-    }));
+    setFormData(prev => ({ ...prev, [name]: value }));
   };
 
   const handleRowSelect = (id) => {
-    setSelectedRows((prev) =>
-      prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]
+    setSelectedRows(prev =>
+      prev.includes(id) ? prev.filter(rowId => rowId !== id) : [...prev, id]
     );
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log("Données du formulaire:", formData);
-    console.log("Lignes sélectionnées:", selectedRows);
+    console.log("Données:", { formData, selectedRows });
   };
-  //Récupération des infos de l'utilisateur
-  const { userInfo } = useAuth();
-
-  const { numPoliceOptions } = useMemo(() => {
-    const uniqueNumPolices = [...new Set(userInfo.polices.map(a => a.NUMEPOLI))];
-    return {
-      numPoliceOptions: uniqueNumPolices.map(num => ({ value: num, label: num })),
-    };
-  }, []);
-
-
 
   return (
-    <div
-      className="modal fade"
-      id={`${targetButton}`}
-      tabIndex="-1"
-      role="dialog"
-      aria-labelledby={`${targetButton}ModalLabel`}
-      aria-hidden="true"
-    >
-      <div className="modal-dialog modal-xl" role="document">
-        {" "}
-        {/* Changé en modal-xl pour plus d'espace */}
-        <div className="modal-content">
+    <div className="modal fade" id={targetButton} tabIndex="-1" aria-labelledby={`${targetButton}Label`} aria-hidden="true">
+      <div className="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div className="modal-content border-0 shadow-lg">
           <form onSubmit={handleSubmit}>
-            <div className="modal-header">
-              <h5 className="modal-title" id="addelementModalLabel">
+            {/* Header */}
+            <div className="modal-header bg-primary text-white">
+              <h5 className="modal-title fs-5 fw-bold" id={`${targetButton}Label`}>
                 Nouvelle demande
               </h5>
-              <button
-                type="button"
-                className="close"
-                data-dismiss="modal"
+              <button 
+                type="button" 
+                className="btn-close btn-close-white" 
+                data-bs-dismiss="modal" 
                 aria-label="Close"
-              >
-                <span aria-hidden="true">&times;</span>
-              </button>
+              ></button>
             </div>
 
-            <div className="modal-body">
-              {/* Boutons de sélection */}
-              <div className="row mb-4">
-                <div className=" d-flex justify-content-between">
-                  <button
-                    type="button"
-                    className={`btn mx-2 ${
-                      activeForm === "incorporation"
-                        ? "btn-primary"
-                        : "btn-light"
-                    }`}
-                    onClick={() => setActiveForm("incorporation")}
-                  >
-                    Incorporation
-                  </button>
-                  <button
-                    type="button"
-                    className={`btn mx-2 ${
-                      activeForm === "retrait"
-                        ? "btn-primary"
-                        : "btn-light"
-                    }`}
-                    onClick={() => setActiveForm("retrait")}
-                  >
-                    Retrait
-                  </button>
-                  <button
-                    type="button"
-                    className={`btn mx-2 ${
-                      activeForm === "renouvellement"
-                        ? "btn-primary"
-                        : "btn-light"
-                    }`}
-                    onClick={() => setActiveForm("renouvellement")}
-                  >
-                    Renouvellement
-                  </button>
+            {/* Body */}
+            <div className="modal-body p-4">
+              {/* Onglets */}
+              <div className="mb-4">
+                <div className="d-flex border-bottom">
+                  {["incorporation", "retrait", "renouvellement"].map((tab) => (
+                    <button
+                      key={tab}
+                      type="button"
+                      className={`btn btn-tab ${activeForm === tab ? 'active' : ''}`}
+                      onClick={() => setActiveForm(tab)}
+                    >
+                      {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                    </button>
+                  ))}
                 </div>
               </div>
-
-              {/* Formulaire Incorporation/Retrait */}
-              {activeForm === "incorporation" && (
-                <>
-                  <div className="row g-3 mb-4">
-            <div className="col-12 col-md-6 col-lg-4 py-1">
-              <label className="control-label">Numéro police</label>
-              <Select
-                options={numPoliceOptions}
-                placeholder="-- Sélectionner --"
-                value={formData.npolice}
-                isClearable
-                onChange={handleChange}
-                classNamePrefix="react-select"
-                noOptionsMessage={() => 'Aucune option disponible'}
-              />
-            </div>
-                  </div>
-
-                  {/* Tableau ajouté */}
-                  <div className="table-responsive mt-4">
-                    {/* Conteneur flex pour aligner le champ de recherche à droite */}
-                    <div className="d-flex justify-content-end mb-3">
-                      <div className="input-group" style={{ width: "300px" }}>
-                        <input
-                          className="form-control"
-                          type="search"
-                          placeholder="Rechercher..."
-                          aria-label="Rechercher"
+              {/* Contenu des onglets */}
+              <div className="tab-content">
+                {/* Incorporation/Retrait */}
+                {(activeForm === "incorporation" || activeForm === "retrait") && (
+                  <div className="tab-pane show active">
+                    <div className="row g-1 mb-1">
+                      <div className="col-12 col-md-6 col-lg-4">
+                        <label className="form-label fw-semibold">Numéro police</label>
+                        <Select
+                          name="npolice"
+                          options={numPoliceOptions}
+                          placeholder="-- Sélectionner --"
+                          value={numPoliceOptions.find(opt => opt.value === formData.npolice)}
+                          onChange={(selected) => 
+                            setFormData({...formData, npolice: selected?.value || ""})
+                          }
+                          classNamePrefix="react-select"
+                          noOptionsMessage={() => "Aucune option disponible"}
                         />
-                       
                       </div>
                     </div>
 
-                    <table className="table table-bordered table-hover">
-                      <thead className="table-light thead-dark">
-                        <tr>
-                          <th>Sélection</th>
-                          <th>Code intermédiaire</th>
-                          <th>Nº police</th>
-                          <th>Code risque</th>
-                          <th>Type véhicule</th>
-                          <th>1ère circulation</th>
-                          <th>Marque</th>
-                          <th>Immatriculation</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {tableData.map((item) => (
-                          <tr key={item.id}>
-                            <td>
-                              <input
-                                type="checkbox"
-                                checked={selectedRows.includes(item.id)}
-                                onChange={() => handleRowSelect(item.id)}
-                              />
-                            </td>
-                            <td>{item.codeIntermediaire}</td>
-                            <td>{item.numeroPolice}</td>
-                            <td>{item.codeRisque}</td>
-                            <td>{item.typeVehicule}</td>
-                            <td>{item.premiereCirculation}</td>
-                            <td>{item.marque}</td>
-                            <td>{item.immatriculation}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                   <div className="d-flex justify-content-end">
-                        <button type="button" className="btn btn-light d-flex justify-content-end">
-                          Resumé
-                        </button>
-                      </div>
-                </>
-              )}
-              {/* Formulaire Incorporation/Retrait */}
-              {activeForm === "retrait" && (
-                <>
-                  <div className="row g-3 mb-4">
-            <div className="col-12 col-md-6 col-lg-4 py-1">
-              <label className="control-label">Numéro police</label>
-              <Select
-                options={numPoliceOptions}
-                placeholder="-- Sélectionner --"
-                value={formData.npolice}
-                isClearable
-                onChange={handleChange}
-                classNamePrefix="react-select"
-                noOptionsMessage={() => 'Aucune option disponible'}
-              />
-            </div>
-                  </div>
-                  {/* Tableau ajouté */}
-                  <div className="table-responsive mt-4">
-                    {/* Conteneur flex pour aligner le champ de recherche à droite */}
-                    <div className="d-flex justify-content-end mb-3">
-                      <div className="input-group" style={{ width: "300px" }}>
-                        <input
-                          className="form-control"
-                          type="search"
-                          placeholder="Rechercher..."
-                          aria-label="Rechercher"
-                        />
-                       
-                      </div>
-                    </div>
-
-                    <table className="table table-bordered table-hover">
-                      <thead className="table-light thead-dark">
-                        <tr>
-                          <th>Sélection</th>
-                          <th>Code intermédiaire</th>
-                          <th>Nº police</th>
-                          <th>Code risque</th>
-                          <th>Type véhicule</th>
-                          <th>1ère circulation</th>
-                          <th>Marque</th>
-                          <th>Immatriculation</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {tableData.map((item) => (
-                          <tr key={item.id}>
-                            <td>
-                              <input
-                                type="checkbox"
-                                checked={selectedRows.includes(item.id)}
-                                onChange={() => handleRowSelect(item.id)}
-                              />
-                            </td>
-                            <td>{item.codeIntermediaire}</td>
-                            <td>{item.numeroPolice}</td>
-                            <td>{item.codeRisque}</td>
-                            <td>{item.typeVehicule}</td>
-                            <td>{item.premiereCirculation}</td>
-                            <td>{item.marque}</td>
-                            <td>{item.immatriculation}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                   <div className="d-flex justify-content-end">
-                        <button type="button" className="btn btn-light d-flex justify-content-end">
-                          Resumé
-                        </button>
-                      </div>
-                </>
-              )}
-
-              {/* Formulaire Renouvellement (inchangé) */}
-              {activeForm === "renouvellement" && (
-                <>
-                  <div className="row g-3 mb-4">
-            <div className="col-12 col-md-6 col-lg-4 py-1">
-              <label className="control-label">Numéro police</label>
-              <Select
-                options={numPoliceOptions}
-                placeholder="-- Sélectionner --"
-                value={formData.npolice}
-                isClearable
-                onChange={handleChange}
-                classNamePrefix="react-select"
-                noOptionsMessage={() => 'Aucune option disponible'}
-              />
-            </div>
-
-                  </div>
-                  <div className="mt-4">
-                    {/* Conteneur flex pour aligner le champ de recherche à droite */}
-
-                    {/* Conteneur des deux tableaux côte à côte */}
-                    <div className="row">
-                      {/* Premier tableau */}
-                      <div className="col-md-6">
-                        <h6 className=" mb-3">
-                          Sélectionner les véhicules à incorporer
-                        </h6>
-                        <div className="d-flex justify-content-end mb-3">
-                          <div
-                            className="input-group"
-                            style={{ width: "200px" }}
-                           
-                          >
-                            <input
-                              className="form-control"
-                              type="search"
-                              placeholder="Rechercher..."
-                              aria-label="Rechercher"
-                            />
-                           
-                          </div>
+                    {/* Tableau */}
+                    <div className="card border-0 shadow-sm">
+                      <div className="card-header bg-white border-0 d-flex justify-content-end">
+                        <div className="input-group" style={{ width: "300px" }}>
+                          <input
+                            className="form-control border-end-0"
+                            type="search"
+                            placeholder="Rechercher..."
+                          />
+                          <span className="input-group-text bg-white">
+                            <i className="bi bi-search"></i>
+                          </span>
                         </div>
-                        <table className="table table-bordered table-hover">
-                          <thead className="table-light thead-dark">
+                      </div>
+                      
+                      <div className="table-responsive">
+                        <table className="table table-hover align-middle">
+                          <thead className="table-light">
                             <tr>
-                              <th>Sélection</th>
-                              <th>Immatr. | Mise en circ. | Marque | Genre</th>
+                              <th width="50">#</th>
+                              <th>Code intermédiaire</th>
+                              <th>Nº police</th>
+                              <th>Code risque</th>
+                              <th>Type véhicule</th>
+                              <th>1ère circulation</th>
+                              <th>Marque</th>
+                              <th>Immatriculation</th>
                             </tr>
                           </thead>
                           <tbody>
-                            {tableData.slice(0, 4).map((item) => (
-                              <tr key={`table1-${item.id}`}>
+                            {tableData.map(item => (
+                              <tr key={item.id}>
                                 <td>
                                   <input
                                     type="checkbox"
+                                    className="form-check-input"
                                     checked={selectedRows.includes(item.id)}
                                     onChange={() => handleRowSelect(item.id)}
                                   />
                                 </td>
                                 <td>{item.codeIntermediaire}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-
-                      {/* Deuxième tableau */}
-                      <div className="col-md-6">
-                        <h6 className="mb-3">
-                          Déchocher les véhicules à retirer
-                        </h6>
-                        <div className="d-flex justify-content-end mb-3 ">
-                          <div
-                            className="input-group"
-                            style={{ width: "200px" }}
-                          >
-                            <input
-                              className="form-control"
-                              type="search"
-                              placeholder="Rechercher..."
-                              aria-label="Rechercher"
-                            
-                              
-                            />
-                         
-                          </div>
-                        </div>
-                        <table className="table table-bordered table-hover">
-                          <thead className="table-light thead-dark">
-                            <tr>
-                              <th>Sélection</th>
-                              <th>Immatr. | Mise en circ. | Marque | Genre</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {tableData.slice(0, 3).map((item) => (
-                              <tr key={`table2-${item.id}`}>
-                                <td>
-                                  <input
-                                    type="checkbox"
-                                    checked={selectedRows.includes(item.id) || "checked"}
-                                    onChange={() => handleRowSelect(item.id)}
-                                  />
-                                </td>
-                                <td>{`${item.immatriculation} | ${item.premiereCirculation} | ${item.marque} | ${item.typeVehicule}`}</td>
-                              
+                                <td>{item.numeroPolice}</td>
+                                <td>{item.codeRisque}</td>
+                                <td>{item.typeVehicule}</td>
+                                <td>{item.premiereCirculation}</td>
+                                <td>{item.marque}</td>
+                                <td>{item.immatriculation}</td>
                               </tr>
                             ))}
                           </tbody>
                         </table>
                       </div>
                     </div>
+                    
+                    <div className="d-flex justify-content-end mt-1">
+                      <button type="button" className="btn btn-outline-primary">
+                        <i className="bi bi-file-text me-2"></i>
+                        Résumé
+                      </button>
+                    </div>
                   </div>
-                  <div className="d-flex justify-content-end">
-                        <button type="button" className="btn btn-light d-flex justify-content-end">
-                          Verifier
-                        </button>
+                )}
+
+                {/* Renouvellement */}
+                {activeForm === "renouvellement" && (
+                  <div className="tab-pane show active">
+                    <div className="row g-1 mb-1">
+                      <div className="col-12 col-md-6 col-lg-4">
+                        <label className="form-label fw-semibold">Numéro police</label>
+                        <Select
+                          name="npolice"
+                          options={numPoliceOptions}
+                          placeholder="-- Sélectionner --"
+                          value={numPoliceOptions.find(opt => opt.value === formData.npolice)}
+                          onChange={(selected) => 
+                            setFormData({...formData, npolice: selected?.value || ""})
+                          }
+                          classNamePrefix="react-select"
+                          noOptionsMessage={() => "Aucune option disponible"}
+                        />
                       </div>
-                </>
-              )}
+                    </div>
+
+                    <div className="row g-1">
+                      {/* Tableau 1 */}
+                      <div className="col-md-6">
+                        <div className="card border-0 shadow-sm h-100">
+                          <div className="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                            <h6 className="mb-0 fw-semibold">Véhicules à incorporer</h6>
+                            <div className="input-group" style={{ width: "200px" }}>
+                              <input 
+                                className="form-control" 
+                                type="search" 
+                                placeholder="Rechercher..." 
+                              />
+                            </div>
+                          </div>
+                          
+                          <div className="table-responsive">
+                            <table className="table table-hover">
+                              <thead className="table-light">
+                                <tr>
+                                  <th>#</th>
+                                  <th>Détails véhicule</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {tableData.slice(0, 4).map(item => (
+                                  <tr key={`inc-${item.id}`}>
+                                    <td>
+                                      <input
+                                        type="checkbox"
+                                        className="form-check-input"
+                                        checked={selectedRows.includes(item.id)}
+                                        onChange={() => handleRowSelect(item.id)}
+                                      />
+                                    </td>
+                                    <td>
+                                      {item.immatriculation} | {item.premiereCirculation}
+                                      {item.marque} | {item.typeVehicule}
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Tableau 2 */}
+                      <div className="col-md-6">
+                        <div className="card border-0 shadow-sm h-100">
+                          <div className="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                            <h6 className="mb-0 fw-semibold">Véhicules à retirer</h6>
+                            <div className="input-group" style={{ width: "200px" }}>
+                              <input 
+                                className="form-control" 
+                                type="search" 
+                                placeholder="Rechercher..." 
+                              />
+                            </div>
+                          </div>
+                          
+                          <div className="table-responsive">
+                            <table className="table table-hover">
+                              <thead className="table-light">
+                                <tr>
+                                  <th>#</th>
+                                  <th>Détails véhicule</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {tableData.slice(0, 3).map(item => (
+                                  <tr key={`ret-${item.id}`}>
+                                    <td>
+                                      <input
+                                        type="checkbox"
+                                        className="form-check-input"
+                                        checked={selectedRows.includes(item.id)}
+                                        onChange={() => handleRowSelect(item.id)}
+                                      />
+                                    </td>
+                                    <td>
+                                      {item.immatriculation} | {item.premiereCirculation}
+                                      {item.marque} | {item.typeVehicule}
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="d-flex justify-content-end mt-1">
+                      <button type="button" className="btn btn-outline-primary">
+                        <i className="bi bi-check-circle me-2"></i>
+                        Vérifier
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
 
-            <div className="modal-footer">
-              <button
-                type="button"
-                className="btn btn-secondary"
-                data-dismiss="modal"
+            {/* Footer */}
+            <div className="modal-footer bg-light">
+              <button 
+                type="button" 
+                className="btn btn-outline-secondary" 
+                data-bs-dismiss="modal"
               >
+                <i className="bi bi-x-lg me-2"></i>
                 Fermer
               </button>
               <button type="submit" className="btn btn-primary">
+                <i className="bi bi-save me-2"></i>
                 Enregistrer
               </button>
             </div>
@@ -440,5 +321,4 @@ const AddDemandeModal = ({ targetButton }) => {
     </div>
   );
 };
-
 export default AddDemandeModal;

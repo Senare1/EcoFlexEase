@@ -5,20 +5,17 @@ import Pagination from '../../../components/layout/Pagination';
 import ShowModal from '../../../components/layout/ShowModal';
 import AccordionAndSearchBar from '../../../components/layout/AccordionAndSearchBar';
 import Wrapper from '../../../components/layout/Wrapper';
-import { useAuth } from '../../../contexts/AuthContext';
 import Select from 'react-select';
+import useVehiculeStore from '../stores/useVehiculeStore';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import useAvenantStore from '../stores/useAvenantStore';
-import {AvenantsImpayeColumns} from '../../../../constant';
+import { vehiculeNonRenouveleColumns } from '../../../../constant';
 
-const AvenantImPayePage = () => {
-  const [selectedVehicule, setSelectedVehicule] = useState(null);
+const AvenantImpayePage = () => {
+  const [selectedVehicule, setSelectedVehicule] = useState({element:"dd"});
   const [searchTerm, setSearchTerm] = useState('');
   const [filtersForSelect, setFiltersForSelect] = useState({
     numAvenant: null,
-    typeAvenant: null,
-    statutQuittance: null,
   });
   const [dateRange, setDateRange] = useState({
     dateEffet: [null, null],
@@ -56,65 +53,59 @@ const AvenantImPayePage = () => {
   };
 
 
-  //Récupération des infos de l'utilisateur
-  const { userInfo } = useAuth();
-
 
   const prevDataLengthRef = useRef(0);
 
   const {
-    avenants,
+    vehiculeNonRenouveles,
     loading,
     error,
     pagination,
-    fetchAvenants,
+    fetchVehiculeNonRenouveles,
     setPagination,
     setFilters
-  } = useAvenantStore();
+  } = useVehiculeStore();
 
   useEffect(() => {
-    fetchAvenants({
+    fetchVehiculeNonRenouveles({
       page: pagination.currentPage,
       size: pagination.itemsPerPage
     });
-  }, [fetchAvenants, pagination.currentPage, pagination.itemsPerPage]);
+  }, [fetchVehiculeNonRenouveles, pagination.currentPage, pagination.itemsPerPage]);
 
-  // Transformez les données pour l'affichage
   const transformedData = useMemo(() => {
-    return avenants.map(avenant => ({
+    return vehiculeNonRenouveles.map(vehicule => ({
       // Données de base
-      REFEAVEN: avenant.REFEAVEN,
-      NUMEPOLI: avenant.POLICE?.NUMEPOLI,
-      NUMAVENANT: avenant.NUMEAVEN,
-      TYPE_AVENANT: avenant.CODTYPAV, // Vous pourriez mapper ça à un libellé
-      DATEFFAV: new Date(avenant.DATEFFAV || '').toLocaleDateString('fr-FR'),
-      DATECHAV: new Date(avenant.DATECHAV || '').toLocaleDateString('fr-FR'),
-      DATEAVEN: new Date(avenant.DATEAVEN || '').toLocaleDateString('fr-FR'),
-      primettc: `${avenant.MONACCAV} ${avenant.CODEDEVI}`,
-      statutquittance: avenant.statutquittance || '--',
+      NUMEIMMA: vehicule?.NUMEIMMA,
+      MARQVEHI: vehicule?.MARQVEHI,
+      numvehicule: vehicule?.NUMEAVEN,
+      TYPEVEHI: vehicule.TYPEVEHI,
+      TYPEMOTE: vehicule.TYPEMOTE,
+      NUMECHAS: vehicule.NUMECHAS,
+      NUMEPOLI: vehicule.NUMEPOLI,
+      NUMEMOTE: vehicule.NUMEMOTE,
+      PUISVEHI: vehicule.PUISVEHI,
+      // DATE_MEC: new Date(vehicule.DATE_MEC || '').toLocaleDateString('fr-FR'),
+      DATEENTR: new Date(vehicule.DATEENTR || '').toLocaleDateString('fr-FR'),
+      DATECHAV: new Date(vehicule.DATECHAV || '').toLocaleDateString('fr-FR'),
+      DATEACQ: new Date(vehicule.DATEACQ || '').toLocaleDateString('fr-FR'),
+      primettc: `${vehicule.MONACCAV} ${vehicule.CODEDEVI}`,
       // Conservez l'objet original pour les détails
-      _original: avenant
+      _original: vehicule
     }));
-  }, [avenants]);
+  }, [vehiculeNonRenouveles]);
 
-
-  const { numPoliceOptions, numNumAvenantOptions, numStatutQuittanceOptions, numTypeAvenantOptions } = useMemo(() => {
-    const uniqueNumPolices = [...new Set(userInfo.polices.map(a => a.NUMEPOLI))];
-    const uniqueTypeAvenants = [...new Set(avenants.map(a => a.CODTYPAV))];
-    const uniqueNumAvenants = [...new Set(avenants.map(a => a.NUMEAVEN))];
-    const uniqueStatutQuittances = [...new Set(avenants.map(a => a.REFEAVEN))];
+  const { numPoliceOptions } = useMemo(() => {
+    const uniqueNumPolices = [...new Set(vehiculeNonRenouveles.map(a => a.NUMEIMMA))];
 
     return {
       numPoliceOptions: uniqueNumPolices.map(num => ({ value: num, label: num })),
-      numTypeAvenantOptions: uniqueTypeAvenants.map(num => ({ value: num, label: num })),
-      numNumAvenantOptions: uniqueNumAvenants.map(num => ({ value: num, label: num })),
-      numStatutQuittanceOptions: uniqueStatutQuittances.map(num => ({ value: num, label: num })),
     };
-  }, [avenants]);
+  }, [vehiculeNonRenouveles]);
 
-   const { columns, elementKeys } = useMemo(() => ({
-      columns: AvenantsImpayeColumns.columns,
-      elementKeys: AvenantsImpayeColumns.elementKeys
+  const { columns, elementKeys } = useMemo(() => ({
+    columns: vehiculeNonRenouveleColumns.columns,
+    elementKeys: vehiculeNonRenouveleColumns.elementKeys
   }), []);
 
   const handleSearchChange = useCallback((searchValue) => {
@@ -133,32 +124,6 @@ const AvenantImPayePage = () => {
     setPagination({ currentPage: 1 });
   }, [setFilters]);
 
-  const handleTypeAvenantChange = useCallback((selectedOption) => {
-    setFiltersForSelect(prev => ({
-      ...prev,
-      typeAvenant: selectedOption,
-    }));
-    setFilters({ typeAvenant: selectedOption?.value });
-    setPagination({ currentPage: 1 });
-  }, [setFilters]);
-
-  const handleStatutQuittanceChange = useCallback((selectedOption) => {
-    setFiltersForSelect(prev => ({
-      ...prev,
-      statutQuittance: selectedOption,
-    }));
-    setFilters({ statutQuittance: selectedOption?.value });
-    setPagination({ currentPage: 1 });
-  }, [setFilters]);
-
-  const handleAssureChange = useCallback((selectedOption) => {
-    setFiltersForSelect(prev => ({
-      ...prev,
-      numAvenant: selectedOption,
-    }));
-    setFilters({ numAvenant: selectedOption?.value });
-    setPagination({ currentPage: 1 });
-  }, [setFilters]);
 
   const filteredData = useMemo(() => {
     let data = transformedData;
@@ -172,15 +137,7 @@ const AvenantImPayePage = () => {
     }
 
     if (filtersForSelect.numAvenant) {
-      data = data.filter(item => item.NUMEAVEN === filtersForSelect.numAvenant.value);
-    }
-
-    if (filtersForSelect.typeAvenant) {
-      data = data.filter(item => item.CODTYPAV === filtersForSelect.typeAvenant.value);
-    }
-
-    if (filtersForSelect.statutQuittance) {
-      data = data.filter(item => item.REFEAVEN === filtersForSelect.statutQuittance.value);
+      data = data.filter(item => item.NUMEIMMA === filtersForSelect.numAvenant.value);
     }
 
     // Filtrage par dates
@@ -227,102 +184,36 @@ const AvenantImPayePage = () => {
   const customActionButtons = [{
     icon: 'fas fa-eye text-info',
     title: 'Voir véhicule',
-    modalId: 'showAvenantImpayeModal',
+    modalId: 'showVehiculeNonAssureModal',
     onClick: handleRowClick,
   }];
 
   const actionOptions = [
-    { label: "Voir les vehicules de l'avenant", value: 'view' },
+    { label: 'Avenants par véhicule', value: 'view' },
+    { label: 'Garanties par véhicule', value: 'edit' },
   ];
 
   return (
     <Wrapper>
-      <SectionHeader label="Avenants impayés" />
+      <SectionHeader hasAdd addButtonTarget='addDemandeVehiculeNonRenouveleModal' label="Avenants impayés" />
       <div className="card-body">
         <AccordionAndSearchBar onSearchChange={handleSearchChange}>
           <div className="row px-2">
-            <div className="col-12 col-md-6 col-lg-4 py-1">
-              <label className="control-label">Assuré</label>
-              <Select
-                options={userInfo.codes.map(str => ({
-                  value: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`,
-                  label: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`
-                }))
-                }
-                placeholder="-- Sélectionner --"
-                value={filtersForSelect.numImma}
-                isClearable
-                onChange={handleAssureChange}
-                classNamePrefix="react-select"
-                noOptionsMessage={() => 'Aucune option disponible'}
-              />
-            </div>
-            <div className="col-12 col-md-6 col-lg-4 py-1">
-              <label className="control-label">Intermédiaire</label>
-              <Select
-                options={userInfo.codes.map(str => ({
-                  value: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`,
-                  label: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`
-                }))
-                }
-                placeholder="-- Sélectionner --"
-                value={filtersForSelect.numImma}
-                isClearable
-                onChange={handleAssureChange}
-                classNamePrefix="react-select"
-                noOptionsMessage={() => 'Aucune option disponible'}
-              />
-            </div>
-            <div className="col-12 col-md-6 col-lg-4 py-1">
-              <label className="control-label">Police</label>
+            <div className="col-12 col-md-6 col-lg-3 py-1">
+              <label className="control-label">N° Immatriculation</label>
               <Select
                 options={numPoliceOptions}
                 placeholder="-- Sélectionner --"
                 value={filtersForSelect.numImma}
                 isClearable
-                onChange={handleAssureChange}
-                classNamePrefix="react-select"
-                noOptionsMessage={() => 'Aucune option disponible'}
-              />
-            </div>
-            <div className="col-12 col-md-6 col-lg-4 py-1">
-              <label className="control-label">N° Avenant</label>
-              <Select
-                options={numNumAvenantOptions}
-                placeholder="-- Sélectionner --"
-                value={filtersForSelect.numAvenant}
-                isClearable
                 onChange={handleNumAvenantChange}
                 classNamePrefix="react-select"
-                noOptionsMessage={() => 'Aucune option disponible'}
-              />
-            </div>
-            <div className="col-12 col-md-6 col-lg-4 py-1">
-              <label className="control-label">Type Avenant</label>
-              <Select
-                options={numTypeAvenantOptions}
-                placeholder="-- Sélectionner --"
-                value={filtersForSelect.typeAvenant}
-                isClearable
-                onChange={handleTypeAvenantChange}
-                classNamePrefix="react-select"
-                noOptionsMessage={() => 'Aucune option disponible'}
-              />
-            </div>
-            <div className="col-12 col-md-6 col-lg-4 py-1">
-              <label className="control-label">Statut Quittance</label>
-              <Select
-                options={numStatutQuittanceOptions}
-                placeholder="-- Sélectionner --"
-                value={filtersForSelect.statutQuittance}
-                isClearable
-                onChange={handleStatutQuittanceChange}
-                classNamePrefix="react-select"
+                isDisabled={numPoliceOptions.length === 1}
                 noOptionsMessage={() => 'Aucune option disponible'}
               />
             </div>
 
-            <div className="col-12 col-md-6 col-lg-4 py-1">
+            <div className="col-12 col-md-6 col-lg-3 py-1">
               <label className="control-label">Date entrée</label>
               <DatePicker
                 selectsRange
@@ -337,7 +228,7 @@ const AvenantImPayePage = () => {
                 autoComplete="off"
               />
             </div>
-            <div className="col-12 col-md-6 col-lg-4 py-1">
+            <div className="col-12 col-md-6 col-lg-3 py-1">
               <label className="control-label">Date effet</label>
               <DatePicker
                 selectsRange
@@ -352,7 +243,7 @@ const AvenantImPayePage = () => {
                 autoComplete="off"
               />
             </div>
-            <div className="col-12 col-md-6 col-lg-4 py-1">
+            <div className="col-12 col-md-6 col-lg-3 py-1">
               <label className="control-label">Date écheance</label>
               <DatePicker
                 selectsRange
@@ -397,13 +288,14 @@ const AvenantImPayePage = () => {
 
       <ShowModal
         element={selectedVehicule}
-        label="Détail d'un avenant impayé"
-        targetButton="showAvenantImpayeModal"
-        columnLabels={AvenantsImpayeColumns.hiddenColumns}
-        columnValues={AvenantsImpayeColumns.hiddenElementKeys}
+        label="Détail d'un véhicule non rénouvelé"
+        targetButton="showVehiculeNonRenouveleModal"
+        columnLabels={vehiculeNonRenouveleColumns.hiddenColumns}
+        columnValues={vehiculeNonRenouveleColumns.hiddenElementKeys}
       />
+
     </Wrapper>
   );
 };
 
-export default AvenantImPayePage;
+export default AvenantImpayePage;

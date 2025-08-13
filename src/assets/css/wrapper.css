@@ -1,0 +1,14 @@
+/* Variante avec fond coloré */
+.wrapper-colored .card-header {
+  background-color: #f8f9fa !important;
+}
+
+/* Version compacte */
+.wrapper-compact .card-body {
+  padding: 1rem !important;
+}
+
+/* Version sans ombre */
+.wrapper-flat {
+  box-shadow: none !important;
+}

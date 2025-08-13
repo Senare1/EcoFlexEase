@@ -1,0 +1,27 @@
+/* Pour une transition fluide du dropdown */
+.dropdown-menu {
+  transition: all 0.2s ease;
+}
+
+/* Style pour le bouton rond */
+.btn-rounded {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50% !important;
+}
+
+/* Adaptation mobile */
+@media (max-width: 768px) {
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  
+  .dropdown-menu {
+    position: absolute !important;
+  }
+}

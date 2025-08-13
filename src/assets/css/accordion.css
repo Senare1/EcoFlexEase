@@ -1,0 +1,24 @@
+/* Si vous avez besoin de personnaliser la couleur violette */
+.text-purple {
+  color: #6f42c1;
+}
+
+.accordion-button:not(.collapsed) {
+  color: inherit;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.accordion-button::after {
+  margin-left: 0.5rem;
+}
+
+/* Pour le bouton de recherche */
+.input-group-text {
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.input-group-text:hover {
+  background-color: #f8f9fa !important;
+}

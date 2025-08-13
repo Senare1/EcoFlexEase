@@ -1,86 +1,79 @@
 import React from 'react';
-
+import '../../../assets/css/sectionHeader.css'; 
+// Assuming you have a CSS file for styles
 const SectionHeader = ({
   label,
   hasAdd = false,
   addButtonTarget = '',
   addButtonTitle = 'Ajouter',
-  icon = 'fas fa-plus',
+  icon = 'bi bi-plus-lg',
   className = '',
-  children, // Pour permettre d'ajouter d'autres boutons ou actions
-  handleDowload
+  children,
+  handleDownload
 }) => {
   return (
-    <div className={`card-header row align-items-center ${className}`}>
-      <div className="col">
-        <h3 className="card-title text-uppercase font-weight-bold border-left pl-3 mb-0" style={{ borderColor: '#6f42c1', color: '#343a40', borderWidth: '4px', fontWeight: "bolder", fontSize: '1.5rem' }}>
+    <div className={`card-header bg-white d-flex flex-wrap align-items-center justify-content-between p-1 ${className}`}>
+      {/* Titre */}
+      <div className="d-flex align-items-center mb-2 mb-md-0">
+        <h3 className="h4 text-uppercase fw-bold mb-0 ps-2 border-start border-4 border-primary" style={{ color: '#343a40' }}>
           {label}
         </h3>
-
       </div>
 
-      {children && (
-        <div className="col-auto d-flex gap-2 align-items-center">{children}</div>
-      )}
+      {/* Actions à droite */}
+      <div className="d-flex align-items-center gap-2">
+        {children && (
+          <div className="d-flex gap-2 align-items-center">{children}</div>
+        )}
 
-      <div className="col-auto dropdown">
-        <button
-          className="dropdown btn btn-none border border-primary border-4 font-weight-bolder btn-sm d-inline-flex align-items-center"
-          type="button"
-          data-toggle="dropdown"
-          aria-expanded="false"
-          title="Exporter le contenu"
-        >
-          <i className='fas fa-download mr-2 text-success'></i>
-          Exporter
-        </button>
-        <ul className="table table-bordered table-hover dropdown-menu dropdown-menu-top-right border-secondary str shadow-lg" style={{backgroundColor : '#CFF4FC'}}>
-          <li>
-            <button
-              className="dropdown-item font-weight-bolder text-uppercase"
-            >
-              <i className='fas fa-file-csv mr-2 text-info'></i>
-              En csv
-            </button>
-          </li>
-          <li>
-            <button
-              className="dropdown-item font-weight-bolder text-uppercase"
-            >
-              <i className='fas fa-file-pdf mr-2 text-danger'></i>
-              En pdf
-            </button>
-          </li>
-          <li>
-            <button
-              className="dropdown-item font-weight-bolder text-uppercase"
-            >
-              <i className='fas fa-file-excel mr-2 text-success'></i>
-              En excel
-            </button>
-          </li>
-
-
-        </ul>
-      </div>
-
-      {hasAdd && (
-        <div className="col-auto text-end">
+        {/* Dropdown Export */}
+        <div className="dropdown">
           <button
-            className="btn btn-primary"
-            data-toggle="modal"
-            data-target={`#${addButtonTarget}`}
+            className="btn btn-outline-primary btn-sm d-flex align-items-center fw-bold"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            title="Exporter le contenu"
+          >
+            <i className="bi bi-download me-2 text-success"></i>
+            Exporter
+          </button>
+          <ul className="dropdown-menu dropdown-menu-end border-0 shadow-sm">
+            <li>
+              <button className="dropdown-item d-flex align-items-center fw-bold text-uppercase">
+                <i className="bi bi-file-earmark-text me-2 text-info"></i>
+                En CSV
+              </button>
+            </li>
+            <li>
+              <button className="dropdown-item d-flex align-items-center fw-bold text-uppercase">
+                <i className="bi bi-file-earmark-pdf me-2 text-danger"></i>
+                En PDF
+              </button>
+            </li>
+            <li>
+              <button className="dropdown-item d-flex align-items-center fw-bold text-uppercase">
+                <i className="bi bi-file-earmark-excel me-2 text-success"></i>
+                En Excel
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        {/* Bouton Ajouter */}
+        {hasAdd && (
+          <button
+            className="btn btn-primary rounded-circle p-2 d-flex align-items-center justify-content-center"
+            data-bs-toggle="modal"
+            data-bs-target={`#${addButtonTarget}`}
             title={addButtonTitle}
             type="button"
-            style={{ borderRadius: '50%' }}
+            style={{ width: '40px', height: '40px' }}
           >
             <i className={icon} />
           </button>
-          
-        </div>
-       
-        
-      )}
+        )}
+      </div>
     </div>
   );
 };
