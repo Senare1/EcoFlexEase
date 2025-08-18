@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import Select from "react-select";
 import '../.././../assets/css/demande.css';
 
@@ -311,7 +311,7 @@ const AddDemandeModal = ({ targetButton }) => {
                 Fermer
               </button>
               <button type="submit" className="btn btn-primary">
-                <i className="bi bi-save me-2"></i>
+                <i className="bi bi-check-circle me-2"></i>
                 Enregistrer
               </button>
             </div>

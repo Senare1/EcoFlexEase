@@ -22,10 +22,12 @@ import DeclarationPage from './v1/pages/assurés/sinistres/DeclarationPage'
 import DemandeEnCours from './v1/pages/assurés/avenants/DemandeEnCours'
 import SinistreEnCoursPage from './v1/pages/assurés/sinistres/SinistreEnCourPage'
 import AvenantImpayePage from './v1/pages/assurés/avenants/AvenantImpayePage'
+import { AuthProvider } from './v1/components/contexts/AuthContext'
 
 const App = () => {
 
   return (
+    <AuthProvider>
     <Router>
       <Routes>
         <Route path='/' element={<Login />} />
@@ -58,6 +60,7 @@ const App = () => {
         </Route>
       </Routes>
     </Router>
+    </AuthProvider>
   )
 }
 

@@ -24,6 +24,7 @@ const vehiculeNonRenouveleColumns ={
   hiddenElementKeys : ['CODEINTE', 'INTERMEDIAIRE', 'NUMEPOLI', 'nomassure', 'CODERISQ']
 }
 
+
 // AVENANTS CONSTANTS
 // This file contains constants related to policy amendments, including columns and element keys for different types of amendments.
 const AvenantsImpayeColumns = {
@@ -139,5 +140,5 @@ export  {
   TransmissionCourrierColumns,
   DeclarationPageColumns,
   initialBrands,
-  initialModels
+  initialModels,
 }

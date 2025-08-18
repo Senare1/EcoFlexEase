@@ -9,8 +9,13 @@ import Select from 'react-select';
 import useVehiculeStore from '../stores/useVehiculeStore';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import { vehiculeNonRenouveleColumns } from '../../../../constant';
 import AddDemandeModal from '../../../components/modals/AddDemandeModal';
+import LoadingSpinner from '../../../components/ui/LoadingSpinner';
+import AddCourrierModal from '../../../components/modals/AddCourrierModal';
+import AddDeclarationModal from '../../../components/modals/AddDeclarationModal';
+import { genererVehicules } from '../../../utils/mocks';
+import { vehiculeNonRenouveleColumns } from '../../../../constant';
+import NewVehicule from './NewVehicule';
 
 const VehiculeNonRenouvelePage = () => {
   const [selectedVehicule, setSelectedVehicule] = useState({element:"dd"});
@@ -75,7 +80,7 @@ const VehiculeNonRenouvelePage = () => {
   }, [fetchVehiculeNonRenouveles, pagination.currentPage, pagination.itemsPerPage]);
 
   const transformedData = useMemo(() => {
-    return vehiculeNonRenouveles.map(vehicule => ({
+    return genererVehicules(500).map(vehicule => ({
       // Données de base
       NUMEIMMA: vehicule?.NUMEIMMA,
       MARQVEHI: vehicule?.MARQVEHI,
@@ -185,7 +190,7 @@ const VehiculeNonRenouvelePage = () => {
   const customActionButtons = [{
     icon: 'fas fa-eye text-info',
     title: 'Voir véhicule',
-    modalId: 'showVehiculeNonAssureModal',
+    modalId: 'showVehiculeNonRenouveleModal',
     onClick: handleRowClick,
   }];
 
@@ -262,10 +267,10 @@ const VehiculeNonRenouvelePage = () => {
           </div>
         </AccordionAndSearchBar>
 
-        {loading && <div className="text-center">Chargement...</div>}
+        {loading && <LoadingSpinner fullPage={false} />}
         {error && <div className="alert alert-danger">{error}</div>}
 
-        {!loading && !error && (
+        {/* {!loading && !error && ( */}
           <>
             <DataTableBody
               columns={columns}
@@ -284,7 +289,7 @@ const VehiculeNonRenouvelePage = () => {
               />
             )}
           </>
-        )}
+        {/* )} */}
       </div>
 
       <ShowModal
@@ -294,7 +299,7 @@ const VehiculeNonRenouvelePage = () => {
         columnLabels={vehiculeNonRenouveleColumns.hiddenColumns}
         columnValues={vehiculeNonRenouveleColumns.hiddenElementKeys}
       />
-      <AddDemandeModal
+      <AddDeclarationModal
         targetButton="addDemandeVehiculeNonRenouveleModal"
       />
 

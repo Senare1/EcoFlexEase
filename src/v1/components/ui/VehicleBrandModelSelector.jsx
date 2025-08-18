@@ -114,10 +114,9 @@ const VehicleBrandModelSelector = ({ initialBrands = [], initialModels = {}, onS
           <div className="modal" style={{ display: 'block', backgroundColor: 'rgba(0,0,0,0.5)' }}>
             <div className="modal-dialog modal-dialog-centered">
               <div className="modal-content">
-                <div className="modal-header">
-                  <h5 className="modal-title">Confirmer l'ajout</h5>
-                  <button type="button" className="close" onClick={cancelAddBrand}>
-                    <span>&times;</span>
+                <div className="modal-header bg-primary text-white">
+                  <h5 className="modal-title fs-5 fw-bold">Confirmer l'ajout</h5>
+                  <button type="button" className="btn-close btn-close-white" onClick={cancelAddBrand}>
                   </button>
                 </div>
                 <div className="modal-body">
@@ -129,6 +128,7 @@ const VehicleBrandModelSelector = ({ initialBrands = [], initialModels = {}, onS
                     className="btn btn-secondary" 
                     onClick={cancelAddBrand}
                   >
+                    <i className='bi bi-arrow-left me-2'></i>
                     Annuler
                   </button>
                   <button 
@@ -136,6 +136,7 @@ const VehicleBrandModelSelector = ({ initialBrands = [], initialModels = {}, onS
                     className="btn btn-primary" 
                     onClick={confirmAddBrand}
                   >
+                    <i className='bi bi-check-circle me-2'></i>
                     Confirmer
                   </button>
                 </div>
@@ -171,10 +172,9 @@ const VehicleBrandModelSelector = ({ initialBrands = [], initialModels = {}, onS
           <div className="modal" style={{ display: 'block', backgroundColor: 'rgba(0,0,0,0.5)' }}>
             <div className="modal-dialog modal-dialog-centered">
               <div className="modal-content">
-                <div className="modal-header">
-                  <h5 className="modal-title">Confirmer l'ajout</h5>
-                  <button type="button" className="close" onClick={cancelAddModel}>
-                    <span>&times;</span>
+                <div className="modal-header bg-primary text-white">
+                  <h5 className="modal-title fs-5 fw-bold">Confirmer l'ajout</h5>
+                  <button type="button" className="btn-close btn-close-white" onClick={cancelAddModel}>
                   </button>
                 </div>
                 <div className="modal-body">
@@ -186,6 +186,7 @@ const VehicleBrandModelSelector = ({ initialBrands = [], initialModels = {}, onS
                     className="btn btn-secondary" 
                     onClick={cancelAddModel}
                   >
+                    <i className='bi bi-arrow-left me-2'></i>
                     Annuler
                   </button>
                   <button 
@@ -193,6 +194,7 @@ const VehicleBrandModelSelector = ({ initialBrands = [], initialModels = {}, onS
                     className="btn btn-primary" 
                     onClick={confirmAddModel}
                   >
+                    <i className='bi bi-check-circle me-2'></i>
                     Confirmer
                   </button>
                 </div>

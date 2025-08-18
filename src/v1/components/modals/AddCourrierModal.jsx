@@ -122,7 +122,7 @@ const AddCourrierModal = ({ targetButton }) => {
       <div className="col-md-6">
         <label className="form-label">Type sinistre <span className="text-danger">*</span></label>
         <select
-          className="form-control"
+          className="form-select"
           name="typeSinistre"
           value={formData.typeSinistre || "GF-0725-0001"}
           onChange={handleChange}
@@ -138,7 +138,7 @@ const AddCourrierModal = ({ targetButton }) => {
       <div className="col-md-6">
         <label className="form-label">Objet <span className="text-danger">*</span></label>
         <select
-          className="form-control"
+          className="form-select"
           name="objet"
           value={formData.objet || "S5-PV de constat"}
           onChange={handleChange}
@@ -153,7 +153,7 @@ const AddCourrierModal = ({ targetButton }) => {
         </select>
       </div>
 
-      <div className="col-md-12">
+      <div className="col-12">
         <label className="form-label">Pièce jointe <span className="text-danger">*</span></label>
         <input
           type="file"
@@ -196,7 +196,7 @@ const AddCourrierModal = ({ targetButton }) => {
       <div className="col-md-6">
         <label className="form-label">Nature du bénéficiaire <span className="text-danger">*</span></label>
         <select
-          className="form-control"
+          className="form-select"
           name="natureBeneficiaire"
           value={formData.natureBeneficiaire}
           onChange={handleChange}
@@ -236,7 +236,7 @@ const AddCourrierModal = ({ targetButton }) => {
       <div className="col-md-6">
         <label className="form-label">Objet <span className="text-danger">*</span></label>
         <select
-          className="form-control"
+          className="form-select"
           name="objet"
           value={formData.objet || "S5-PV de constat"}
           onChange={handleChange}
@@ -293,7 +293,7 @@ const AddCourrierModal = ({ targetButton }) => {
       <div className="col-md-6">
         <label className="form-label">Nature du bénéficiaire <span className="text-danger">*</span></label>
         <select
-          className="form-control"
+          className="form-select"
           name="natureBeneficiaire"
           value={formData.natureBeneficiaire}
           onChange={handleChange}
@@ -333,7 +333,7 @@ const AddCourrierModal = ({ targetButton }) => {
       <div className="col-md-6">
         <label className="form-label">Objet <span className="text-danger">*</span></label>
         <select
-          className="form-control"
+          className="form-select"
           name="objet"
           value={formData.objet || "S5-PV de constat"}
           onChange={handleChange}
@@ -390,7 +390,7 @@ const AddCourrierModal = ({ targetButton }) => {
       <div className="col-md-6">
         <label className="form-label">Nature du bénéficiaire <span className="text-danger">*</span></label>
         <select
-          className="form-control"
+          className="form-select"
           name="natureBeneficiaire"
           value={formData.natureBeneficiaire}
           onChange={handleChange}
@@ -430,7 +430,7 @@ const AddCourrierModal = ({ targetButton }) => {
       <div className="col-md-6">
         <label className="form-label">Objet <span className="text-danger">*</span></label>
         <select
-          className="form-control"
+          className="form-select"
           name="objet"
           value={formData.objet || "S5-PV de constat"}
           onChange={handleChange}
@@ -477,58 +477,59 @@ const AddCourrierModal = ({ targetButton }) => {
       className="modal fade"
       id={`${targetButton}`}
       tabIndex="-1"
-      role="dialog"
       aria-labelledby={`${targetButton}ModalLabel`}
       aria-hidden="true"
     >
-      <div className="modal-dialog modal-lg" role="document">
+      <div className="modal-dialog modal-xl">
         <div className="modal-content">
           <form onSubmit={handleSubmit}>
-            <div className="modal-header">
-              <h5 className="modal-title" id="addelementModalLabel">
+            <div className="modal-header bg-primary text-white">
+              <h1 className="modal-title fs-5 fw-bold" id="addelementModalLabel">
                 Nouveau courrier
-              </h5>
+              </h1>
               <button
                 type="button"
-                className="close"
-                data-dismiss="modal"
+                className="btn-close"
+                data-bs-dismiss="modal"
                 aria-label="Close"
-              >
-                <span aria-hidden="true">&times;</span>
-              </button>
+              ></button>
             </div>
 
-           <div className="modal-body">
-  <div className="form-group row mb-4">  {/* form-group row pour alignement horizontal */}
-    <label className="col-md-3 col-form-label">Type de courrier <span className="text-danger">*</span></label>
-    <div className="col-md-9">
-      <select
-        className="form-control"
-        value={activeForm}
-        onChange={(e) => setActiveForm(e.target.value)}
-        required
-      >
-        {formTypeOptions.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </div>
-  </div>
+            <div className="modal-body">
+              <div className="row mb-4">
+                <label className="col-md-3 col-form-label">
+                  Type de courrier <span className="text-danger">*</span>
+                </label>
+                <div className="col-md-9">
+                  <select
+                    className="form-select"
+                    value={activeForm}
+                    onChange={(e) => setActiveForm(e.target.value)}
+                    required
+                  >
+                    {formTypeOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
 
-  {renderForm()}
-</div>
+              {renderForm()}
+            </div>
 
             <div className="modal-footer">
               <button
                 type="button"
                 className="btn btn-secondary"
-                data-dismiss="modal"
+                data-bs-dismiss="modal"
               >
+                <i className="bi bi-x-lg me-2"></i>
                 Fermer
               </button>
               <button type="submit" className="btn btn-primary">
+                <i className="bi bi-check-circle me-2"></i>
                 Enregistrer
               </button>
             </div>

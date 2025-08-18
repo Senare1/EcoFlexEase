@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { FaFileInvoice, FaFilePdf, FaImage, FaPlus, FaTimes } from 'react-icons/fa';
+import { FaFilePdf, FaImage, FaPlus, FaTimes } from 'react-icons/fa';
+import { Modal, Button } from 'react-bootstrap';
 
 const DocumentVehiculeFixed = ({ 
   elements = [], 
@@ -27,7 +28,6 @@ const DocumentVehiculeFixed = ({
     
     if (!selectedFile) return;
 
-    // Validation du fichier
     if (!acceptedMimeTypes.includes(selectedFile.type)) {
       setError('Seuls les fichiers JPEG, PNG, GIF et PDF sont autorisés');
       return;
@@ -38,7 +38,6 @@ const DocumentVehiculeFixed = ({
       return;
     }
 
-    // Création de l'objet fichier avec prévisualisation
     const fileWithPreview = {
       id: Date.now() + Math.random(),
       file: selectedFile,
@@ -55,7 +54,7 @@ const DocumentVehiculeFixed = ({
 
     setFiles(updatedFiles);
     if (onFilesChange) onFilesChange(updatedFiles);
-    e.target.value = ''; // Réinitialise l'input
+    e.target.value = '';
   };
 
   const triggerFileInput = (elementName) => {
@@ -72,7 +71,6 @@ const DocumentVehiculeFixed = ({
 
   const removeFile = (elementName, e) => {
     e.stopPropagation();
-    // Libère la mémoire des URLs créées
     if (files[elementName]?.preview) {
       URL.revokeObjectURL(files[elementName].preview);
     }
@@ -83,7 +81,6 @@ const DocumentVehiculeFixed = ({
     if (onFilesChange) onFilesChange(updatedFiles);
   };
 
-  // Organiser les éléments en colonnes
   const organizeInColumns = () => {
     const result = [];
     const itemsPerColumn = Math.ceil(elements.length / columns);
@@ -98,20 +95,26 @@ const DocumentVehiculeFixed = ({
   };
 
   return (
-    <div className="container">
-      {error && <div className="text-danger small mb-3">{error}</div>}
+    <div className="container-fluid px-0">
+      {error && <div className="alert alert-danger mb-3">{error}</div>}
       
-      <div className="row">
+      <div className="row g-3">
         {organizeInColumns().map((columnElements, colIndex) => (
           <div key={colIndex} className={`col-md-${12 / columns}`}>
             {columnElements.map((element) => (
-              <div key={element.elementName} className="mb-4">
-                <label className="form-label d-block">
+              <div key={element.elementName} className="mb-3">
+                <label className="form-label fw-semibold">
                   {element.label}
                 </label>
                 
                 <div 
-                  className="file-upload-item"
+                  className="position-relative border rounded-3 p-2 bg-light"
+                  style={{ 
+                    height: '150px',
+                    cursor: 'pointer',
+                    transition: 'all 0.3s ease',
+                    overflow: 'hidden'
+                  }}
                   onClick={() => files[element.elementName] 
                     ? openFileModal(files[element.elementName]) 
                     : triggerFileInput(element.elementName)
@@ -123,36 +126,44 @@ const DocumentVehiculeFixed = ({
                         <img 
                           src={files[element.elementName].preview} 
                           alt="Preview" 
-                          className="file-preview" 
+                          className="w-100 h-100 object-fit-cover" 
                         />
                       ) : (
-                        <div className="pdf-preview">
-                          <FaFilePdf className="pdf-icon" />
-                          <span className="pdf-filename">
+                        <div className="d-flex flex-column align-items-center justify-content-center h-100">
+                          <FaFilePdf className="text-danger fs-1 mb-2" />
+                          <span className="small text-center text-truncate w-100 px-2">
                             {files[element.elementName].file.name}
                           </span>
                         </div>
                       )}
-                      <div className="file-actions">
-                        <button 
-                          className="btn btn-danger btn-sm-circle"
+                      <div 
+                        className="position-absolute top-0 end-0 p-1"
+                        style={{ opacity: 0, transition: 'opacity 0.3s' }}
+                        onMouseEnter={(e) => e.currentTarget.style.opacity = 1}
+                        onMouseLeave={(e) => e.currentTarget.style.opacity = 0}
+                      >
+                        <Button 
+                          variant="danger" 
+                          size="sm" 
+                          className="rounded-circle p-0 d-flex align-items-center justify-content-center"
+                          style={{ width: '24px', height: '24px' }}
                           onClick={(e) => removeFile(element.elementName, e)}
                         >
-                          <FaTimes />
-                        </button>
+                          <FaTimes size={12} />
+                        </Button>
                       </div>
                     </>
                   ) : (
-                    <div className="file-upload-placeholder">
-                      {element.icon}
-                      <span>{element.label}</span>
+                    <div className="d-flex flex-column align-items-center justify-content-center h-100 text-muted">
+                      {element.icon || <FaPlus className="fs-3 mb-2" />}
+                      <span className="small text-center">{element.label}</span>
                     </div>
                   )}
                   
                   <input
                     type="file"
                     ref={(el) => fileInputRefs.current[element.elementName] = el}
-                    className="file-upload-input"
+                    className="d-none"
                     onChange={(e) => handleFileUpload(element.elementName, e)}
                     accept={acceptTypes}
                   />
@@ -163,161 +174,43 @@ const DocumentVehiculeFixed = ({
         ))}
       </div>
       
-      {/* Modal pour afficher le fichier en grand */}
-      {selectedFile && (
-        <div className="modal fade show" style={{ display: 'block' }}>
-          <div className="modal-dialog modal-lg">
-            <div className="modal-content">
-              <div className="modal-header">
-                <h5 className="modal-title">
-                  {selectedFile.type === 'image' ? 'Visualisation' : 'Document PDF'}
-                </h5>
-                <button type="button" className="close" onClick={closeFileModal}>
-                  <span>&times;</span>
-                </button>
-              </div>
-              <div className="modal-body text-center">
-                {selectedFile.type === 'image' ? (
-                  <img 
-                    src={selectedFile.preview} 
-                    alt="Aperçu" 
-                    className="modal-preview-image"
-                  />
-                ) : (
-                  <div className="pdf-modal-content">
-                    <FaFilePdf className="pdf-modal-icon" />
-                    <p>{selectedFile.file.name}</p>
-                    <a 
-                      href={URL.createObjectURL(selectedFile.file)} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="btn btn-primary"
-                    >
-                      Ouvrir le PDF
-                    </a>
-                  </div>
-                )}
-              </div>
-              <div className="modal-footer">
-                <button 
-                  type="button" 
-                  className="btn btn-secondary" 
-                  onClick={closeFileModal}
-                >
-                  Fermer
-                </button>
-              </div>
+      {/* Modal Bootstrap pour afficher le fichier */}
+      <Modal show={!!selectedFile} onHide={closeFileModal} size="lg" centered>
+        <Modal.Header closeButton className='bg-primary text-white btn-close-white'>
+          <Modal.Title className='fs-5 fw-bold'>
+            {selectedFile?.type === 'image' ? 'Visualisation' : 'Document PDF'}
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body className="text-center">
+          {selectedFile?.type === 'image' ? (
+            <img 
+              src={selectedFile.preview} 
+              alt="Aperçu" 
+              className="img-fluid"
+              style={{ maxHeight: '70vh' }}
+            />
+          ) : (
+            <div className="py-4">
+              <FaFilePdf className="text-danger mb-3" size={80} />
+              <p className="mb-4">{selectedFile?.file.name}</p>
+              <Button 
+                variant="primary" 
+                href={selectedFile ? URL.createObjectURL(selectedFile.file) : '#'} 
+                target="_blank" 
+                rel="noopener noreferrer"
+              >
+                Ouvrir le PDF
+              </Button>
             </div>
-          </div>
-        </div>
-      )}
-      
-      {selectedFile && <div className="modal-backdrop fade show"></div>}
-
-      <style jsx>{`
-        .file-upload-item {
-          width: 100%;
-          height: 150px;
-          border-radius: 8px;
-          overflow: hidden;
-          position: relative;
-          cursor: pointer;
-          transition: all 0.3s ease;
-          border: 2px dashed #ddd;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          background-color: #f8f9fa;
-        }
-        
-        .file-upload-item:hover {
-          border-color: #007bff;
-        }
-        
-        .file-upload-placeholder {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          color: #6c757d;
-        }
-        
-        .file-upload-placeholder:hover {
-          color: #007bff;
-        }
-        
-        .file-preview {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-        }
-        
-        .pdf-preview {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          padding: 10px;
-          text-align: center;
-          width: 100%;
-          height: 100%;
-        }
-        
-        .pdf-icon {
-          font-size: 2rem;
-          color: #e74c3c;
-          margin-bottom: 5px;
-        }
-        
-        .pdf-filename {
-          font-size: 0.7rem;
-          word-break: break-all;
-        }
-        
-        .file-upload-input {
-          display: none;
-        }
-        
-        .add-icon {
-          font-size: 24px;
-          margin-bottom: 5px;
-        }
-        
-        .modal-preview-image {
-          max-width: 100%;
-          max-height: 70vh;
-        }
-        
-        .pdf-modal-content {
-          padding: 20px;
-        }
-        
-        .pdf-modal-icon {
-          font-size: 5rem;
-          color: #e74c3c;
-          margin-bottom: 20px;
-        }
-        
-        .file-actions {
-          position: absolute;
-          top: 5px;
-          right: 5px;
-          opacity: 0;
-          transition: opacity 0.3s;
-        }
-        
-        .file-upload-item:hover .file-actions {
-          opacity: 1;
-        }
-        
-        .btn-sm-circle {
-          width: 24px;
-          height: 24px;
-          padding: 0;
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-      `}</style>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button className='btn-outline-secondary' variant="white" onClick={closeFileModal}>
+            <i className="bi bi-x-lg me-2"></i>
+            Fermer
+          </Button>
+        </Modal.Footer>
+      </Modal>
     </div>
   );
 };

@@ -1,18 +1,15 @@
 import React, { useState, useRef, useEffect } from "react";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
-import 'bootstrap/dist/css/bootstrap.min.css';
-import 'bootstrap-icons/font/bootstrap-icons.css';
 
 const AddDeclarationModal = ({ targetButton }) => {
-  // États
   const [formData, setFormData] = useState({
-    numeroCourrier: "BDH74638",
+    numeroCourrier: "",
     numeroSinistre: "",
     referencePiece: "",
-    emetteur: "CMPTP BURKINA",
+    emetteur: "",
     typeSinistre: "",
-    objet: "------",
+    objet: "",
     dateDeclaration: "",
     datetimeSurvenance: "",
     lieuAccident: "",
@@ -21,96 +18,29 @@ const AddDeclarationModal = ({ targetButton }) => {
     pieceJointe: null,
   });
 
-  const [errors, setErrors] = useState({});
-  const [isFormValid, setIsFormValid] = useState(false);
   const [showPreviewModal, setShowPreviewModal] = useState(false);
-  
-  // Réfs
   const fileInputRef = useRef(null);
   const circonstancesTextareaRef = useRef(null);
   const degatsTextareaRef = useRef(null);
   const previewRef = useRef(null);
 
-  // Validation des champs
-  const validateField = (name, value) => {
-    let error = "";
-    
-    switch (name) {
-      case "numeroSinistre":
-        if (!value.trim()) error = "Ce champ est obligatoire";
-        else if (!/^[A-Za-z0-9]+$/.test(value)) error = "Caractères alphanumériques seulement";
-        break;
-      case "referencePiece":
-        if (value && !/^[A-Za-z0-9]+$/.test(value)) error = "Caractères alphanumériques seulement";
-        break;
-      case "typeSinistre":
-        if (!value) error = "Veuillez sélectionner un type";
-        break;
-      case "dateDeclaration":
-        if (!value) error = "Date requise";
-        else if (new Date(value) > new Date()) error = "Date ne peut être future";
-        break;
-      case "datetimeSurvenance":
-        if (!value) error = "Date et heure requises";
-        else if (new Date(value) > new Date()) error = "Date ne peut être future";
-        break;
-      case "lieuAccident":
-        if (!value.trim()) error = "Lieu obligatoire";
-        break;
-      default:
-        break;
-    }
-    
-    return error;
-  };
-
-  // Gestion des changements
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    const error = validateField(name, value);
-    setErrors(prev => ({ ...prev, [name]: error }));
-    setFormData(prev => ({ ...prev, [name]: value }));
-  };
-
-  // Validation du formulaire
-  useEffect(() => {
-    const requiredFields = [
-      'numeroSinistre',
-      'typeSinistre',
-      'dateDeclaration',
-      'datetimeSurvenance',
-      'lieuAccident',
-      'circonstances',
-      'degats'
-    ];
-    
-    const isValid = requiredFields.every(field => 
-      formData[field] && formData[field].trim() && !errors[field]
-    );
-    
-    setIsFormValid(isValid);
-  }, [formData, errors]);
-
-  // Gestion des fichiers
   const handleFileChange = (e) => {
-    setFormData(prev => ({ ...prev, pieceJointe: e.target.files[0] }));
+    setFormData((prevState) => ({
+      ...prevState,
+      pieceJointe: e.target.files[0],
+    }));
   };
 
-  // Soumission du formulaire
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!isFormValid) return;
     console.log("Données du formulaire:", formData);
   };
 
-  // Prévisualisation
   const handlePreview = (e) => {
     e.preventDefault();
-    if (!isFormValid) return;
     setShowPreviewModal(true);
   };
 
-  // Génération du PDF
   const handleConfirmPreview = async () => {
     const input = previewRef.current;
     const canvas = await html2canvas(input, { scale: 2 });
@@ -122,12 +52,13 @@ const AddDeclarationModal = ({ targetButton }) => {
 
     pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
     const pdfBlob = pdf.output("blob");
+    const fileName = `declaration_sinistre_${new Date().toISOString().slice(0, 19).replace(/[:T,-]/g, '_')}.pdf`;
 
-    const pdfFile = new File([pdfBlob], "declaration_sinistre.pdf", {
+    const pdfFile = new File([pdfBlob], fileName, {
       type: "application/pdf",
     });
 
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       pieceJointe: pdfFile,
     }));
@@ -135,11 +66,10 @@ const AddDeclarationModal = ({ targetButton }) => {
     const dataTransfer = new DataTransfer();
     dataTransfer.items.add(pdfFile);
     fileInputRef.current.files = dataTransfer.files;
-
+    console.log("Fichier PDF généré et ajouté au formulaire:", pdfFile);
     setShowPreviewModal(false);
   };
 
-  // Ajustement des textareas
   const adjustTextareaHeight = (textareaRef) => {
     if (textareaRef.current) {
       textareaRef.current.style.height = "auto";
@@ -155,27 +85,34 @@ const AddDeclarationModal = ({ targetButton }) => {
   return (
     <>
       {/* Modal principal */}
-      <div className="modal fade" id={targetButton} tabIndex="-1" aria-labelledby={`${targetButton}Label`} aria-hidden="true">
-        <div className="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-          <div className="modal-content border-0 shadow-lg">
-            <form onSubmit={handleSubmit}>
+      <div
+        className="modal fade"
+        id={`${targetButton}`}
+        tabIndex="-1"
+        aria-labelledby={`${targetButton}ModalLabel`}
+        aria-hidden="true"
+      >
+        <div className="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+          <div className="modal-content">
+            
               <div className="modal-header bg-primary text-white">
-                <h5 className="modal-title fs-5 fw-bold" id={`${targetButton}Label`}>
+                <h5 className="modal-title fs-5 fw-bold" id="addelementModalLabel">
                   Déclaration de sinistre
                 </h5>
-                <button 
-                  type="button" 
-                  className="btn-close btn-close-white" 
-                  data-bs-dismiss="modal" 
+                <button
+                  type="button"
+                  className="btn-close btn-close-white"
+                  data-bs-dismiss="modal"
                   aria-label="Close"
                 ></button>
               </div>
 
-              <div className="modal-body p-4">
+              <div className="modal-body">
+                <form onSubmit={handleSubmit}>
                 <div className="row g-3">
-                  {/* Ligne 1 */}
+                  {/* Numéro courrier */}
                   <div className="col-md-6">
-                    <label htmlFor="numeroCourrier" className="form-label fw-semibold">
+                    <label htmlFor="numeroCourrier" className="form-label">
                       Numéro courrier <span className="text-danger">*</span>
                     </label>
                     <input
@@ -183,71 +120,103 @@ const AddDeclarationModal = ({ targetButton }) => {
                       className="form-control"
                       id="numeroCourrier"
                       name="numeroCourrier"
-                      value={formData.numeroCourrier}
-                      onChange={handleChange}
+                      placeholder="Numéro de courrier"
+                      value={formData.numeroCourrier || "BDH74638"}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          numeroCourrier: e.target.value,
+                        })
+                      }
+                      required
                       disabled
                     />
                   </div>
 
+                  {/* Numéro sinistre */}
                   <div className="col-md-6">
-                    <label htmlFor="numeroSinistre" className="form-label fw-semibold">
+                    <label htmlFor="numeroSinistre" className="form-label">
                       Numéro sinistre <span className="text-danger">*</span>
                     </label>
                     <input
                       type="text"
-                      className={`form-control ${errors.numeroSinistre ? 'is-invalid' : ''}`}
+                      className="form-control"
                       id="numeroSinistre"
+                      placeholder="Numéro sinistre"
                       name="numeroSinistre"
                       value={formData.numeroSinistre}
-                      onChange={handleChange}
-                      placeholder="Numéro sinistre"
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          numeroSinistre: e.target.value,
+                        })
+                      }
+                      required
                     />
-                    {errors.numeroSinistre && <div className="invalid-feedback">{errors.numeroSinistre}</div>}
                   </div>
 
-                  {/* Ligne 2 */}
+                  {/* Référence pièce */}
                   <div className="col-md-6">
-                    <label htmlFor="referencePiece" className="form-label fw-semibold">
-                      Référence de la pièce
+                    <label htmlFor="referencePiece" className="form-label">
+                      Référence de la pièce{" "}
+                      <span className="text-danger">*</span>
                     </label>
                     <input
                       type="text"
-                      className={`form-control ${errors.referencePiece ? 'is-invalid' : ''}`}
+                      className="form-control"
+                      placeholder="Référence de la pièce"
                       id="referencePiece"
                       name="referencePiece"
                       value={formData.referencePiece}
-                      onChange={handleChange}
-                      placeholder="Référence de la pièce"
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          referencePiece: e.target.value,
+                        })
+                      }
                     />
-                    {errors.referencePiece && <div className="invalid-feedback">{errors.referencePiece}</div>}
                   </div>
 
+                  {/* Émetteur */}
                   <div className="col-md-6">
-                    <label htmlFor="emetteur" className="form-label fw-semibold">
+                    <label htmlFor="emetteur" className="form-label">
                       Émetteur <span className="text-danger">*</span>
                     </label>
                     <input
                       type="text"
                       className="form-control"
                       id="emetteur"
+                      placeholder="Emetteur"
                       name="emetteur"
-                      value={formData.emetteur}
-                      onChange={handleChange}
+                      value={formData.emetteur || "CMPTP BURKINA"}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          emetteur: e.target.value,
+                        })
+                      }
+                      required
                       disabled
                     />
                   </div>
 
-                  {/* Ligne 3 */}
+                  {/* Type sinistre */}
                   <div className="col-md-6">
-                    <label htmlFor="typeSinistre" className="form-label fw-semibold">
+                    <label htmlFor="typeSinistre" className="form-label">
                       Type sinistre <span className="text-danger">*</span>
                     </label>
                     <select
-                      className={`form-select ${errors.typeSinistre ? 'is-invalid' : ''}`}
+                      className="form-select"
                       id="typeSinistre"
                       name="typeSinistre"
                       value={formData.typeSinistre}
-                      onChange={handleChange}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          typeSinistre: e.target.value,
+                        })
+                      }
+                      required
                     >
                       <option value="">Sélectionner...</option>
                       <option value="accident">Accident</option>
@@ -255,133 +224,162 @@ const AddDeclarationModal = ({ targetButton }) => {
                       <option value="incendie">Incendie</option>
                       <option value="degats">Dégâts des eaux</option>
                     </select>
-                    {errors.typeSinistre && <div className="invalid-feedback">{errors.typeSinistre}</div>}
                   </div>
 
+                  {/* Objet */}
                   <div className="col-md-6">
-                    <label htmlFor="objet" className="form-label fw-semibold">
+                    <label htmlFor="objet" className="form-label">
                       Objet <span className="text-danger">*</span>
                     </label>
                     <input
                       type="text"
                       className="form-control"
                       id="objet"
+                      placeholder="Objet"
                       name="objet"
-                      value={formData.objet}
-                      onChange={handleChange}
+                      value={formData.objet || "------"}
+                      onChange={(e) =>
+                        setFormData({ ...formData, objet: e.target.value })
+                      }
                       disabled
                     />
                   </div>
 
-                  {/* Ligne 4 */}
+                  {/* Date déclaration */}
                   <div className="col-md-6">
-                    <label htmlFor="dateDeclaration" className="form-label fw-semibold">
+                    <label htmlFor="dateDeclaration" className="form-label">
                       Date déclaration <span className="text-danger">*</span>
                     </label>
                     <input
                       type="date"
-                      className={`form-control ${errors.dateDeclaration ? 'is-invalid' : ''}`}
+                      className="form-control"
                       id="dateDeclaration"
                       name="dateDeclaration"
-                      value={formData.dateDeclaration}
-                      onChange={handleChange}
+                      value={formData.dateDeclaration || " "}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          dateDeclaration: e.target.value,
+                        })
+                      }
+                      required
                     />
-                    {errors.dateDeclaration && <div className="invalid-feedback">{errors.dateDeclaration}</div>}
                   </div>
 
+                  {/* Date et heure survenance */}
                   <div className="col-md-6">
-                    <label htmlFor="datetimeSurvenance" className="form-label fw-semibold">
-                      Date et heure de survenance <span className="text-danger">*</span>
+                    <label
+                      htmlFor="datetimeSurvenance"
+                      className="form-label"
+                    >
+                      Date et heure de survenance{" "}
+                      <span className="text-danger">*</span>
                     </label>
                     <input
                       type="datetime-local"
-                      className={`form-control ${errors.datetimeSurvenance ? 'is-invalid' : ''}`}
+                      className="form-control"
                       id="datetimeSurvenance"
                       name="datetimeSurvenance"
-                      value={formData.datetimeSurvenance}
-                      onChange={handleChange}
+                      value={formData.datetimeSurvenance || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          datetimeSurvenance: e.target.value,
+                        })
+                      }
+                      required
                     />
-                    {errors.datetimeSurvenance && <div className="invalid-feedback">{errors.datetimeSurvenance}</div>}
                   </div>
 
-                  {/* Ligne 5 */}
-                  <div className="col-12">
-                    <label htmlFor="lieuAccident" className="form-label fw-semibold">
-                      Lieu de l'accident <span className="text-danger">*</span>
+                  {/* Lieu accident */}
+                  <div className="col-md-12">
+                    <label htmlFor="lieuAccident" className="form-label">
+                      Lieu de l'accident{" "}
+                      <span className="text-danger">*</span>
                     </label>
                     <input
                       type="text"
-                      className={`form-control ${errors.lieuAccident ? 'is-invalid' : ''}`}
+                      className="form-control"
                       id="lieuAccident"
+                      placeholder="Lieu de l'accident"
                       name="lieuAccident"
                       value={formData.lieuAccident}
-                      onChange={handleChange}
-                      placeholder="Lieu de l'accident"
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          lieuAccident: e.target.value,
+                        })
+                      }
+                      required
                     />
-                    {errors.lieuAccident && <div className="invalid-feedback">{errors.lieuAccident}</div>}
                   </div>
 
-                  {/* Ligne 6 */}
-                  <div className="col-md-6">
-                    <label htmlFor="circonstances" className="form-label fw-semibold">
+                  {/* Circonstances */}
+                  <div className="col-6">
+                    <label htmlFor="circonstances" className="form-label">
                       Circonstances <span className="text-danger">*</span>
                     </label>
                     <textarea
                       ref={circonstancesTextareaRef}
-                      className={`form-control ${errors.circonstances ? 'is-invalid' : ''}`}
+                      className="form-control"
                       id="circonstances"
                       name="circonstances"
+                      placeholder="Circonstances"
+                      style={{ minHeight: "60px", overflow: "hidden" }}
                       value={formData.circonstances}
                       onChange={(e) => {
-                        handleChange(e);
+                        setFormData({
+                          ...formData,
+                          circonstances: e.target.value,
+                        });
                         adjustTextareaHeight(circonstancesTextareaRef);
                       }}
-                      placeholder="Décrivez les circonstances..."
-                      rows={3}
+                      required
                     />
-                    {errors.circonstances && <div className="invalid-feedback">{errors.circonstances}</div>}
                   </div>
 
-                  <div className="col-md-6">
-                    <label htmlFor="degats" className="form-label fw-semibold">
+                  {/* Dégâts */}
+                  <div className="col-6">
+                    <label htmlFor="degats" className="form-label">
                       Dégâts constatés <span className="text-danger">*</span>
                     </label>
                     <textarea
                       ref={degatsTextareaRef}
-                      className={`form-control ${errors.degats ? 'is-invalid' : ''}`}
+                      className="form-control"
                       id="degats"
                       name="degats"
+                      style={{ minHeight: "60px", overflow: "hidden" }}
+                      placeholder="Dégats constatés"
                       value={formData.degats}
                       onChange={(e) => {
-                        handleChange(e);
+                        setFormData((prev) => ({
+                          ...prev,
+                          degats: e.target.value || null,
+                        }));
                         adjustTextareaHeight(degatsTextareaRef);
                       }}
-                      placeholder="Décrivez les dégâts constatés..."
-                      rows={3}
+                      required
                     />
-                    {errors.degats && <div className="invalid-feedback">{errors.degats}</div>}
                   </div>
 
                   {/* Pièce jointe */}
-                  <div className="col-12 mt-3">
-                    <label htmlFor="pieceJointe" className="form-label fw-semibold">
-                      Pièce jointe (PDF généré automatiquement)
-                    </label>
+                  <div className="col-12 mt-4">
                     <input
                       type="file"
+                      className="form-control"
                       id="pieceJointe"
                       name="pieceJointe"
                       ref={fileInputRef}
                       accept=".pdf"
                       onChange={handleFileChange}
                       disabled
-                      className="form-control"
+                      hidden
                     />
                   </div>
                 </div>
+                </form>
               </div>
-
-              <div className="modal-footer bg-light">
+              <div className="modal-footer">
                 <button
                   type="button"
                   className="btn btn-outline-secondary"
@@ -394,153 +392,151 @@ const AddDeclarationModal = ({ targetButton }) => {
                   type="button"
                   className="btn btn-info me-2"
                   onClick={handlePreview}
-                  disabled={!isFormValid}
                 >
                   <i className="bi bi-eye me-2"></i>
                   Prévisualiser
                 </button>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  disabled={!isFormValid}
-                >
-                  <i className="bi bi-save me-2"></i>
+                <button type="submit" className="btn btn-primary">
+                  <i className="bi bi-check-circle me-2"></i>
                   Enregistrer
                 </button>
               </div>
-            </form>
+          </div>
           </div>
         </div>
-      </div>
 
-      {/* Modal de prévisualisation */}
-      <div className={`modal fade ${showPreviewModal ? 'show d-block' : ''}`} tabIndex="-1" aria-hidden={!showPreviewModal}>
-        <div className="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-          <div className="modal-content border-0 shadow-lg">
-            <div className="modal-header bg-primary text-white">
-              <h5 className="modal-title fs-5 fw-bold">
-                Prévisualisation de la déclaration
-              </h5>
-              <button 
-                type="button" 
-                className="btn-close btn-close-white" 
-                onClick={() => setShowPreviewModal(false)}
-                aria-label="Close"
-              ></button>
-            </div>
-            
-            <div className="modal-body">
-              <div ref={previewRef} className="p-4 bg-white">
-                <div className="text-center mb-4 pb-3 border-bottom border-primary">
-                  <h4 className="text-primary fw-bold mb-2">DÉCLARATION DE SINISTRE</h4>
-                  <p className="text-muted small mb-0">Référence : {formData.numeroCourrier || "BDH74638"}</p>
-                </div>
+      {/* Modal Prévisualisation */}
+      {showPreviewModal && (
+        <div className="modal fade show" style={{ display: "block" }}>
+          <div className="modal-dialog modal-lg">
+            <div className="modal-content">
+              <div className="modal-header bg-primary text-white">
+                <h5 className="modal-title fs-5 fw-bold">
+                  Prévisualisation de la déclaration
+                </h5>
+                <button
+                  type="button"
+                  className="btn-close btn-close-white"
+                  onClick={() => setShowPreviewModal(false)}
+                  aria-label="Close"
+                ></button>
+              </div>
 
-                <div className="row">
-                  <div className="col-md-6 mb-4">
-                    <div className="card border-light shadow-sm h-100">
-                      <div className="card-body">
-                        <div className="mb-3">
-                          <span className="d-block fw-semibold text-muted small">Numéro sinistre:</span>
-                          <span>{formData.numeroSinistre || "Non renseigné"}</span>
-                        </div>
-                        <div className="mb-3">
-                          <span className="d-block fw-semibold text-muted small">Type sinistre:</span>
-                          <span className="text-capitalize">{formData.typeSinistre || "Non renseigné"}</span>
-                        </div>
-                        <div>
-                          <span className="d-block fw-semibold text-muted small">Émetteur:</span>
-                          <span>{formData.emetteur || "CMPTP BURKINA"}</span>
-                        </div>
-                      </div>
+              <div className="modal-body">
+                <div
+                  ref={previewRef}
+                  className="p-4"
+                  style={{ backgroundColor: "white" }}
+                >
+                  <h4 className="text-center mb-4">Déclaration de Sinistre</h4>
+
+                  <div className="row mb-3">
+                    <div className="col-md-6">
+                      <p>
+                        <strong>Numéro courrier:</strong>{" "}
+                        {formData.numeroCourrier || "BDH74638"}
+                      </p>
+                    </div>
+                    <div className="col-md-6">
+                      <p>
+                        <strong>Numéro sinistre:</strong>{" "}
+                        {formData.numeroSinistre}
+                      </p>
                     </div>
                   </div>
 
-                  <div className="col-md-6 mb-4">
-                    <div className="card border-light shadow-sm h-100">
-                      <div className="card-body">
-                        <div className="mb-3">
-                          <span className="d-block fw-semibold text-muted small">Date déclaration:</span>
-                          <span>{formData.dateDeclaration || "Non renseigné"}</span>
-                        </div>
-                        <div className="mb-3">
-                          <span className="d-block fw-semibold text-muted small">Date survenance:</span>
-                          <span>{formData.datetimeSurvenance || "Non renseigné"}</span>
-                        </div>
-                        <div>
-                          <span className="d-block fw-semibold text-muted small">Lieu accident:</span>
-                          <span>{formData.lieuAccident || "Non renseigné"}</span>
-                        </div>
-                      </div>
+                  <div className="row mb-3">
+                    <div className="col-md-6">
+                      <p>
+                        <strong>Référence pièce:</strong>{" "}
+                        {formData.referencePiece}
+                      </p>
+                    </div>
+                    <div className="col-md-6">
+                      <p>
+                        <strong>Émetteur:</strong>{" "}
+                        {formData.emetteur || "CMPTP BURKINA"}
+                      </p>
                     </div>
                   </div>
-                </div>
 
-                {formData.referencePiece && (
-                  <div className="card border-light shadow-sm mb-4">
-                    <div className="card-body">
-                      <span className="d-block fw-semibold text-muted small">Référence pièce:</span>
-                      <span>{formData.referencePiece}</span>
+                  <div className="row mb-3">
+                    <div className="col-md-6">
+                      <p>
+                        <strong>Type sinistre:</strong> {formData.typeSinistre}
+                      </p>
+                    </div>
+                    <div className="col-md-6">
+                      <p>
+                        <strong>Date déclaration:</strong>{" "}
+                        {formData.dateDeclaration}
+                      </p>
                     </div>
                   </div>
-                )}
 
-                <div className="card border-light shadow-sm mb-4">
-                  <div className="card-header bg-light">
-                    <h6 className="mb-0 fw-semibold">Circonstances</h6>
+                  <div className="row mb-3">
+                    <div className="col-md-6">
+                      <p>
+                        <strong>Date survenance:</strong>{" "}
+                        {formData.datetimeSurvenance}
+                      </p>
+                    </div>
+                    <div className="col-md-6">
+                      <p>
+                        <strong>Lieu accident:</strong>{" "}
+                        {formData.lieuAccident}
+                      </p>
+                    </div>
                   </div>
-                  <div className="card-body">
-                    <p className="mb-0 text-preline">{formData.circonstances || "Aucune circonstance renseignée"}</p>
-                  </div>
-                </div>
 
-                <div className="card border-light shadow-sm mb-4">
-                  <div className="card-header bg-light">
-                    <h6 className="mb-0 fw-semibold">Dégâts constatés</h6>
+                  <div className="mb-3">
+                    <h5>Circonstances</h5>
+                    <p style={{ whiteSpace: "pre-line" }}>
+                      {formData.circonstances}
+                    </p>
                   </div>
-                  <div className="card-body">
-                    <p className="mb-0 text-preline">{formData.degats || "Aucun dégât renseigné"}</p>
-                  </div>
-                </div>
 
-                <div className="mt-4 pt-3 border-top">
-                  <div className="text-end">
-                    <p className="mb-0">
-                      Fait à Ouagadougou, le {new Date().toLocaleDateString('fr-FR', {
-                        day: '2-digit',
-                        month: 'long',
-                        year: 'numeric'
-                      })}
+                  <div className="mb-3">
+                    <h5>Dégâts constatés</h5>
+                    <p style={{ whiteSpace: "pre-line" }}>{formData.degats}</p>
+                  </div>
+
+                  <div className="text-end mt-4">
+                    <p>
+                      Fait à Ouagadougou, le{" "}
+                      {new Date().toLocaleDateString("fr-FR")}
                     </p>
                   </div>
                 </div>
               </div>
-            </div>
-            
-            <div className="modal-footer bg-light">
-              <button
-                type="button"
-                className="btn btn-outline-secondary"
-                onClick={() => setShowPreviewModal(false)}
-              >
-                <i className="bi bi-arrow-left me-2"></i>
-                Retour aux modifications
-              </button>
-              <button 
-                type="button" 
-                className="btn btn-primary"
-                onClick={handleConfirmPreview}
-              >
-                <i className="bi bi-file-earmark-pdf me-2"></i>
-                Générer le PDF
-              </button>
+
+              <div className="modal-footer">
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary"
+                  onClick={() => setShowPreviewModal(false)}
+                >
+                  <i className="bi bi-arrow-left me-2"></i>
+                  Retour aux modifications
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={handleConfirmPreview}
+                >
+                  <i className="bi bi-check2 me-2"></i>
+                  Confirmer et générer le PDF
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      
-      {/* Overlay pour le modal de prévisualisation */}
-      {showPreviewModal && <div className="modal-backdrop fade show"></div>}
+      )}
+
+      {/* Overlay Bootstrap 5 */}
+      {showPreviewModal && (
+        <div className="modal-backdrop fade show"></div>
+      )}
     </>
   );
 };

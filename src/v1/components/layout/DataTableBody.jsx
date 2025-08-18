@@ -8,28 +8,25 @@ const DataTableBody = ({
   actionOptions = [],
   onActionSelect = () => {},
   customActionButtons = [],
-  loading = false, // Nouveau prop pour l'état de chargement
-  emptyMessage = "Aucune donnée disponible", // Message personnalisable
+  loading = false,
+  emptyMessage = "Aucune donnée disponible",
 }) => {
   const hasDropdown = actionOptions.length > 0;
   const hasButtons = customActionButtons.length > 0;
   const hasBoth = hasDropdown && hasButtons;
 
-  // État de chargement
   if (loading) {
     return (
       <div className="text-center py-5">
         <LoadingSpinner />
-        <p>Chargement des données...</p>
       </div>
     );
   }
 
-  // Aucune donnée disponible
   if (rows.length === 0) {
     return (
       <div className="text-center py-5">
-        <i className="fas fa-database fa-3x text-muted mb-3"></i>
+        <i className="bi bi-database-fill fs-1 text-muted mb-3"></i>
         <p>{emptyMessage}</p>
       </div>
     );
@@ -41,10 +38,10 @@ const DataTableBody = ({
         <thead>
           <tr>
             {columns.map((col, i) => (
-              <th key={i} className="text-center bg-secondary">{col}</th>
+              <th key={i} className="text-center bg-light">{col}</th>
             ))}
             {(hasDropdown || hasButtons) && (
-              <th className="text-center bg-secondary">Actions</th>
+              <th className="text-center bg-light">Actions</th>
             )}
           </tr>
         </thead>
@@ -64,30 +61,31 @@ const DataTableBody = ({
                       <button
                         key={idx}
                         type="button"
-                        className="btn btn-sm"
+                        className={`btn btn-sm border-0 ${btn.className || 'btn-outline-secondary'}`}
                         title={btn.title}
-                        data-toggle={btn.modalId ? 'modal' : undefined}
-                        data-target={btn.modalId ? `#${btn.modalId}` : undefined}
+                        data-bs-toggle={btn.modalId ? 'modal' : undefined}
+                        data-bs-target={btn.modalId ? `#${btn.modalId}` : undefined}
                         onClick={() => btn.onClick(row)}
-                        disabled={loading} // Désactive pendant le chargement
+                        disabled={loading}
                       >
-                        <i className={btn.icon}></i>
+                        <i className="bi bi-eye-fill"></i>
                       </button>
                     ))}
 
                     {hasDropdown && (
                       <div className="dropdown">
                         <button
-                          className="btn btn-sm btn-none dropdown"
+                          className="btn border-0 btn-sm btn-outline-secondary"
                           type="button"
-                          data-toggle="dropdown"
+                          id={`dropdownMenuButton-${i}`}
+                          data-bs-toggle="dropdown"
                           aria-expanded="false"
                           title="Plus d'actions"
                           disabled={loading}
                         >
-                          <i className="fas fa-ellipsis-h text-gray"></i>
+                          <i className="bi bi-three-dots"></i>
                         </button>
-                        <ul className="dropdown-menu dropdown-menu-right">
+                        <ul className="dropdown-menu dropdown-menu-end" aria-labelledby={`dropdownMenuButton-${i}`}>
                           {actionOptions.map((opt, idx) => (
                             <li key={idx}>
                               <button
@@ -95,6 +93,7 @@ const DataTableBody = ({
                                 onClick={() => !loading && onActionSelect(row, opt.value)}
                                 disabled={loading}
                               >
+                                {opt.icon && <i className={`${opt.icon} me-2`}></i>}
                                 {opt.label}
                               </button>
                             </li>

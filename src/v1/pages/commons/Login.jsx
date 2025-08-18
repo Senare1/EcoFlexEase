@@ -1,104 +1,22 @@
-import React, { useCallback } from 'react';
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
-import '../../../assets/css/login.css'; // Assurez-vous que ce fichier contient les styles nécessaires
-// import { useAuth } from '../../components/contexts/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import '../../../assets/css/login.css';
+import { useAuth } from '../../components/contexts/AuthContext';
 
 const Login = () => {
-  const navigate = useNavigate();
+  const { login, loading: authLoading, error: authError } = useAuth();
 
   const [formData, setFormData] = useState({
     username: "",
     password: "",
     remember: false
   });
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-  // const { login } = useAuth();
 
-  // Effacer les erreurs quand les champs changent
-  useEffect(() => {
-    setError('');
-  }, [formData.username, formData.password]);
+  const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleChange = useCallback((e) => {
-    const { name, value, type, checked } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value
-    }));
-  }, []);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    // Validation basique
-    if (!formData.username || !formData.password) {
-      setError('Veuillez remplir tous les champs');
-      return;
-    }
-
-    setLoading(true);
-    setError('');
-
-    try {
-      // const redirectPath = await login({
-      //   username: formData.username,
-      //   password: formData.password
-      // });
-
-      // Utilisez navigate pour la redirection
-      // navigate(redirectPath);
-
-      if (formData.remember) {
-        localStorage.setItem('rememberedEmail', formData.email);
-      } else {
-        localStorage.removeItem('rememberedEmail');
-      }
-
-    } catch (err) {
-      let errorMessage = 'Échec de la connexion';
-
-      if (err.response) {
-        // Personnalisation des messages d'erreur selon le code de statut
-        switch (err.response.status) {
-          case 401:
-            errorMessage = 'Email ou mot de passe incorrect';
-            break;
-          case 403:
-            errorMessage = 'Compte désactivé ou non autorisé';
-            break;
-          case 500:
-            errorMessage = 'Erreur serveur, veuillez réessayer plus tard';
-            break;
-          default:
-            errorMessage = err.response.data?.message || errorMessage;
-        }
-      } else if (err.request) {
-        errorMessage = 'Pas de réponse du serveur';
-      }
-
-      setError(errorMessage);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Remplir l'email si "Se souvenir de moi" était coché
-  useEffect(() => {
-    const rememberedEmail = localStorage.getItem('rememberedEmail');
-    if (rememberedEmail) {
-      setFormData(prev => ({
-        ...prev,
-        email: rememberedEmail,
-        remember: true
-      }));
-    }
-  }, []);
-
-  // Animation texte défilant
+  //Animation texte défilant
   const [currentTextIndex, setCurrentTextIndex] = useState(0);
   const texts = [
     "Découvrez une expérience utilisateur exceptionnelle",
@@ -106,12 +24,81 @@ const Login = () => {
     "Rejoignez notre communauté de professionnels"
   ];
 
+  //Validation des champs
+  const validate = useCallback(() => {
+    const newErrors = {};
+    if (!formData.username) newErrors.username = 'Identifiant requis';
+    if (formData.password.length < 5) newErrors.password = '5 caractères minimum';
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  }, [formData]);
+
+ // Gestion des changements de formulaire
+  const handleChange = useCallback((e) => {
+    const { name, value, type, checked } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value
+    }));
+    
+   // Effacer l'erreur quand on modifie le champ
+    if (errors[name]) {
+      setErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors[name];
+        return newErrors;
+      });
+    }
+  }, [errors]);
+
+  //Soumission du formulaire
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!validate() || isSubmitting) return;
+
+    setIsSubmitting(true);
+    try {
+      await login({
+        email: formData.username,
+        password: formData.password
+      });
+      
+     // Gestion du "Se souvenir de moi" avec des cookies sécurisés
+      if (formData.remember) {
+        document.cookie = `rememberedUsername=${encodeURIComponent(formData.username)}; Secure; SameSite=Strict; max-age=${30 * 24 * 60 * 60}`;
+      }
+      
+     // Redirection gérée par le contexte Auth
+    } catch (error) {
+      console.error('Login error:', error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  ///Remplir l'identifiant si "Se souvenir de moi" était coché
+  useEffect(() => {
+    const rememberedUsername = document.cookie
+      .split('; ')
+      .find(row => row.startsWith('rememberedUsername='))
+      ?.split('=')[1];
+
+    if (rememberedUsername) {
+      setFormData(prev => ({
+        ...prev,
+        username: decodeURIComponent(rememberedUsername),
+        remember: true
+      }));
+    }
+  }, []);
+
+  //Animation texte défilant
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentTextIndex((prevIndex) => (prevIndex + 1) % texts.length);
     }, 3000);
     return () => clearInterval(interval);
-  }, []);
+  }, [texts.length]);
 
   return (
     <div className="container-fluid vh-100">
@@ -174,7 +161,7 @@ const Login = () => {
               <p className="text-muted">Entrez vos identifiants pour accéder à votre compte</p>
             </div>
 
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} noValidate>
               <div className="mb-4">
                 <label htmlFor="username" className="form-label fw-bold">
                   <i className="bi bi-person-fill me-2 text-primary"></i>
@@ -186,15 +173,21 @@ const Login = () => {
                   </span>
                   <input
                     type="text"
-                    className="form-control form-control-lg"
+                    className={`form-control form-control-lg ${errors.username ? 'is-invalid' : ''}`}
                     id="username"
-                    name='username'
+                    name="username"
                     placeholder="email@exemple.com ou 0612345678"
                     value={formData.username}
                     onChange={handleChange}
                     required
-                    disabled={loading}
+                    disabled={authLoading || isSubmitting}
+                    aria-describedby="usernameError"
                   />
+                  {errors.username && (
+                    <div id="usernameError" className="invalid-feedback">
+                      {errors.username}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -209,23 +202,31 @@ const Login = () => {
                   </span>
                   <input
                     type="password"
-                    className="form-control form-control-lg"
+                    className={`form-control form-control-lg ${errors.password ? 'is-invalid' : ''}`}
                     id="password"
-                    name='password'
+                    name="password"
                     placeholder="••••••••"
                     value={formData.password}
                     onChange={handleChange}
                     required
                     autoComplete="current-password"
-                    disabled={loading}
+                    disabled={authLoading || isSubmitting}
+                    aria-describedby="passwordError"
                   />
+                  
                   <button
                     className="btn btn-outline-secondary"
                     type="button"
                     aria-label="Afficher le mot de passe"
+                    disabled={authLoading || isSubmitting}
                   >
                     <i className="bi bi-eye"></i>
                   </button>
+                  {errors.password && (
+                    <div id="passwordError" className="invalid-feedback">
+                      {errors.password}
+                    </div>
+                  )}
                 </div>
                 <div className="d-flex justify-content-end mt-2">
                   <a href="#forgot-password" className="text-decoration-none small">
@@ -234,10 +235,44 @@ const Login = () => {
                 </div>
               </div>
 
+              <div className="form-check mb-4">
+                <input
+                  className="form-check-input"
+                  type="checkbox"
+                  id="remember"
+                  name="remember"
+                  checked={formData.remember}
+                  onChange={handleChange}
+                  disabled={authLoading || isSubmitting}
+                />
+                <label className="form-check-label" htmlFor="remember">
+                  Se souvenir de moi
+                </label>
+              </div>
+
+              {authError && (
+                <div className="alert alert-danger" role="alert">
+                  {authError}
+                </div>
+              )}
+
               <div className="d-grid mb-3">
-                <button className="btn btn-primary btn-lg fw-bold" type="submit">
-                  <i className="bi bi-box-arrow-in-right me-2"></i>
-                  Se connecter
+                <button
+                  className="btn btn-primary btn-lg fw-bold"
+                  type="submit"
+                  disabled={authLoading || isSubmitting}
+                >
+                  {isSubmitting ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                      Connexion...
+                    </>
+                  ) : (
+                    <>
+                      <i className="bi bi-box-arrow-in-right me-2"></i>
+                      Se connecter
+                    </>
+                  )}
                 </button>
               </div>
 
@@ -251,13 +286,25 @@ const Login = () => {
               </div>
 
               <div className="d-flex justify-content-center gap-3 mt-4">
-                <button className="btn btn-outline-primary rounded-circle p-2">
+                <button
+                  className="btn btn-outline-primary rounded-circle p-2"
+                  type="button"
+                  disabled={authLoading || isSubmitting}
+                >
                   <i className="bi bi-google fs-5"></i>
                 </button>
-                <button className="btn btn-outline-primary rounded-circle p-2">
+                <button
+                  className="btn btn-outline-primary rounded-circle p-2"
+                  type="button"
+                  disabled={authLoading || isSubmitting}
+                >
                   <i className="bi bi-facebook fs-5"></i>
                 </button>
-                <button className="btn btn-outline-primary rounded-circle p-2">
+                <button
+                  className="btn btn-outline-primary rounded-circle p-2"
+                  type="button"
+                  disabled={authLoading || isSubmitting}
+                >
                   <i className="bi bi-twitter fs-5"></i>
                 </button>
               </div>
