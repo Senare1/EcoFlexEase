@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../components/contexts/AuthContext";
 
 const PrivateRoute = ({ allowedRoles }) => {
   const { user, loading, logout, refreshAccessToken } = useAuth();

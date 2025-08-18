@@ -3,9 +3,11 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import '../../../assets/css/login.css';
 import { useAuth } from '../../components/contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 const Login = () => {
-  const { login, loading: authLoading, error: authError } = useAuth();
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     username: "",
@@ -13,8 +15,11 @@ const Login = () => {
     remember: false
   });
 
+
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [authError, setAuthError] = useState(null);
+
 
   //Animation texte défilant
   const [currentTextIndex, setCurrentTextIndex] = useState(0);
@@ -58,10 +63,13 @@ const Login = () => {
 
     setIsSubmitting(true);
     try {
-      await login({
+     const redirectPath = await login({
         email: formData.username,
         password: formData.password
       });
+
+        // Utilisez navigate pour la redirection
+        navigate(redirectPath);
       
      // Gestion du "Se souvenir de moi" avec des cookies sécurisés
       if (formData.remember) {
@@ -180,7 +188,7 @@ const Login = () => {
                     value={formData.username}
                     onChange={handleChange}
                     required
-                    disabled={authLoading || isSubmitting}
+                    disabled={isSubmitting}
                     aria-describedby="usernameError"
                   />
                   {errors.username && (
@@ -210,7 +218,7 @@ const Login = () => {
                     onChange={handleChange}
                     required
                     autoComplete="current-password"
-                    disabled={authLoading || isSubmitting}
+                    disabled={isSubmitting}
                     aria-describedby="passwordError"
                   />
                   
@@ -218,7 +226,7 @@ const Login = () => {
                     className="btn btn-outline-secondary"
                     type="button"
                     aria-label="Afficher le mot de passe"
-                    disabled={authLoading || isSubmitting}
+                    disabled={isSubmitting}
                   >
                     <i className="bi bi-eye"></i>
                   </button>
@@ -243,7 +251,7 @@ const Login = () => {
                   name="remember"
                   checked={formData.remember}
                   onChange={handleChange}
-                  disabled={authLoading || isSubmitting}
+                  disabled={isSubmitting}
                 />
                 <label className="form-check-label" htmlFor="remember">
                   Se souvenir de moi
@@ -260,7 +268,7 @@ const Login = () => {
                 <button
                   className="btn btn-primary btn-lg fw-bold"
                   type="submit"
-                  disabled={authLoading || isSubmitting}
+                  disabled={isSubmitting}
                 >
                   {isSubmitting ? (
                     <>
@@ -289,21 +297,21 @@ const Login = () => {
                 <button
                   className="btn btn-outline-primary rounded-circle p-2"
                   type="button"
-                  disabled={authLoading || isSubmitting}
+                  disabled={isSubmitting}
                 >
                   <i className="bi bi-google fs-5"></i>
                 </button>
                 <button
                   className="btn btn-outline-primary rounded-circle p-2"
                   type="button"
-                  disabled={authLoading || isSubmitting}
+                  disabled={isSubmitting}
                 >
                   <i className="bi bi-facebook fs-5"></i>
                 </button>
                 <button
                   className="btn btn-outline-primary rounded-circle p-2"
                   type="button"
-                  disabled={authLoading || isSubmitting}
+                  disabled={isSubmitting}
                 >
                   <i className="bi bi-twitter fs-5"></i>
                 </button>

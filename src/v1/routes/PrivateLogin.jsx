@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
-import { useAuth } from "../contexts/AuthContext";
 import redirectUser from "../services/redirectUser";
 import LoadingSpinner from "../components/ui/LoadingSpinner";
+import { useAuth } from "../components/contexts/AuthContext";
 
 const PrivateLogin = () => {
   const { user, loading, logout, refreshAccessToken } = useAuth();

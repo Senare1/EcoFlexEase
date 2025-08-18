@@ -1,7 +1,7 @@
 const redirectUser = (role) => {
   const roles = {
-    administrateur: "/admin/dash",
-    assure: "/assures/dash",
+    administrateur: "/gesflo/home",
+    assure: "/gesflo/home",
   };
 
   return roles[role.toLowerCase()] || "/";

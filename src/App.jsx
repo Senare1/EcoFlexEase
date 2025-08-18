@@ -23,6 +23,8 @@ import DemandeEnCours from './v1/pages/assurés/avenants/DemandeEnCours'
 import SinistreEnCoursPage from './v1/pages/assurés/sinistres/SinistreEnCourPage'
 import AvenantImpayePage from './v1/pages/assurés/avenants/AvenantImpayePage'
 import { AuthProvider } from './v1/components/contexts/AuthContext'
+import PrivateLogin from './v1/routes/PrivateLogin'
+import PrivateRoute from './v1/routes/PrivateRoute'
 
 const App = () => {
 
@@ -30,7 +32,9 @@ const App = () => {
     <AuthProvider>
     <Router>
       <Routes>
-        <Route path='/' element={<Login />} />
+        <Route element={<PrivateLogin />} >
+        <Route path="/" element={<Login />} />
+      </Route>
         <Route path='/forgot' element={<Forgot />} />
         <Route path='/register' element={<Register />} />
         <Route path='/forbidden' element={<Forbidden />} />
@@ -38,25 +42,27 @@ const App = () => {
         <Route path='/about' element={<AboutPage />} />
 
         {/* Protected Routes */}
-        <Route path='/gesflo' element={<LayoutPage />}>
-          <Route path='home' element={<Home />} />
-          <Route path='wallet-analyse' element={<WalletAnalyse />} />
-          <Route path='statistics' element={<Statistics />} />
-          <Route path='situation-financiere' element={<SituationFinanciere />} />
-          <Route path='correspondance' element={<Correspondance />} />
+        <Route element={<PrivateRoute allowedRoles={["assure"]}/>}>
+          <Route path='/gesflo' element={<LayoutPage />}>
+            <Route path='home' element={<Home />} />
+            <Route path='wallet-analyse' element={<WalletAnalyse />} />
+            <Route path='statistics' element={<Statistics />} />
+            <Route path='situation-financiere' element={<SituationFinanciere />} />
+            <Route path='correspondance' element={<Correspondance />} />
 
-          <Route path="dashboard" element={<Dashboard />} />
-          <Route path="vehicules-assures" element={<VehiculeAssurePage />} />
-          <Route path="vehicules-non-assures" element={<VehiculeNonAssurePage />} />
-          <Route path="vehicules-non-renouveles" element={<VehiculeNonRenouvelePage />} />
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="vehicules-assures" element={<VehiculeAssurePage />} />
+            <Route path="vehicules-non-assures" element={<VehiculeNonAssurePage />} />
+            <Route path="vehicules-non-renouveles" element={<VehiculeNonRenouvelePage />} />
 
-          <Route path="sinistres-par-vehicule" element={<SinistreParVehiculePage />} />
-          
-          <Route path="sinistres-par-conducteur" element={<SinistreParConducteurPage />} />
-          <Route path="sinistres-en-cours" element={<SinistreEnCoursPage />} />
+            <Route path="sinistres-par-vehicule" element={<SinistreParVehiculePage />} />
+            
+            <Route path="sinistres-par-conducteur" element={<SinistreParConducteurPage />} />
+            <Route path="sinistres-en-cours" element={<SinistreEnCoursPage />} />
 
-          <Route path='declaration-sinistre' element={<DeclarationPage />} />
-          <Route path='solde-par-avenant' element={<AvenantImpayePage />} />
+            <Route path='declaration-sinistre' element={<DeclarationPage />} />
+            <Route path='solde-par-avenant' element={<AvenantImpayePage />} />
+          </Route>
         </Route>
       </Routes>
     </Router>

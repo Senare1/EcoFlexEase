@@ -1,41 +1,49 @@
 import axios from 'axios';
-import { getCsrfToken, validateResponse } from './securityUtils';
 
 const api = axios.create({
-  baseURL: "http://10.40.0.78:4000/api/v1/erp/stag/",
-  withCredentials: true,
-  timeout: 10000
+  baseURL: import.meta.env.VITE_APP_API_URL,
 });
 
-console.log('API URL:', api.baseURL);
+let refreshTokenFunction = null;
 
-// Intercepteurs de sécurité
-api.interceptors.request.use(config => {
-  config.headers = {
-    'X-CSRF-Token': getCsrfToken(),
-    'Content-Type': 'application/json',
-    'X-Requested-With': 'XMLHttpRequest',
-    ...config.headers
-  };
+export const setRefreshTokenFn = (fn) => {
+  refreshTokenFunction = fn;
+};
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem("accessToken");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
   return config;
 });
 
 api.interceptors.response.use(
-  response => validateResponse(response),
-  error => {
-    if (error.response?.status === 401) {
-      window.dispatchEvent(new CustomEvent('sessionExpired'));
+  (response) => response,
+  async (error) => {
+    const originalRequest = error.config;
+    
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      originalRequest._retry = true;
+      
+      try {
+        if (!refreshTokenFunction) {
+          throw new Error('Refresh token function not set');
+        }
+        
+        const newAccessToken = await refreshTokenFunction();
+        if (newAccessToken) {
+          originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+          return api(originalRequest);
+        }
+      } catch (refreshError) {
+        console.error('Failed to refresh token:', refreshError);
+        // Vous pourriez déclencher une déconnexion ici
+      }
     }
+    
     return Promise.reject(error);
   }
 );
-
-export const setAuthToken = (token) => {
-  if (token) {
-    api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-  } else {
-    delete api.defaults.headers.common['Authorization'];
-  }
-};
 
 export default api;

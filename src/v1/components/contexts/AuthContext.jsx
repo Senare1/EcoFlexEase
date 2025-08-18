@@ -1,114 +1,146 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import api, { setAuthToken } from '../../services/api';
-import { hashClientSide } from '../../services/securityUtils';
+import axios from 'axios';
+import api, { setRefreshTokenFn } from '../../services/api';
+import redirectUser from '../../services/redirectUser';
+
+const LOGIN_URL = 'auth/signin';
+const REFRESH_URL = 'auth/refresh-token';
+const PROFIL_DATA_URL = 'auth/profile-data';
 
 const AuthContext = createContext();
 
-export const AuthProvider = ({ children }) => {
-  const [authState, setAuthState] = useState({
-    user: null,
-    loading: true,
-    error: null
-  });
+const decodeJwt = (token) => {
+  if (!token) return null;
+  try {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(base64));
+  } catch (error) {
+    console.error('Failed to decode JWT', error);
+    return null;
+  }
+};
 
+export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [userInfo, setUserInfo] = useState();
+  const [loading, setLoading] = useState(true);
+
+  // Déclarez d'abord toutes les fonctions
   const logout = useCallback(() => {
-    setAuthState({ user: null, loading: false, error: null });
-    setAuthToken(null);
-    localStorage.removeItem('sessionTimestamp');
-    api.post('auth/logout');
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
+    delete axios.defaults.headers.common['Authorization'];
+    setUser(null);
   }, []);
 
-  const refreshSession = useCallback(async () => {
-    try {
-      const { data } = await api.post('auth/refresh');
-      setAuthToken(data.accessToken);
-      return data.accessToken;
-    } catch (error) {
+  const refreshAccessToken = useCallback(async () => {
+    const refreshToken = localStorage.getItem('refreshToken');
+    if (!refreshToken) {
       logout();
-      console.error('Échec de rafraîchissement de session', error);
+      return null;
+    }
+
+    try {
+      const { data } = await axios.post(`${import.meta.env.VITE_APP_API_URL}${REFRESH_URL}`, { refreshToken });
+      const { accessToken } = data;
+      localStorage.setItem('accessToken', accessToken);
+      return accessToken;
+    } catch (error) {
+      console.error('Refresh token failed', error);
+      logout();
       return null;
     }
   }, [logout]);
 
-  const fetchUser = useCallback(async () => {
+  // Enregistrez la fonction de rafraîchissement
+  useEffect(() => {
+    setRefreshTokenFn(refreshAccessToken);
+    return () => setRefreshTokenFn(null);
+  }, [refreshAccessToken]);
+
+  const fetchUserProfile = useCallback(async (token) => {
     try {
-      const { data } = await api.get('auth/profile-data');
-      setAuthState(prev => ({
-        ...prev,
-        user: data.user,
-        error: null
-      }));
-      localStorage.setItem('sessionTimestamp', Date.now());
+      const { data } = await axios.get(`${import.meta.env.VITE_APP_API_URL}${PROFIL_DATA_URL}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setUser(data.data.user);
+      setUserInfo(data.data)
+      return data;
     } catch (error) {
-      throw new Error('Échec de récupération du profil',error);
+      if (error.response?.status === 401) {
+        throw error;
+      }
+      console.error('Failed to fetch profile', error);
+      throw error;
     }
   }, []);
 
+  const initializeAuth = useCallback(async () => {
+    const token = localStorage.getItem('accessToken');
+    if (!token) {
+      setLoading(false);
+      return;
+    }
+
+    try {
+      await fetchUserProfile(token);
+      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+    } catch (error) {
+      if (error.response?.status === 401) {
+        try {
+          const newToken = await refreshAccessToken();
+          if (newToken) {
+            await fetchUserProfile(newToken);
+            axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
+          }
+        } catch (refreshError) {
+          console.error('Refresh token failed', refreshError);
+          logout();
+        }
+      } else {
+        logout();
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [fetchUserProfile, refreshAccessToken, logout]);
+
+  useEffect(() => {
+    initializeAuth();
+  }, [initializeAuth]);
+
   const login = useCallback(async (credentials) => {
     try {
-      setAuthState(prev => ({ ...prev, loading: true }));
-      const { data } = await api.post('auth/signin', {
-        email: credentials.email,
-        password: hashClientSide(credentials.password)
-      });
+      const { data } = await api.post(LOGIN_URL, credentials);
+      const { accessToken, refreshToken } = data.data;
 
-      setAuthToken(data.accessToken);
-      await fetchUser();
+      localStorage.setItem('accessToken', accessToken);
+      localStorage.setItem('refreshToken', refreshToken);
       
+      await fetchUserProfile(accessToken);
+      axios.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
+      
+      const role = decodeJwt(accessToken)?.role;
+      return role ? redirectUser(role) : '/';
     } catch (error) {
-      setAuthState(prev => ({
-        ...prev,
-        error: 'Identifiants incorrects',
-        loading: false
-      }));
+      console.error('Login failed', error);
       throw error;
     }
-  }, [fetchUser]);
-
-  // Initialisation et vérification de session
-  useEffect(() => {
-    const initializeAuth = async () => {
-      try {
-        const lastActive = localStorage.getItem('sessionTimestamp');
-        if (lastActive && Date.now() - lastActive > 30 * 60 * 1000) {
-          throw new Error('Session expirée');
-        }
-
-        const token = await refreshSession();
-        if (token) await fetchUser();
-      } catch {
-        logout();
-      } finally {
-        setAuthState(prev => ({ ...prev, loading: false }));
-      }
-    };
-
-    initializeAuth();
-
-    const handleSessionExpired = () => logout();
-    window.addEventListener('sessionExpired', handleSessionExpired);
-
-    return () => {
-      window.removeEventListener('sessionExpired', handleSessionExpired);
-    };
-  }, [fetchUser, logout, refreshSession]);
+  }, [fetchUserProfile]);
 
   return (
-    <AuthContext.Provider value={{
-      ...authState,
-      login,
-      logout,
-      refreshSession
+    <AuthContext.Provider value={{ 
+      user, 
+      userInfo,
+      loading, 
+      login, 
+      logout, 
+      refreshAccessToken 
     }}>
-      {!authState.loading && children}
+      {children}
     </AuthContext.Provider>
   );
 };
 
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth doit être utilisé dans AuthProvider');
-  }
-  return context;
-};
+export const useAuth = () => useContext(AuthContext);
