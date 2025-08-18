@@ -74,3 +74,136 @@
     margin-bottom: 1rem;
   }
 }
+
+/* ---------------------------- */
+/* Styles pour les bordures élégantes */
+.elegant-border {
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.elegant-border:hover {
+  border-color: rgba(0, 0, 0, 0.12);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
+}
+
+.active-card {
+  border: 2px solid var(--bs-primary) !important;
+  box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.15) !important;
+}
+
+/* Styles pour les cartes carrées */
+.square-card {
+  aspect-ratio: 1/1;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Cercle autour des icônes */
+.icon-circle {
+  width: 100px;
+  height: 100px;
+  margin: 0 auto;
+}
+
+/* Taille des icônes */
+._bi {
+  font-size: 3.5rem !important;
+  line-height: 1;
+}
+
+/* Style des badges de total */
+.total-badge {
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+/* Ajustement responsive */
+@media (max-width: 992px) {
+  .icon-circle {
+    width: 80px;
+    height: 80px;
+  }
+  ._bi {
+    font-size: 2.5rem !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .icon-circle {
+    width: 70px;
+    height: 70px;
+  }
+}
+
+@media (max-width: 576px) {
+  .square-card {
+    aspect-ratio: 1/1;
+  }
+  .col-6 {
+    padding: 0.25rem;
+  }
+  .icon-circle {
+    width: 60px;
+    height: 60px;
+  }
+  ._bi {
+    font-size: 2rem !important;
+  }
+}
+
+/* --///---//--- */
+/* Styles pour les cartes de section */
+.section-card {
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+}
+
+.section-card:hover {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+/* Style pour les cartes actives */
+.active-card {
+  border: 2px solid var(--bs-primary) !important;
+  box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.15) !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 992px) {
+  .section-card {
+    margin-bottom: 1.5rem;
+  }
+}
+
+/* //////////////////////////// */
+/* Styles pour les cartes de section */
+.section-card {
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+}
+
+.section-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  border-color: rgba(0, 0, 0, 0.15);
+}
+
+/* Style pour les cartes actives */
+.active-card {
+  border: 2px solid var(--bs-primary) !important;
+  box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.15) !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 992px) {
+  .section-card {
+    margin-bottom: 1.5rem;
+  }
+}
