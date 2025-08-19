@@ -50,14 +50,6 @@ const Home = () => {
       url: "/gesflo/statistics",
      
     },
-    // {
-    //   title: "Paramètres",
-    //   icon: "_bi bi-gear",
-    //   color: "secondary",
-    //   description: "Personnalisez votre expérience utilisateur",
-    //   url: "/gesflo/settings",
-      
-    // },
   ];
 
   return (

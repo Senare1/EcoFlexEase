@@ -16,6 +16,8 @@ import AddDeclarationModal from '../../../components/modals/AddDeclarationModal'
 import { genererVehicules } from '../../../utils/mocks';
 import { vehiculeNonRenouveleColumns } from '../../../../constant';
 import NewVehicule from './NewVehicule';
+import GenericModal from '../../../components/layout/GenericModal';
+// import BootstrapModal from '../../../components/layout/BootstrapModal';
 
 const VehiculeNonRenouvelePage = () => {
   const [selectedVehicule, setSelectedVehicule] = useState({element:"dd"});
@@ -28,6 +30,8 @@ const VehiculeNonRenouvelePage = () => {
     dateEcheance: [null, null],
     dateEntree: [null, null]
   });
+
+  const [openModal, setOpenModal] = useState(false);
 
   // Formatte les dates pour le filtrage
   const formatDateForFilter = (date) => {
@@ -270,7 +274,7 @@ const VehiculeNonRenouvelePage = () => {
         {loading && <LoadingSpinner fullPage={false} />}
         {error && <div className="alert alert-danger">{error}</div>}
 
-        {/* {!loading && !error && ( */}
+        {!loading && !error && (
           <>
             <DataTableBody
               columns={columns}
@@ -278,6 +282,15 @@ const VehiculeNonRenouvelePage = () => {
               elementKeys={elementKeys}
               actionOptions={actionOptions}
               customActionButtons={customActionButtons}
+              onActionSelect={(row, action) => {
+                if (action === 'view') {
+                  console.log('View action clicked for row:', row);
+                  setOpenModal(true);
+                }else if (action === 'edit') {
+                  setOpenModal(true);
+                  console.log('Edit action clicked for row:', row);
+                }
+              }}
             />
 
             {filteredData.length > 0 && (
@@ -289,7 +302,7 @@ const VehiculeNonRenouvelePage = () => {
               />
             )}
           </>
-        {/* )} */}
+        )}
       </div>
 
       <ShowModal
@@ -302,6 +315,15 @@ const VehiculeNonRenouvelePage = () => {
       <AddDeclarationModal
         targetButton="addDemandeVehiculeNonRenouveleModal"
       />
+
+      <GenericModal
+        id="modalGeneric"
+        isOpen={openModal}
+        onClose={() => setOpenModal(false)}
+        title="Détail du véhicule non renouvelé"
+      >
+        Un test de modal
+      </GenericModal>
 
     </Wrapper>
   );
