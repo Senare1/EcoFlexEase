@@ -25,6 +25,7 @@ import AvenantImpayePage from './v1/pages/assurés/avenants/AvenantImpayePage'
 import { AuthProvider } from './v1/components/contexts/AuthContext'
 import PrivateLogin from './v1/routes/PrivateLogin'
 import PrivateRoute from './v1/routes/PrivateRoute'
+import Demo from './v1/components/layout/Demo'
 
 const App = () => {
 
@@ -76,6 +77,7 @@ const App = () => {
           <Route element={<PrivateLogin />} >
             <Route path="/" element={<Login />} />
           </Route>
+          <Route path='/demo' element={<Demo />} />
           <Route path='/forgot' element={<Forgot />} />
           <Route path='/register' element={<Register />} />
           <Route path='/forbidden' element={<Forbidden />} />

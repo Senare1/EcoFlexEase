@@ -89,13 +89,26 @@ const DataTableBody = ({
                           {actionOptions.map((opt, idx) => (
                             <li key={idx}>
                               <button
+                                key={idx}
+                                type="button"
+                                className={`dropdown-item border-0 ${opt.className || 'btn-outline-secondary'}`}
+                                title={opt.title}
+                                data-bs-toggle={opt.modalId ? 'modal' : undefined}
+                                data-bs-target={opt.modalId ? `#${opt.modalId}` : undefined}
+                                onClick={() => !loading && onActionSelect(row, opt.value)}
+                                disabled={loading}
+                              >
+                                {opt.icon && <i className={`${opt.icon} me-2`}></i>}
+                                {opt.label}                              
+                            </button>
+                              {/* <button
                                 className="dropdown-item"
                                 onClick={() => !loading && onActionSelect(row, opt.value)}
                                 disabled={loading}
                               >
                                 {opt.icon && <i className={`${opt.icon} me-2`}></i>}
                                 {opt.label}
-                              </button>
+                              </button> */}
                             </li>
                           ))}
                         </ul>

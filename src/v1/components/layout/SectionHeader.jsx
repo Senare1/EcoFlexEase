@@ -11,6 +11,9 @@ const SectionHeader = ({
   children,
   handleDownload
 }) => {
+  if(handleDownload) {
+    console.log("Defini")
+  }
   return (
     <div className={`card-header bg-white d-flex flex-wrap align-items-center justify-content-between p-1 ${className}`}>
       {/* Titre */}

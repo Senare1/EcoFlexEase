@@ -17,6 +17,7 @@ import { genererVehicules } from '../../../utils/mocks';
 import { vehiculeNonRenouveleColumns } from '../../../../constant';
 import NewVehicule from './NewVehicule';
 import GenericModal from '../../../components/layout/GenericModal';
+import AvenantParVehicule from './AvenantParVehicule';
 // import BootstrapModal from '../../../components/layout/BootstrapModal';
 
 const VehiculeNonRenouvelePage = () => {
@@ -199,8 +200,22 @@ const VehiculeNonRenouvelePage = () => {
   }];
 
   const actionOptions = [
-    { label: 'Avenants par véhicule', value: 'view' },
-    { label: 'Garanties par véhicule', value: 'edit' },
+    { 
+      label: 'Avenants par véhicule', 
+      value: 'view', 
+      icon: 'bi bi-eye-fill',
+      className: 'btn-outline-secondary',
+      title: 'Voir les avenants associés au véhicule',
+      modalId: 'showOtherModal'
+    },
+    { 
+      label: 'Garanties par véhicule', 
+      value: 'edit',
+      icon: 'bi bi-gear',
+      className: 'btn-outline-secondary',
+      title: 'Gérer les garanties du véhicule',
+      modalId: 'showOtherModal' 
+    },
   ];
 
   return (
@@ -316,14 +331,11 @@ const VehiculeNonRenouvelePage = () => {
         targetButton="addDemandeVehiculeNonRenouveleModal"
       />
 
-      <GenericModal
-        id="modalGeneric"
-        isOpen={openModal}
-        onClose={() => setOpenModal(false)}
+      <AvenantParVehicule
+        id="showOtherModal"
         title="Détail du véhicule non renouvelé"
-      >
-        Un test de modal
-      </GenericModal>
+        element={selectedVehicule}
+      />
 
     </Wrapper>
   );

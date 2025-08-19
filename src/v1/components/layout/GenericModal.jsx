@@ -30,6 +30,16 @@ const GenericModal = ({ id, title, children, size = "lg" }) => {
           <div className="modal-body">{children}</div>
 
           {/* Footer (optionnel, uniquement si tu passes des actions dans children) */}
+                      <div className="modal-footer bg-light">
+              <button 
+                type="button" 
+                className="btn btn-outline-secondary" 
+                data-bs-dismiss="modal"
+              >
+                <i className="bi bi-x-lg me-2"></i>
+                Fermer
+              </button>
+            </div>
         </div>
       </div>
     </div>
