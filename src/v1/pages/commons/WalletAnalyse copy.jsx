@@ -1,136 +1,131 @@
-import React from 'react';
-import { useState } from 'react';
-import 'bootstrap/dist/css/bootstrap.min.css';
-import 'bootstrap-icons/font/bootstrap-icons.css';
-import '../../../assets/css/home.css';
-import { useNavigate } from 'react-router-dom';
+import React from "react";
+import { useState } from "react";
+import "bootstrap/dist/css/bootstrap.min.css";
+import "bootstrap-icons/font/bootstrap-icons.css";
+import "../../../assets/css/home.css";
+import { useNavigate } from "react-router-dom";
 
 const WalletAnalyse = () => {
-  const [activeCard, setActiveCard] = useState(null);
+  const [activeCards, setActiveCards] = useState({ production: null, sinistres: null });
   const navigate = useNavigate();
-  
-  const menuItems = [
+
+  const productionItems = [
     {
       title: "Véhicules assurés",
-      icon: "bi-shield-check", // Icône de protection/assurance
+      icon: "_bi bi-car-front",
       color: "success",
       description: "Vue d'ensemble des véhicules assurés",
-      url: "/gesflo/vehicules-assures"
+      url: "/gesflo/wallet-analyse/vehicules-assures",
+      total: 42,
     },
     {
       title: "Véhicules non assurés",
-      icon: "bi-car-front", // Icône de véhicule sans bouclier (non assuré)
+      icon: "_bi bi-car-front",
       color: "danger",
       description: "Vue d'ensemble des véhicules non assurés",
-      url: "/gesflo/vehicules-non-assures"
+      url: "/gesflo/wallet-analyse/vehicules-non-assures",
+      total: 8,
     },
     {
       title: "Véhicules non renouvelés",
-      icon: "bi-calendar-x", // Icône de calendrier avec une croix (expiration)
+      icon: "_bi bi-car-front",
       color: "warning",
       description: "Vue d'ensemble des véhicules non renouvelés",
-      url: "/gesflo/vehicules-non-renouveles"
-    },
+      url: "/gesflo/wallet-analyse/vehicules-non-renouveles",
+      total: 15,
+    }
+  ];
+
+  const sinistresItems = [
     {
       title: "Sinistres en cours",
-      icon: "bi-exclamation-triangle", // Icône d'alerte/avertissement
-      color: "warning",
+      icon: "_bi bi-exclamation-triangle",
+      color: "primary",
       description: "Bilan complet sur les sinistres en cours",
-      url: "/gesflo/sinistres-en-cours"
+      url: "/gesflo/wallet-analyse/sinistres-en-cours",
+      total: 7,
     },
     {
       title: "Sinistres par véhicule",
-      icon: "bi-car-front-fill", // Icône de véhicule remplie + statistiques
+      icon: "_bi bi-car-front-fill",
       color: "info",
       description: "Bilan complet sur les sinistres par véhicule",
-      url: "/gesflo/sinistres-par-vehicule"
+      url: "/gesflo/wallet-analyse/sinistres-par-vehicule",
+      total: 23,
     },
     {
       title: "Sinistres par conducteur",
-      icon: "bi-person-badge", // Icône de profil conducteur
+      icon: "_bi bi-person-badge",
       color: "secondary",
       description: "Bilan complet sur les sinistres par conducteur",
-      url: "/gesflo/sinistres-par-conducteur"
+      url: "/gesflo/wallet-analyse/sinistres-par-conducteur",
+      total: 12,
     }
-];
+  ];
+
+  const renderCardSection = (section, title, items, icon, accentColor) => (
+    <div className="col-lg-6 mb-4">
+      <div className="card section-card h-100">
+        <div className="card-header bg-transparent border-bottom-0">
+          <h2 className="h4 fw-bold mb-0">
+            <i className={`bi ${icon} me-2 text-${accentColor}`}></i>
+            {title}
+          </h2>
+        </div>
+        <div className="card-body p-0 d-flex flex-column">
+          <div className="row g-2 flex-grow-1 p-2">
+            {items.map((item, index) => (
+              <div key={index} className="col-md-4 col-6">
+                <div
+                  className={`card square-card elegant-border hover-scale transition-all m-1 ${
+                    activeCards[section] === index ? "active-card" : ""
+                  }`}
+                  onMouseEnter={() => setActiveCards({ ...activeCards, [section]: index })}
+                  onMouseLeave={() => setActiveCards({ ...activeCards, [section]: null })}
+                  onClick={() => navigate(item.url)}
+                  data-bs-toggle="tooltip"
+                  data-bs-placement="top"
+                  title={item.description}
+                >
+                  <div className="card-body text-center d-flex flex-column p-0 h-100">
+                    <div className="flex-grow-1 d-flex flex-column justify-content-center">
+                      <div className={`icon-circle bg-${item.color}-subtle mx-auto rounded-circle d-flex align-items-center justify-content-center`}>
+                        <i className={`bi ${item.icon} display-4 text-${item.color}`}></i>
+                      </div>
+                    </div>
+                    <div className="pb-3">
+                      <h3 className="h6 fw-bold mb-1">{item.title}</h3>
+                      <div className={`total-badge bg-${item.color}-subtle text-${item.color} rounded-pill px-2 py-1 d-inline-block`}>
+                        {item.total}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 
   return (
-    <div className="container-fluid py-5">
+    <div className="container-fluid py-4">
       {/* Header */}
-      <div className="row mb-5">
+      <div className="row mb-4">
         <div className="col-12 text-center">
-          <h1 className="display-5 fw-bold text-primary mb-3 animate__animated animate__fadeIn">
-         Espace portefeuille
+          <h1 className="display-5 fw-bold text-primary mb-3">
+            Analyse du portefeuille
           </h1>
-          {/* <p className="lead text-muted">
-            Sélectionnez un module pour commencer
-          </p> */}
         </div>
       </div>
 
-      {/* Menu Cards */}
-      <div className="row g-4 justify-content-center">
-        {menuItems.map((item, index) => (
-          <div 
-            key={index} 
-            className="col-xl-4 col-lg-4 col-md-6 col-sm-6"
-          >
-            <div 
-              className={`card h-100 border border-3 shadow-sm hover-scale transition-all ${activeCard === index ? 'border-2 border-primary' : ''}`}
-              onMouseEnter={() => setActiveCard(index)}
-              onMouseLeave={() => setActiveCard(null)}
-              onClick={() => navigate(item.url)}
-            >
-              <div className="card-body text-center p-4">
-                <div className={`icon-wrapper bg-${item.color}-subtle mb-4 mx-auto rounded-circle p-3`}>
-                  <i className={`bi ${item.icon} fs-2 text-${item.color}`}></i>
-                </div>
-                <h3 className="h5 fw-bold mb-3">{item.title}</h3>
-                <p className="text-muted mb-0">{item.description}</p>
-              </div>
-              <div className="card-footer bg-transparent border-0 pt-0 pb-3">
-                <button 
-                  className={`btn btn-sm btn-outline-${item.color} stretched-link`}
-                  aria-label={`Accéder à ${item.title}`}
-                >
-                  Accéder <i className="bi bi-arrow-right ms-1"></i>
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+      <div className="row">
+        {/* Production Section */}
+        {renderCardSection("production", "Production", productionItems)}
 
-      {/* Quick Stats Section (Optional) */}
-      <div className="row mt-5 pt-4 animate__animated animate__fadeInUp">
-        <div className="col-12">
-          <div className="card shadow-sm border-0">
-            <div className="card-body p-4">
-              <h2 className="h5 fw-bold mb-4">
-                <i className="bi bi-lightning me-2 text-warning"></i>
-                Activité récente
-              </h2>
-              <div className="row text-center">
-                <div className="col-md-3 col-6 mb-3 mb-md-0">
-                  <div className="h3 text-primary">24</div>
-                  <small className="text-muted">Nouvelles notifications</small>
-                </div>
-                <div className="col-md-3 col-6 mb-3 mb-md-0">
-                  <div className="h3 text-success">5</div>
-                  <small className="text-muted">Tâches complétées</small>
-                </div>
-                <div className="col-md-3 col-6">
-                  <div className="h3 text-info">12</div>
-                  <small className="text-muted">Messages non lus</small>
-                </div>
-                <div className="col-md-3 col-6">
-                  <div className="h3 text-warning">3</div>
-                  <small className="text-muted">Alertes importantes</small>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        {/* Sinistres Section */}
+        {renderCardSection("sinistres", "Sinistres", sinistresItems)}
       </div>
     </div>
   );

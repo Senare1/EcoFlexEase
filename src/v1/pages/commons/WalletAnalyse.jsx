@@ -6,7 +6,10 @@ import "../../../assets/css/home.css";
 import { useNavigate } from "react-router-dom";
 
 const WalletAnalyse = () => {
-  const [activeCards, setActiveCards] = useState({ production: null, sinistres: null });
+  const [activeCards, setActiveCards] = useState({
+    production: null,
+    sinistres: null,
+  });
   const navigate = useNavigate();
 
   const productionItems = [
@@ -33,7 +36,7 @@ const WalletAnalyse = () => {
       description: "Vue d'ensemble des véhicules non renouvelés",
       url: "/gesflo/wallet-analyse/vehicules-non-renouveles",
       total: 15,
-    }
+    },
   ];
 
   const sinistresItems = [
@@ -60,15 +63,15 @@ const WalletAnalyse = () => {
       description: "Bilan complet sur les sinistres par conducteur",
       url: "/gesflo/wallet-analyse/sinistres-par-conducteur",
       total: 12,
-    }
+    },
   ];
 
-  const renderCardSection = (section, title, items, icon, accentColor) => (
+  const renderCardSection = (section, title, items) => (
     <div className="col-lg-6 mb-4">
       <div className="card section-card h-100">
         <div className="card-header bg-transparent border-bottom-0">
           <h2 className="h4 fw-bold mb-0">
-            <i className={`bi ${icon} me-2 text-${accentColor}`}></i>
+            <i className={`bi ${section === "production" ? "bi-clipboard-data text-success" : "bi-exclamation-octagon text-danger"} me-2`}></i>
             {title}
           </h2>
         </div>
@@ -80,8 +83,12 @@ const WalletAnalyse = () => {
                   className={`card square-card elegant-border hover-scale transition-all m-1 ${
                     activeCards[section] === index ? "active-card" : ""
                   }`}
-                  onMouseEnter={() => setActiveCards({ ...activeCards, [section]: index })}
-                  onMouseLeave={() => setActiveCards({ ...activeCards, [section]: null })}
+                  onMouseEnter={() =>
+                    setActiveCards({ ...activeCards, [section]: index })
+                  }
+                  onMouseLeave={() =>
+                    setActiveCards({ ...activeCards, [section]: null })
+                  }
                   onClick={() => navigate(item.url)}
                   data-bs-toggle="tooltip"
                   data-bs-placement="top"
@@ -89,13 +96,19 @@ const WalletAnalyse = () => {
                 >
                   <div className="card-body text-center d-flex flex-column p-0 h-100">
                     <div className="flex-grow-1 d-flex flex-column justify-content-center">
-                      <div className={`icon-circle bg-${item.color}-subtle mx-auto rounded-circle d-flex align-items-center justify-content-center`}>
-                        <i className={`bi ${item.icon} display-4 text-${item.color}`}></i>
+                      <div
+                        className={`icon-circle bg-${item.color}-subtle mx-auto rounded-circle d-flex align-items-center justify-content-center`}
+                      >
+                        <i
+                          className={`bi ${item.icon} display-4 text-${item.color}`}
+                        ></i>
                       </div>
                     </div>
                     <div className="pb-3">
                       <h3 className="h6 fw-bold mb-1">{item.title}</h3>
-                      <div className={`total-badge bg-${item.color}-subtle text-${item.color} rounded-pill px-2 py-1 d-inline-block`}>
+                      <div
+                        className={`total-badge bg-${item.color}-subtle text-${item.color} rounded-pill px-2 py-1 d-inline-block`}
+                      >
                         {item.total}
                       </div>
                     </div>
@@ -120,12 +133,20 @@ const WalletAnalyse = () => {
         </div>
       </div>
 
-      <div className="row">
+      <div className="row justify-content-center">
         {/* Production Section */}
-        {renderCardSection("production", "Production", productionItems)}
-
+        <div className="col-12 col-lg-10 col-xl-8 mb-4">
+          <div className="row justify-content-center">
+            {renderCardSection("production", "Production", productionItems)}
+          </div>
+        </div>
+        
         {/* Sinistres Section */}
-        {renderCardSection("sinistres", "Sinistres", sinistresItems)}
+        <div className="col-12 col-lg-10 col-xl-8">
+          <div className="row justify-content-center">
+            {renderCardSection("sinistres", "Sinistres", sinistresItems)}
+          </div>
+        </div>
       </div>
     </div>
   );
