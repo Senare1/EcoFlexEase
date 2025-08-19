@@ -32,7 +32,13 @@ const VehiculeNonRenouvelePage = () => {
     dateEntree: [null, null]
   });
 
-  const [openModal, setOpenModal] = useState(false);
+  const [modalInfo,setModalInfo] = useState({
+    title:"",
+    idModal:"",
+  })
+
+  const [modalTitle, setModalTitle] = useState('');
+
 
   // Formatte les dates pour le filtrage
   const formatDateForFilter = (date) => {
@@ -62,8 +68,6 @@ const VehiculeNonRenouvelePage = () => {
 
     setPagination({ currentPage: 1 });
   };
-
-
 
   const prevDataLengthRef = useRef(0);
 
@@ -202,21 +206,25 @@ const VehiculeNonRenouvelePage = () => {
   const actionOptions = [
     { 
       label: 'Avenants par véhicule', 
-      value: 'view', 
+      value: 'avenant', 
       icon: 'bi bi-eye-fill',
       className: 'btn-outline-secondary',
-      title: 'Voir les avenants associés au véhicule',
-      modalId: 'showOtherModal'
+      modalId: 'avenantWarrantyModal'
     },
     { 
       label: 'Garanties par véhicule', 
-      value: 'edit',
+      value: 'warranty',
       icon: 'bi bi-gear',
       className: 'btn-outline-secondary',
-      title: 'Gérer les garanties du véhicule',
-      modalId: 'showOtherModal' 
+      modalId: 'avenantWarrantyModal' 
     },
   ];
+
+  const handleActionSelect = (row, action) => {
+      setModalTitle(action.label);
+      console.log("Action selected:", action.label);
+      setSelectedVehicule(row);
+  }
 
   return (
     <Wrapper>
@@ -297,15 +305,7 @@ const VehiculeNonRenouvelePage = () => {
               elementKeys={elementKeys}
               actionOptions={actionOptions}
               customActionButtons={customActionButtons}
-              onActionSelect={(row, action) => {
-                if (action === 'view') {
-                  console.log('View action clicked for row:', row);
-                  setOpenModal(true);
-                }else if (action === 'edit') {
-                  setOpenModal(true);
-                  console.log('Edit action clicked for row:', row);
-                }
-              }}
+              onActionSelect={handleActionSelect}
             />
 
             {filteredData.length > 0 && (
@@ -332,8 +332,8 @@ const VehiculeNonRenouvelePage = () => {
       />
 
       <AvenantParVehicule
-        id="showOtherModal"
-        title="Détail du véhicule non renouvelé"
+        id="avenantWarrantyModal"
+        title={modalTitle || 'Avenant par véhicule no'} 
         element={selectedVehicule}
       />
 

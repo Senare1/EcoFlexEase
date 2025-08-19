@@ -95,7 +95,7 @@ const DataTableBody = ({
                                 title={opt.title}
                                 data-bs-toggle={opt.modalId ? 'modal' : undefined}
                                 data-bs-target={opt.modalId ? `#${opt.modalId}` : undefined}
-                                onClick={() => !loading && onActionSelect(row, opt.value)}
+                                onClick={() => !loading && onActionSelect(row, opt)}
                                 disabled={loading}
                               >
                                 {opt.icon && <i className={`${opt.icon} me-2`}></i>}

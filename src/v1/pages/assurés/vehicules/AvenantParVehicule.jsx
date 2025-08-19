@@ -10,6 +10,7 @@ import { genererVehicules } from '../../../utils/mocks';
 const AvenantParVehicule = ({
     id,
     element,
+    title,
     detailUrl = "vehicules/list-all-vehicules"
 }) => {
     const [searchTerm, setSearchTerm] = useState('');
@@ -67,8 +68,8 @@ const AvenantParVehicule = ({
 
     return (
         <GenericModal
-            id={id || 'showAvenantParVehiculeModal'}
-            title={`Avenants pour le véhicule : ${element.immatriculation}`}
+            id={id}
+            title={title}
             size='xl'
         >
             <form className="d-flex ms-auto my-1" style={{ maxWidth: '300px' }} onSubmit={(e) => e.preventDefault()}>
