@@ -15,7 +15,7 @@ const SituationFinanciere = () => {
       icon: "_bi bi-wallet2",
       color: "primary",
       description: "Vue d'ensemble sur votre solde prime",
-      url: "/gesflo/solde-compte-primes",
+      url: "/gesflo/situation-financiere/solde-compte-primes",
       total: 12500, // Exemple de valeur
     },
     {
@@ -23,7 +23,7 @@ const SituationFinanciere = () => {
       icon: "_bi bi-file-earmark-text",
       color: "success",
       description: "Vue d'ensemble sur votre solde par avenant",
-      url: "/gesflo/solde-par-avenant",
+      url: "/gesflo/situation-financiere/solde-par-avenant",
       total: 8, // Exemple de valeur
     },
   ];

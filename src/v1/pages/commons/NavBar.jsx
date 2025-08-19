@@ -1,11 +1,12 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import UserAvatar from "../../components/ui/UserAvatar";
 import logo192 from "../../../assets/images/logo192.png";
 
 const NavBar = () => {
   const [activeMenu, setActiveMenu] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const location = useLocation();
 
   const toggleMenu = (menu) => {
     setActiveMenu(activeMenu === menu ? null : menu);
@@ -15,6 +16,14 @@ const NavBar = () => {
     setMobileMenuOpen(!mobileMenuOpen);
   };
 
+  // Fonction pour vérifier si la route est active
+  const isActive = (path, exact = false) => {
+    if (exact) {
+      return location.pathname === path;
+    }
+    return location.pathname.startsWith(path);
+  };
+
   const user = { unom: "John", uprenom: "Doe" };
 
   return (
@@ -22,7 +31,8 @@ const NavBar = () => {
       <div className="container-fluid px-3 px-md-4">
         {/* Logo avec texte visible */}
         <Link
-          className="navbar-brand d-flex align-items-center me-4"
+          className={`navbar-brand d-flex align-items-center me-4 ${isActive("/gesflo/home", true) ? "active" : ""
+            }`}
           to="/gesflo/home"
           style={{ minWidth: "160px" }}
         >
@@ -55,18 +65,22 @@ const NavBar = () => {
           <ul className="navbar-nav me-auto">
             {/* Items de menu avec icônes appropriées */}
             <li
-              className="nav-item "
+              className="nav-item"
               onMouseEnter={() => toggleMenu("accueil")}
               onMouseLeave={() => toggleMenu(null)}
             >
-              <Link className="nav-link " to="/gesflo/home">
-                <i class="bi bi-house me-2"></i>Accueil
+              <Link
+                className={`nav-link ${isActive("/gesflo/home") ? "active" : ""}`}
+                to="/gesflo/home"
+              >
+                <i className="bi bi-house me-2"></i>Accueil
               </Link>
             </li>
 
             <li className="nav-item mx-1">
               <Link
-                className="nav-link d-flex align-items-center py-2 px-3"
+                className={`nav-link d-flex align-items-center py-2 px-3 ${isActive("/gesflo/wallet-analyse") ? "active" : ""
+                  }`}
                 to="/gesflo/wallet-analyse"
               >
                 <i
@@ -79,7 +93,8 @@ const NavBar = () => {
 
             <li className="nav-item mx-1">
               <Link
-                className="nav-link d-flex align-items-center py-2 px-3"
+                className={`nav-link d-flex align-items-center py-2 px-3 ${isActive("/gesflo/situation-financiere") ? "active" : ""
+                  }`}
                 to="/gesflo/situation-financiere"
               >
                 <i
@@ -92,7 +107,8 @@ const NavBar = () => {
 
             <li className="nav-item mx-1">
               <Link
-                className="nav-link d-flex align-items-center py-2 px-3"
+                className={`nav-link d-flex align-items-center py-2 px-3 ${isActive("/gesflo/correspondance") ? "active" : ""
+                  }`}
                 to="/gesflo/correspondance"
               >
                 <i
@@ -105,7 +121,8 @@ const NavBar = () => {
 
             <li className="nav-item mx-1">
               <Link
-                className="nav-link d-flex align-items-center py-2 px-3"
+                className={`nav-link d-flex align-items-center py-2 px-3 ${isActive("/gesflo/statistics") ? "active" : ""
+                  }`}
                 to="/gesflo/statistics"
               >
                 <i
@@ -117,6 +134,7 @@ const NavBar = () => {
             </li>
           </ul>
 
+          {/* ... reste du code inchangé ... */}
           {/* Section utilisateur et notifications */}
           <div className="d-flex align-items-center ms-lg-3 mt-3 mt-lg-0">
             {/* Notifications */}
@@ -197,7 +215,7 @@ const NavBar = () => {
                   />
                   <span className="position-absolute bottom-0 end-0 p-1 bg-success border border-2 border-white rounded-circle"></span>
                 </div> :
-               <UserAvatar user={user} />}
+                  <UserAvatar user={user} />}
               </button>
               <ul
                 className="dropdown-menu dropdown-menu-end border-0 shadow mt-2"
@@ -227,7 +245,7 @@ const NavBar = () => {
                 <li>
                   <Link
                     className="dropdown-item py-2 text-danger"
-                    onClick={() => {}}
+                    onClick={() => { }}
                   >
                     <i className="bi bi-box-arrow-right me-2"></i>
                     Déconnexion
@@ -241,57 +259,71 @@ const NavBar = () => {
 
       {/* Styles CSS pour améliorer l'apparence */}
       <style>{`
-                .navbar {
-                    background-color: #2c3e50 !important;
-                    padding: 0.5rem 0;
-                }
-                
-                .navbar-brand {
-                    font-size: 1.25rem;
-                }
-                
-                .nav-link {
-                    color: rgba(255, 255, 255, 0.85) !important;
-                    font-weight: 500;
-                    transition: all 0.2s ease;
-                    border-radius: 4px;
-                }
-                
-                .nav-link:hover, .nav-link:focus {
-                    color: white !important;
-                    background-color: blue !important;
-                }
-                
-                .dropdown-menu {
-                    border-radius: 8px;
-                }
-                
-                .dropdown-item {
-                    padding: 0.5rem 1rem;
-                    transition: all 0.2s ease;
-                }
-                
-                .dropdown-item:hover, .dropdown-item:focus {
-                    background-color: #f8f9fa !important;
-                }
-                
-                @media (max-width: 991.98px) {
-                    .navbar-collapse {
-                        padding: 1rem;
-                        background-color: #2c3e50;
-                        border-radius: 0 0 8px 8px;
-                        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-                    }
-                    
-                    .nav-item {
-                        margin-bottom: 0.5rem;
-                    }
-                    
-                    .nav-link {
-                        padding: 0.75rem 1rem !important;
-                    }
-                }
-            `}</style>
+  .navbar {
+    background-color: #2c3e50 !important;
+    padding: 0.5rem 0;
+  }
+  
+  .navbar-brand {
+    font-size: 1.25rem;
+  }
+  
+  .nav-link {
+    color: rgba(255, 255, 255, 0.85) !important;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    border-radius: 4px;
+  }
+  
+  .nav-link:hover, .nav-link:focus {
+    color: white !important;
+    background-color: rgba(0, 123, 255, 0.5) !important;
+  }
+  
+  .nav-link.active {
+    color: white !important;
+    background-color: #007bff !important; /* Bleu vif pour l'état actif */
+    box-shadow: 0 2px 4px rgba(0, 123, 255, 0.4);
+  }
+  
+  .navbar-brand.active {
+    color: white !important;
+  }
+  
+  .dropdown-menu {
+    border-radius: 8px;
+  }
+  
+  .dropdown-item {
+    padding: 0.5rem 1rem;
+    transition: all 0.2s ease;
+  }
+  
+  .dropdown-item:hover, .dropdown-item:focus {
+    background-color: #f8f9fa !important;
+  }
+  
+  @media (max-width: 991.98px) {
+    .navbar-collapse {
+      padding: 1rem;
+      background-color: #2c3e50;
+      border-radius: 0 0 8px 8px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .nav-item {
+      margin-bottom: 0.5rem;
+    }
+    
+    .nav-link {
+      padding: 0.75rem 1rem !important;
+    }
+    
+    .nav-link.active {
+      background-color: #007bff !important;
+    }
+  }
+`}</style>
     </nav>
   );
 };

@@ -28,44 +28,91 @@ import PrivateRoute from './v1/routes/PrivateRoute'
 
 const App = () => {
 
+  const WalletAnalyseSubRoutes = () => (
+    <Routes>
+    <Route path='wallet-analyse'>
+      <Route path="vehicules-assures" element={<VehiculeAssurePage />} />
+      <Route path="vehicules-non-assures" element={<VehiculeNonAssurePage />} />
+      <Route path="vehicules-non-renouveles" element={<VehiculeNonRenouvelePage />} />
+      <Route path="sinistres-par-vehicule" element={<SinistreParVehiculePage />} />
+      <Route path="sinistres-par-conducteur" element={<SinistreParConducteurPage />} />
+      <Route path="sinistres-en-cours" element={<SinistreEnCoursPage />} />
+    </Route>
+    </Routes>
+  )
+
+  const CorrespondanceSubRoutes = () => (
+    <Routes>
+    <Route path='correspondance'>
+      <Route path='declaration-sinistre' element={<DeclarationPage />} />
+      <Route path='transmission-de-courriers' element={<DeclarationPage />} />
+      <Route path='incorporation' element={<DemandeEnCours />} />
+      <Route path='retrait' element={<DemandeEnCours />} />
+      <Route path='renouvellement' element={<DemandeEnCours />} />
+    </Route>
+    </Routes>
+  )
+
+  const SituationFinanciereSubRoutes = () => (
+    <Routes>
+    <Route path='situation-financiere'>
+      <Route path='solde-par-avenant' element={<AvenantImpayePage />} />
+      <Route path='solde-compte-primes' element={<AvenantImpayePage />} />
+    </Route>
+    </Routes>
+  )
+
+  const StatisticSubRoutes = () => (
+    <Route path='statistics'>
+      <Route path='dash' element={<Statistics />} />
+    </Route>
+  )
+
+
   return (
     <AuthProvider>
-    <Router>
-      <Routes>
-        <Route element={<PrivateLogin />} >
-        <Route path="/" element={<Login />} />
-      </Route>
-        <Route path='/forgot' element={<Forgot />} />
-        <Route path='/register' element={<Register />} />
-        <Route path='/forbidden' element={<Forbidden />} />
-        <Route path='*' element={<NotFound />} />
-        <Route path='/about' element={<AboutPage />} />
-
-        {/* Protected Routes */}
-        <Route element={<PrivateRoute allowedRoles={["assure"]}/>}>
-          <Route path='/gesflo' element={<LayoutPage />}>
-            <Route path='home' element={<Home />} />
-            <Route path='wallet-analyse' element={<WalletAnalyse />} />
-            <Route path='statistics' element={<Statistics />} />
-            <Route path='situation-financiere' element={<SituationFinanciere />} />
-            <Route path='correspondance' element={<Correspondance />} />
-
-            <Route path="dashboard" element={<Dashboard />} />
-            <Route path="vehicules-assures" element={<VehiculeAssurePage />} />
-            <Route path="vehicules-non-assures" element={<VehiculeNonAssurePage />} />
-            <Route path="vehicules-non-renouveles" element={<VehiculeNonRenouvelePage />} />
-
-            <Route path="sinistres-par-vehicule" element={<SinistreParVehiculePage />} />
-            
-            <Route path="sinistres-par-conducteur" element={<SinistreParConducteurPage />} />
-            <Route path="sinistres-en-cours" element={<SinistreEnCoursPage />} />
-
-            <Route path='declaration-sinistre' element={<DeclarationPage />} />
-            <Route path='solde-par-avenant' element={<AvenantImpayePage />} />
+      <Router>
+        <Routes>
+          <Route element={<PrivateLogin />} >
+            <Route path="/" element={<Login />} />
           </Route>
-        </Route>
-      </Routes>
-    </Router>
+          <Route path='/forgot' element={<Forgot />} />
+          <Route path='/register' element={<Register />} />
+          <Route path='/forbidden' element={<Forbidden />} />
+          <Route path='*' element={<NotFound />} />
+          <Route path='/about' element={<AboutPage />} />
+
+          {/* Protected Routes */}
+          <Route element={<PrivateRoute allowedRoles={["assure"]} />}>
+            <Route path='/gesflo' element={<LayoutPage />}>
+              <Route path='home' element={<Home />} />
+              
+              <Route path='wallet-analyse' element={<WalletAnalyse />} />
+              <Route path='statistics' element={<Statistics />} />
+              <Route path='situation-financiere' element={<SituationFinanciere />} />
+              <Route path='correspondance' element={<Correspondance />} />
+             
+              <Route path="*" element={<WalletAnalyseSubRoutes />} />
+              <Route path="*" element={<CorrespondanceSubRoutes />} />
+              <Route path="*" element={<SituationFinanciereSubRoutes />} />
+              <Route path="*" element={<StatisticSubRoutes />} />
+
+              <Route path="dashboard" element={<Dashboard />} />
+              {/* <Route path="vehicules-assures" element={<VehiculeAssurePage />} />
+              <Route path="vehicules-non-assures" element={<VehiculeNonAssurePage />} />
+              <Route path="vehicules-non-renouveles" element={<VehiculeNonRenouvelePage />} />
+{/*  */}
+              {/* <Route path="sinistres-par-vehicule" element={<SinistreParVehiculePage />} />
+
+              <Route path="sinistres-par-conducteur" element={<SinistreParConducteurPage />} />
+              <Route path="sinistres-en-cours" element={<SinistreEnCoursPage />} />
+
+              <Route path='declaration-sinistre' element={<DeclarationPage />} />
+              <Route path='solde-par-avenant' element={<AvenantImpayePage />} />  */}
+            </Route>
+          </Route>
+        </Routes>
+      </Router>
     </AuthProvider>
   )
 }

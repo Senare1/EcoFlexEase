@@ -15,7 +15,7 @@ const Correspondance = () => {
       icon: "_bi bi-truck",
       color: "primary",
       description: "Vue d'ensemble sur les incorporations de véhicule",
-      url: "/gesflo/dashboard",
+      url: "/gesflo/correspondance/incorporation",
       total: 42,
     },
     {
@@ -23,7 +23,7 @@ const Correspondance = () => {
       icon: "_bi bi-box-arrow-right",
       color: "success",
       description: "Vue d'ensemble sur les retraits de véhicule",
-      url: "/gesflo/wallet-analyse",
+      url: "/gesflo/correspondance/retrait",
       total: 18,
     },
     {
@@ -31,7 +31,7 @@ const Correspondance = () => {
       icon: "_bi bi-arrow-repeat",
       color: "info",
       description: "Vue d'ensemble sur les renouvellements d'assurance",
-      url: "/gesflo/correspondance",
+      url: "/gesflo/correspondance/renouvellement",
       total: 7,
     }
   ];
@@ -42,7 +42,7 @@ const Correspondance = () => {
       icon: "_bi bi-envelope-paper",
       color: "warning",
       description: "Bilan complet sur les courriers",
-      url: "/gesflo/situation-financiere",
+      url: "/gesflo/correspondance/transmission-de-courriers",
       total: 23,
     },
     {
@@ -50,7 +50,7 @@ const Correspondance = () => {
       icon: "_bi bi-exclamation-octagon",
       color: "danger",
       description: "Bilan sur les sinistres déclarés",
-      url:"/gesflo/declaration-sinistre"
+      url:"/gesflo/correspondance/declaration-sinistre"
     }
   ];
 

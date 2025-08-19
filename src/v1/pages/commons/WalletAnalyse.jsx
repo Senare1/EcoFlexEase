@@ -15,7 +15,7 @@ const WalletAnalyse = () => {
       icon: "_bi bi-car-front",
       color: "success",
       description: "Vue d'ensemble des véhicules assurés",
-      url: "/gesflo/vehicules-assures",
+      url: "/gesflo/wallet-analyse/vehicules-assures",
       total: 42,
     },
     {
@@ -23,7 +23,7 @@ const WalletAnalyse = () => {
       icon: "_bi bi-car-front",
       color: "danger",
       description: "Vue d'ensemble des véhicules non assurés",
-      url: "/gesflo/vehicules-non-assures",
+      url: "/gesflo/wallet-analyse/vehicules-non-assures",
       total: 8,
     },
     {
@@ -31,7 +31,7 @@ const WalletAnalyse = () => {
       icon: "_bi bi-car-front",
       color: "warning",
       description: "Vue d'ensemble des véhicules non renouvelés",
-      url: "/gesflo/vehicules-non-renouveles",
+      url: "/gesflo/wallet-analyse/vehicules-non-renouveles",
       total: 15,
     }
   ];
@@ -42,7 +42,7 @@ const WalletAnalyse = () => {
       icon: "_bi bi-exclamation-triangle",
       color: "primary",
       description: "Bilan complet sur les sinistres en cours",
-      url: "/gesflo/sinistres-en-cours",
+      url: "/gesflo/wallet-analyse/sinistres-en-cours",
       total: 7,
     },
     {
@@ -50,7 +50,7 @@ const WalletAnalyse = () => {
       icon: "_bi bi-car-front-fill",
       color: "info",
       description: "Bilan complet sur les sinistres par véhicule",
-      url: "/gesflo/sinistres-par-vehicule",
+      url: "/gesflo/wallet-analyse/sinistres-par-vehicule",
       total: 23,
     },
     {
@@ -58,7 +58,7 @@ const WalletAnalyse = () => {
       icon: "_bi bi-person-badge",
       color: "secondary",
       description: "Bilan complet sur les sinistres par conducteur",
-      url: "/gesflo/sinistres-par-conducteur",
+      url: "/gesflo/wallet-analyse/sinistres-par-conducteur",
       total: 12,
     }
   ];
