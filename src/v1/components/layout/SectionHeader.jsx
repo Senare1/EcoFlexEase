@@ -66,14 +66,14 @@ const SectionHeader = ({
         {/* Bouton Ajouter */}
         {hasAdd && (
           <button
-            className="btn btn-primary rounded-circle p-2 d-flex align-items-center justify-content-center"
+            className="btn btn-outline-primary btn-sm d-flex align-items-center fw-bold"
             data-bs-toggle="modal"
             data-bs-target={`#${addButtonTarget}`}
             title={addButtonTitle}
             type="button"
-            style={{ width: '40px', height: '40px' }}
           >
-            <i className={icon} />
+            <i className="bi bi-plus" />
+            Nouveau
           </button>
         )}
       </div>

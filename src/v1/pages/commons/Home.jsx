@@ -15,7 +15,7 @@ const Home = () => {
       icon: "_bi bi-speedometer2",
       color: "primary",
       description: "Vue d'ensemble de vos activités et indicateurs clés",
-      url: "/gesflo/dashboard",
+      url: "/gesflo/home/dashboard",
     
     },
     {

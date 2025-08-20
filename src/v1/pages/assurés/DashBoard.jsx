@@ -1,12 +1,38 @@
 import React, { useState } from "react";
 import { Bar } from "react-chartjs-2";
-import "react-circular-progressbar/dist/styles.css";
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  LineElement,
+  PointElement,
+  Title,
+  Tooltip,
+  Legend,
+} from "chart.js";
 import { useAuth } from "../../components/contexts/AuthContext";
 
+// Enregistrer les composants de Chart.js
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  LineElement,
+  PointElement,
+  Title,
+  Tooltip,
+  Legend
+);
 
 const Dashboard = () => {
   const [selectedPolicy, setSelectedPolicy] = useState("");
-  const {userInfo} = useAuth();
+  const { userInfo } = useAuth();
+
+  // Trouver la police sélectionnée pour afficher ses détails
+  const selectedPolicyData = userInfo?.polices?.find(
+    (policy) => policy.NUMEPOLI === selectedPolicy
+  );
 
   // Données pour l'évolution du parc (ajouts/retraits)
   const parcEvolutionData = {
@@ -22,7 +48,7 @@ const Dashboard = () => {
       {
         type: "bar",
         label: "Véhicules incorporés",
-        backgroundColor: "#4CAF50", // Vert pour les ajouts
+        backgroundColor: "#4CAF50",
         borderColor: "#388E3C",
         borderWidth: 1,
         data: [120, 190, 130, 170, 156, 165],
@@ -30,7 +56,7 @@ const Dashboard = () => {
       {
         type: "bar",
         label: "Véhicules retirés",
-        backgroundColor: "#F44336", // Rouge pour les retraits
+        backgroundColor: "#F44336",
         borderColor: "#D32F2F",
         borderWidth: 1,
         data: [30, 45, 40, 35, 50, 42],
@@ -50,6 +76,65 @@ const Dashboard = () => {
     ],
   };
 
+  // Options pour le graphique d'évolution du parc
+  const parcEvolutionOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      y: {
+        beginAtZero: true,
+        suggestedMax: 250,
+        title: {
+          display: true,
+          text: "Nombre de contrats",
+          color: "#4CAF50",
+        },
+        ticks: {
+          stepSize: 50,
+          callback: function (value) {
+            return value.toLocaleString();
+          },
+        },
+        position: "left",
+      },
+      y1: {
+        beginAtZero: true,
+        suggestedMax: 200,
+        title: {
+          display: true,
+          text: "Véhicules en portefeuille",
+          color: "#2196F3",
+        },
+        ticks: {
+          stepSize: 50,
+        },
+        position: "right",
+        grid: {
+          drawOnChartArea: false,
+        },
+      },
+      x: {
+        stacked: false,
+      },
+    },
+    plugins: {
+      tooltip: {
+        mode: "index",
+        intersect: false,
+      },
+      legend: {
+        position: "bottom",
+        labels: {
+          padding: 20,
+          boxWidth: 12,
+          font: {
+            size: 12,
+          },
+        },
+      },
+    },
+  };
+
   // Données pour l'évolution des sinistres
   const sinistresEvolutionData = {
     labels: [
@@ -63,17 +148,17 @@ const Dashboard = () => {
     datasets: [
       {
         type: "bar",
-        label: "Nouveau sinitres",
-        backgroundColor: "#FF9800", // Vert pour les ajouts
-        borderColor: "#388E3A",
+        label: "Nouveaux sinistres",
+        backgroundColor: "#FF9800",
+        borderColor: "#F57C00",
         borderWidth: 1,
         data: [120, 190, 130, 170, 156, 165],
       },
       {
         type: "bar",
-        label: "Sinistres cloturés",
-        backgroundColor: "#9C27B0", // Rouge pour les retraits
-        borderColor: "#D32F2F",
+        label: "Sinistres clôturés",
+        backgroundColor: "#9C27B0",
+        borderColor: "#7B1FA2",
         borderWidth: 1,
         data: [30, 45, 40, 35, 50, 42],
       },
@@ -91,227 +176,163 @@ const Dashboard = () => {
     ],
   };
 
+  // Options pour le graphique d'évolution des sinistres
+  const sinistresEvolutionOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      y: {
+        beginAtZero: true,
+        title: {
+          display: true,
+          text: "Nombre de sinistres",
+        },
+        ticks: {
+          stepSize: 50,
+          callback: function (value) {
+            return value.toLocaleString();
+          },
+        },
+        position: "left",
+      },
+      x: {
+        stacked: false,
+      },
+    },
+    plugins: {
+      tooltip: {
+        mode: "index",
+        intersect: false,
+        callbacks: {
+          afterBody: function (context) {
+            const nouveaux = context[0].raw;
+            const clotures = context[1].raw;
+            const solde = nouveaux - clotures;
+            return `Solde net: ${solde}`;
+          },
+        },
+      },
+      legend: {
+        position: "bottom",
+        labels: {
+          padding: 20,
+          boxWidth: 12,
+          font: {
+            size: 12,
+          },
+        },
+      },
+    },
+  };
 
   return (
-    <div className="finance-dashboard container-fluid">
+    <div className="finance-dashboard container-fluid pt-3">
       {/* Header Section */}
       <div className="dashboard-container">
-        <div className="cards-grid mb-3">
+        <div className="row mb-3">
           {/* Carte Sélecteur de Police */}
-          <div
-            className={`policy-card policy-selector-card dashboard-card ${
-              selectedPolicy ? "active" : ""
-            }`}
-          >
-            <div className="card-header">
-              <i className="fas fa-file-contract card-icon"></i>
-              <h3 className="card-title">SÉLECTION POLICE</h3>
-            </div>
-            <div className="card-content">
-              <select
-                id="policySelect"
-                className="form-select"
-                value={selectedPolicy}
-                onChange={(e) => setSelectedPolicy(e.target.value)}
-              >
-                {userInfo?.polices.map((policy) => (
-                  <option key={policy.NUMEPOLI} value={policy.NUMEPOLI}>
-                    {policy.NUMEPOLI} - {policy.CODEINTE}
-                  </option>
-                ))}
-              </select>
+          <div className="col-md-4 mb-3">
+            <div className="card h-100">
+              <div className="card-header d-flex align-items-center">
+                <i className="fas fa-file-contract me-2"></i>
+                <h5 className="card-title mb-0">SÉLECTION POLICE</h5>
+              </div>
+              <div className="card-body">
+                <select
+                  id="policySelect"
+                  className="form-select"
+                  value={selectedPolicy}
+                  onChange={(e) => setSelectedPolicy(e.target.value)}
+                >
+                  <option value="">Sélectionnez une police</option>
+                  {userInfo?.polices?.map((policy) => (
+                    <option key={policy.NUMEPOLI} value={policy.NUMEPOLI}>
+                      {policy.NUMEPOLI} - {policy.CODEINTE}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
 
           {/* Carte Échéance */}
-          <div className="deadline-card dashboard-card">
-            <div className="card-header">
-              <i className="fas fa-calendar-check card-icon"></i>
-              <h3 className="card-title">ÉCHÉANCE</h3>
-            </div>
-            <div className="card-content">
-              <div className="data-row">
-                <span className="data-label">Date limite :</span>
-                <span className="data-value">{selectedPolicy.DATEECHE ?? "29/04/2026"}</span>
+          <div className="col-md-4 mb-3">
+            <div className="card h-100">
+              <div className="card-header d-flex align-items-center">
+                <i className="fas fa-calendar-check me-2"></i>
+                <h5 className="card-title mb-0">ÉCHÉANCE</h5>
               </div>
-              <div className="data-row highlight">
-                <span className="data-label">Jours restants :</span>
-                <span className="data-value warning">-236</span>
+              <div className="card-body">
+                <div className="d-flex justify-content-between mb-2">
+                  <span className="fw-medium">Date limite :</span>
+                  <span className="text-end">
+                    {selectedPolicyData?.DATEECHE || "29/04/2026"}
+                  </span>
+                </div>
+                <div className="d-flex justify-content-between mt-3 p-2 bg-light rounded">
+                  <span className="fw-medium">Jours restants :</span>
+                  <span className="text-warning fw-bold">-236</span>
+                </div>
               </div>
             </div>
           </div>
 
           {/* Carte Sinistres */}
-          <div className="claims-card dashboard-card">
-            <div className="card-header">
-              <i className="fas fa-exclamation-triangle card-icon"></i>
-              <h3 className="card-title">SINISTRES</h3>
-            </div>
-            <div className="card-content">
-              <div className="data-row">
-                <span className="data-label">RC :</span>
-                <span className="data-value">19 000 456</span>
+          <div className="col-md-4 mb-3">
+            <div className="card h-100">
+              <div className="card-header d-flex align-items-center">
+                <i className="fas fa-exclamation-triangle me-2"></i>
+                <h5 className="card-title mb-0">SINISTRES</h5>
               </div>
-              <div className="data-row highlight">
-                <span className="data-label">Dommages :</span>
-                <span className="data-value accent">125 000 000</span>
+              <div className="card-body">
+                <div className="d-flex justify-content-between mb-2">
+                  <span className="fw-medium">RC :</span>
+                  <span className="text-end">19 000 456</span>
+                </div>
+                <div className="d-flex justify-content-between mt-3 p-2 bg-light rounded">
+                  <span className="fw-medium">Dommages :</span>
+                  <span className="text-primary fw-bold">125 000 000</span>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-   
+
       {/* Section Graphiques */}
       <div className="row mb-4">
-        <div className="col-md-6">
-          <div className="card">
+        <div className="col-lg-6 mb-3">
+          <div className="card h-100">
             <div className="card-header bg-light">
-              <h3 className="h6 fw-bold mb-0 text-center">
-                <b>ÉVOLUTION DU PARC</b>
-              </h3>
+              <h5 className="card-title mb-0 text-center fw-bold">
+                ÉVOLUTION DU PARC
+              </h5>
             </div>
             <div className="card-body">
-              <Bar
-                data={parcEvolutionData}
-                options={{
-                  responsive: true,
-                  maintainAspectRatio: false,
-                  scales: {
-                    y: {
-                      beginAtZero: true, // Démarre à 0
-                      suggestedMax: 250, // Valeur max suggérée
-                      title: {
-                        display: true,
-                        text: "Nombre de contrats",
-                        color: "#4CAF50",
-                      },
-                      ticks: {
-                        stepSize: 50, // Pas de 50
-                        callback: function (value) {
-                          return value.toLocaleString(); // Formatage numérique
-                        },
-                      },
-                      position: "left",
-                    },
-
-                    y1: {
-                      beginAtZero: true,
-                      suggestedMax: 50, // Différent du premier axe
-                      title: {
-                        display: true,
-                        text: "Vehicule en portefeuille",
-                        color: "#2196F3",
-                      },
-                      y1: {
-                        beginAtZero: true,
-                        title: {
-                          display: true,
-                          text: "Solde net",
-                          color: "#2196F3",
-                        },
-                        ticks: {
-                          stepSize: 10,
-                          // Forçage manuel des valeurs
-                          callback: function (value, index, values) {
-                            if (value % 10 === 0) return value;
-                            return null; // Masque les valeurs non multiples de 10
-                          },
-                          // Désactive l'ajustement automatique
-                          autoSkip: false,
-                          maxTicksLimit: 10,
-                        },
-                      },
-                      position: "right",
-                      grid: {
-                        drawOnChartArea: false,
-                      },
-                    },
-                    x: {
-                      stacked: false,
-                    },
-                  },
-                  plugins: {
-                    tooltip: {
-                      mode: "index",
-                      intersect: false,
-                    },
-                    legend: {
-                      position: "bottom",
-                      labels: {
-                        padding: 20, // Espacement autour des labels
-                        boxWidth: 12, // Largeur de la boîte de couleur
-                        font: {
-                          size: 12, // Taille de police
-                        },
-                      },
-                    },
-                  },
-                }}
-                height={300}
-              />
+              <div style={{ height: "300px" }}>
+                <Bar
+                  data={parcEvolutionData}
+                  options={parcEvolutionOptions}
+                />
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="col-md-6">
-          <div className="card">
+        <div className="col-lg-6 mb-3">
+          <div className="card h-100">
             <div className="card-header bg-light">
-              <h3 className="h6 fw-bold mb-0 text-center">
-                <b>ÉVOLUTION DES SINISTRES EN COURS</b>
-              </h3>
+              <h5 className="card-title mb-0 text-center fw-bold">
+                ÉVOLUTION DES SINISTRES EN COURS
+              </h5>
             </div>
             <div className="card-body">
-              <Bar
-                data={sinistresEvolutionData}
-                options={{
-                  responsive: true,
-                  maintainAspectRatio: false,
-                  scales: {
-                    y: {
-                      beginAtZero: true,
-                      title: {
-                        display: true,
-                        text: "Nombre de contrats",
-                      },
-                      ticks: {
-                        stepSize: 10, // Pas de .
-                        callback: function (value) {
-                          return value.toLocaleString(); // Formatage numérique
-                        },
-                      },
-                      position: "left",
-                    },
-                    x: {
-                      stacked: false,
-                    },
-                  },
-                  plugins: {
-                    tooltip: {
-                      mode: "index",
-                      intersect: false,
-                      callbacks: {
-                        afterBody: function (context) {
-                          const ajouts = context[0].raw;
-                          const retraits = context[1].raw;
-                          const solde = ajouts - retraits;
-                          return `Solde net: ${solde}`;
-                        },
-                      },
-                    },
-                    legend: {
-                      position: "bottom",
-                      labels: {
-                        padding: 20, // Espacement autour des labels
-                        boxWidth: 12, // Largeur de la boîte de couleur
-                        font: {
-                          size: 12, // Taille de police
-                        },
-                      },
-                    },
-                  },
-                }}
-                height={300}
-              />
+              <div style={{ height: "300px" }}>
+                <Bar
+                  data={sinistresEvolutionData}
+                  options={sinistresEvolutionOptions}
+                />
+              </div>
             </div>
           </div>
         </div>

@@ -9,13 +9,9 @@ import Select from 'react-select';
 import useVehiculeStore from '../stores/useVehiculeStore';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import AddDemandeModal from '../../../components/modals/AddDemandeModal';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import AddCourrierModal from '../../../components/modals/AddCourrierModal';
-import AddDeclarationModal from '../../../components/modals/AddDeclarationModal';
 import { genererVehicules } from '../../../utils/mocks';
 import { vehiculeNonRenouveleColumns } from '../../../../constant';
-import GenericModal from '../../../components/layout/GenericModal';
 import AvenantParVehicule from '../vehicules/AvenantParVehicule';
 
 const SinistreParConducteur = () => {
@@ -29,11 +25,6 @@ const SinistreParConducteur = () => {
     dateEcheance: [null, null],
     dateEntree: [null, null]
   });
-
-  const [modalInfo,setModalInfo] = useState({
-    title:"",
-    idModal:"",
-  })
 
   const [modalTitle, setModalTitle] = useState('');
 
@@ -226,7 +217,7 @@ const SinistreParConducteur = () => {
 
   return (
     <Wrapper>
-      <SectionHeader hasAdd addButtonTarget='addSinistreParConducteurModal' label="Sinistre par conducteur" />
+      <SectionHeader label="Sinistre par conducteur" />
       <div className="card-body">
         <AccordionAndSearchBar onSearchChange={handleSearchChange}>
           <div className="row px-2">
@@ -324,9 +315,6 @@ const SinistreParConducteur = () => {
         targetButton="showVehiculeNonRenouveleModal"
         columnLabels={vehiculeNonRenouveleColumns.hiddenColumns}
         columnValues={vehiculeNonRenouveleColumns.hiddenElementKeys}
-      />
-      <AddDeclarationModal
-        targetButton="addSinistreParConducteurModal"
       />
 
       <AvenantParVehicule

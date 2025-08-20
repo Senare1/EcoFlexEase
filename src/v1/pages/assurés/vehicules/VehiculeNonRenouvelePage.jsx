@@ -9,16 +9,10 @@ import Select from 'react-select';
 import useVehiculeStore from '../stores/useVehiculeStore';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import AddDemandeModal from '../../../components/modals/AddDemandeModal';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import AddCourrierModal from '../../../components/modals/AddCourrierModal';
-import AddDeclarationModal from '../../../components/modals/AddDeclarationModal';
 import { genererVehicules } from '../../../utils/mocks';
 import { vehiculeNonRenouveleColumns } from '../../../../constant';
-import NewVehicule from './NewVehicule';
-import GenericModal from '../../../components/layout/GenericModal';
 import AvenantParVehicule from './AvenantParVehicule';
-// import BootstrapModal from '../../../components/layout/BootstrapModal';
 
 const VehiculeNonRenouvelePage = () => {
   const [selectedVehicule, setSelectedVehicule] = useState({element:"dd"});
@@ -31,11 +25,6 @@ const VehiculeNonRenouvelePage = () => {
     dateEcheance: [null, null],
     dateEntree: [null, null]
   });
-
-  const [modalInfo,setModalInfo] = useState({
-    title:"",
-    idModal:"",
-  })
 
   const [modalTitle, setModalTitle] = useState('');
 
@@ -228,7 +217,7 @@ const VehiculeNonRenouvelePage = () => {
 
   return (
     <Wrapper>
-      <SectionHeader hasAdd addButtonTarget='addDemandeVehiculeNonRenouveleModal' label="Véhicules non renouvelés" />
+      <SectionHeader label="Véhicules non renouvelés" />
       <div className="card-body">
         <AccordionAndSearchBar onSearchChange={handleSearchChange}>
           <div className="row px-2">
@@ -327,10 +316,6 @@ const VehiculeNonRenouvelePage = () => {
         columnLabels={vehiculeNonRenouveleColumns.hiddenColumns}
         columnValues={vehiculeNonRenouveleColumns.hiddenElementKeys}
       />
-      <AddDeclarationModal
-        targetButton="addDemandeVehiculeNonRenouveleModal"
-      />
-
       <AvenantParVehicule
         id="avenantWarrantyModal"
         title={modalTitle || 'Avenant par véhicule no'} 

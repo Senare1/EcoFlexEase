@@ -9,13 +9,10 @@ import Select from 'react-select';
 import useVehiculeStore from '../stores/useVehiculeStore';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import AddDemandeModal from '../../../components/modals/AddDemandeModal';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import AddCourrierModal from '../../../components/modals/AddCourrierModal';
 import AddDeclarationModal from '../../../components/modals/AddDeclarationModal';
 import { genererVehicules } from '../../../utils/mocks';
 import { vehiculeNonRenouveleColumns } from '../../../../constant';
-import GenericModal from '../../../components/layout/GenericModal';
 import AvenantParVehicule from '../vehicules/AvenantParVehicule';
 
 const SinistreEnCours = () => {
@@ -30,10 +27,6 @@ const SinistreEnCours = () => {
     dateEntree: [null, null]
   });
 
-  const [modalInfo,setModalInfo] = useState({
-    title:"",
-    idModal:"",
-  })
 
   const [modalTitle, setModalTitle] = useState('');
 
@@ -226,7 +219,7 @@ const SinistreEnCours = () => {
 
   return (
     <Wrapper>
-      <SectionHeader hasAdd addButtonTarget='addSinistreEnCoursModal' label="Sinistre en cours" />
+      <SectionHeader label="Sinistre en cours" />
       <div className="card-body">
         <AccordionAndSearchBar onSearchChange={handleSearchChange}>
           <div className="row px-2">
@@ -325,10 +318,7 @@ const SinistreEnCours = () => {
         columnLabels={vehiculeNonRenouveleColumns.hiddenColumns}
         columnValues={vehiculeNonRenouveleColumns.hiddenElementKeys}
       />
-      <AddDeclarationModal
-        targetButton="addSinistreEnCoursModal"
-      />
-
+      
       <AvenantParVehicule
         id="avenantWarrantyModal"
         title={modalTitle || 'Avenant par véhicule no'} 

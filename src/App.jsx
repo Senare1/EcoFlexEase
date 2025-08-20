@@ -27,50 +27,9 @@ import PrivateLogin from './v1/routes/PrivateLogin'
 import PrivateRoute from './v1/routes/PrivateRoute'
 import Demo from './v1/components/layout/Demo'
 import TransmissionCourrierPage from './v1/pages/assurés/sinistres/TransmissionCourrierPage.jsx'
+import FinanceDash from './v1/pages/assurés/finances/FinanceDash.jsx'
 
 const App = () => {
-
-  const WalletAnalyseSubRoutes = () => (
-    <Routes>
-    <Route path='wallet-analyse'>
-      <Route path="vehicules-assures" element={<VehiculeAssurePage />} />
-      <Route path="vehicules-non-assures" element={<VehiculeNonAssurePage />} />
-      <Route path="vehicules-non-renouveles" element={<VehiculeNonRenouvelePage />} />
-      <Route path="sinistres-par-vehicule" element={<SinistreParVehiculePage />} />
-      <Route path="sinistres-par-conducteur" element={<SinistreParConducteurPage />} />
-      <Route path="sinistres-en-cours" element={<SinistreEnCoursPage />} />
-    </Route>
-    </Routes>
-  )
-
-  const CorrespondanceSubRoutes = () => (
-    <Routes>
-    <Route path='correspondance'>
-      <Route path='declaration-sinistre' element={<DeclarationPage />} />
-      <Route path='transmission-de-courriers' element={<TransmissionCourrierPage />} />
-      <Route path='incorporation' element={<DemandeEnCours />} />
-      <Route path='retrait' element={<DemandeEnCours />} />
-      <Route path='renouvellement' element={<DemandeEnCours />} />
-    </Route>
-    </Routes>
-  )
-
-  const SituationFinanciereSubRoutes = () => (
-    <Routes>
-    <Route path='situation-financiere'>
-      <Route path='solde-par-avenant' element={<AvenantImpayePage />} />
-      <Route path='solde-compte-primes' element={<AvenantImpayePage />} />
-    </Route>
-    </Routes>
-  )
-
-  const StatisticSubRoutes = () => (
-    <Route path='statistics'>
-      <Route path='dash' element={<Statistics />} />
-    </Route>
-  )
-
-
   return (
     <AuthProvider>
       <Router>
@@ -112,8 +71,8 @@ const App = () => {
               <Route path='situation-financiere' element={<SituationFinanciere />} />
               {/* Sous routes de situation-financiere */}
                 <Route path='situation-financiere'>
+                  <Route path='solde-compte-primes' element={<FinanceDash />} />
                   <Route path='solde-par-avenant' element={<AvenantImpayePage />} />
-                  <Route path='solde-compte-primes' element={<AvenantImpayePage />} />
                 </Route>
               
               <Route path='correspondance' element={<Correspondance />} />
@@ -126,7 +85,6 @@ const App = () => {
                   <Route path='renouvellement' element={<DemandeEnCours />} />
                 </Route>
 
-              <Route path="dashboard" element={<Dashboard />} />
             </Route>
           {/* </Route> */}
         </Routes>

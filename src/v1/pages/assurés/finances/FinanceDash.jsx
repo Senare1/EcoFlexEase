@@ -1,156 +1,153 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react'
 
 const FinanceDash = () => {
-  const dashboardItems = [
-    {
-    title: "Solde compte primes",
-    link: "/assures/finances/situation-financieres",
-    icon: "fas fa-chart-line",
-    bgColor: "bg-light-info",
-    accentColor: "#17A2B8",
-    },
-    {
-    title: "Solde par avenant",
-    link: "/assures/finances/avenants-impayes",
-    icon: "fas fa-money-bill-wave",
-    bgColor: "bg-light-danger",
-    accentColor: "#DC3545"
-    }
-  ];
+  /**Gerer la taille  */
+  const [isMediaQueryActive, setIsMediaQueryActive] = React.useState(false);
+
+  React.useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 768px)');
+    const handleMediaQueryChange = (event) => {
+      setIsMediaQueryActive(event.matches);
+    };
+    mediaQuery.addEventListener('change', handleMediaQueryChange);
+    handleMediaQueryChange(mediaQuery); // Initial check
+    return () => {
+      mediaQuery.removeEventListener('change', handleMediaQueryChange);
+    };
+  }, []);
 
   return (
-    <div className="container-fluid px-4" style={{ paddingTop: '2rem', paddingBottom: '2rem' }}>
-      <div className="row g-4" style={{ marginTop: '1rem', marginBottom: '2rem' }}>
-        {dashboardItems.map((item, index) => (
-          <div key={index} className="col-xl-4 col-md-6 my-2">
-            <Link 
-              to={item.link} 
-              className={`card dashboard-card ${item.bgColor} h-100 text-decoration-none overflow-hidden position-relative border-0`}
-              style={{ '--accent-color': item.accentColor }}
-            >
-              <div className="card-body d-flex flex-column align-items-center justify-content-center p-2 position-relative z-index-1">
-                <div className="icon-container mb-4">
-                  <div className="icon-wrapper">
-                    <i className={`${item.icon} fa-2x`}></i>
+    <div className="container-fluid">
+      <div className="row">
+        <div className="col-md-12">
+          <div className="card mt-3">
+            <div className="card-header">
+              <h3 className="card-title">Situation Financière</h3>
+            </div>
+            <div className="card-body">
+              {/* Content for Situation Financière goes here */}
+              <div className="row my-3">
+                  <div className="col-11">
+                    <div className="row">
+                      <div className="col-12 col-md-6 col-lg-3">
+                        <label htmlFor="form-label fw-bold">Code Intermédiaire</label>
+                        <select name="code" className='form-control' id="code">
+                          <option value="">-- Sélectionner --</option>
+                          <option value="12345">12345</option>
+                          <option value="67890">67890</option>
+                        </select>
+                      </div>
+                      <div className="col-12 col-md-6 col-lg-3">
+                        <label htmlFor="form-label fw-bold">N° Assuré</label>
+                        <select name="code" className='form-control' id="code">
+                          <option value="">-- Sélectionner --</option>
+                          <option value="12345">12345</option>
+                          <option value="67890">67890</option>
+                        </select>
+                      </div>
+                      <div className="col-12 col-md-6 col-lg-3">
+                        <label htmlFor="form-label fw-bold">N° Police</label>
+                        <select name="code" className='form-control' id="code">
+                          <option value="">-- Sélectionner --</option>
+                          <option value="12345">12345</option>
+                          <option value="67890">67890</option>
+                        </select>
+                      </div>
+                      <div className="col-12 col-md-6 col-lg-3">
+                        <label htmlFor="form-label fw-bold">DEBUT INVENTAIRE</label>
+                        <input 
+                          type="date" 
+                          className='form-control'
+                          id="debut-inventaire"
+                          name="debut-inventaire"
+                        />
+                      </div>
+                    </div>
+                   
                   </div>
+                   <div className="col mt-3">
+                      <button
+                        className="btn btn-primary mt-3"
+                      >Valider</button>
+                    </div>
+              </div>
+              <p className='font-weight-bolder'><span className='text-purple'>Solde Ancien</span> {"-------->"}<span>20800000 €</span></p>
+              <div className="row">
+                {/*Deux tableaux */}
+                <div className="col-12 col-md-6 col-lg-6">
+                  <table className="table table-bordered">
+                    <thead>
+                      <tr>
+                        <th>DATE EMISSION</th>
+                        <th>N° POLICE</th>
+                        <th>N° AVENANT</th>
+                        <th>PRIME TTC</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>02-04-2020</td>
+                        <td>67890</td>
+                        <td>112233</td>
+                        <td>1000 €</td>
+                      </tr>
+                      <tr>
+                        <td>03-04-2020</td>
+                        <td>78445</td>
+                        <td>7754565</td>
+                        <td>1700 €</td>
+                      </tr>
+                      <tr>
+                        <td>08-12-2023</td>
+                        <td>788665</td>
+                        <td>784562</td>
+                        <td>1900 €</td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
-                <h5 className="card-title fw-semibold text-center mb-0">{item.title}</h5>
-                <div className="hover-indicator mt-3">
-                  <span className="indicator-text">Accéder</span>
-                  <i className="fas fa-arrow-right ms-2"></i>
+                <div className="col-12 col-md-6 col-lg-6">
+                  <table className={"table table-bordered" + (isMediaQueryActive ? " table-responsive" : "")}>
+                    <thead>
+                      <tr>
+                        <th details="DATE ENCAISSEMENT">DATE ENCAISS</th>
+                        <th>NATURE ENCAISS</th>
+                        <th>REFERENCE</th>
+                        <th>MONTANT</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>01/01/2023</td>
+                        <td>Exemple de transaction</td>
+                        <td>Ref-04555</td>
+                        <td>200 €</td>
+                      </tr>
+                      <tr>
+                        <td>02/01/2023</td>
+                        <td>Autre transaction</td>
+                        <td>Ref-04556</td>
+                        <td>300 €</td>
+                      </tr>
+                      <tr>
+                        <td>03/01/2023</td>
+                        <td>Encore une autre</td>
+                        <td>Ref-04557</td>
+                        <td>150 €</td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
               </div>
-              <div className="card-accent-overlay"></div>
-            </Link>
-          </div>
-        ))}
-      </div>
-      
-      {/* Styles intégrés */}
-      <style jsx>{`
-        .dashboard-card {
-          border-radius: 12px;
-          transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-          box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-          min-height: 220px;
-          background: white;
-          border: 1px solid rgba(0, 0, 0, 0.03);
-          margin-bottom: 1.5rem; /* Espacement supplémentaire */
-        }
-        
-        .dashboard-card:hover {
-          transform: translateY(-6px);
-          box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
-        }
-        
-        .icon-container {
-          position: relative;
-          width: 64px;
-          height: 64px;
-        }
-        
-        .icon-wrapper {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          width: 100%;
-          height: 100%;
-          border-radius: 16px;
-          background-color: var(--accent-color);
-          color: white;
-          transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-          box-shadow: 0 4px 12px rgba(var(--accent-color-rgb), 0.2);
-        }
-        
-        .dashboard-card:hover .icon-wrapper {
-          transform: scale(1.1) rotate(5deg);
-          box-shadow: 0 6px 16px rgba(var(--accent-color-rgb), 0.3);
-        }
-        
-        .hover-indicator {
-          opacity: 0;
-          transition: all 0.35s ease;
-          color: var(--accent-color);
-          display: flex;
-          align-items: center;
-          font-size: 0.9rem;
-          font-weight: 500;
-        }
-        
-        .dashboard-card:hover .hover-indicator {
-          opacity: 1;
-          transform: translateY(0);
-        }
-        
-        .card-accent-overlay {
-          position: absolute;
-          bottom: 0;
-          left: 0;
-          width: 100%;
-          height: 4px;
-          background-color: var(--accent-color);
-          transform: scaleX(0);
-          transform-origin: left;
-          transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        
-        .dashboard-card:hover .card-accent-overlay {
-          transform: scaleX(1);
-        }
-        
-        .card-title {
-          color: #1f2937;
-          font-size: 1.1rem;
-          position: relative;
-        }
-        
-        /* Couleurs thématiques */
-        .bg-primary-card { --accent-color: #2563eb; --accent-color-rgb: 37, 99, 235; }
-        .bg-danger-card { --accent-color: #dc2626; --accent-color-rgb: 220, 38, 38; }
-        .bg-warning-card { --accent-color: #d97706; --accent-color-rgb: 217, 119, 6; }
-        .bg-success-card { --accent-color: #059669; --accent-color-rgb: 5, 150, 105; }
-        .bg-info-card { --accent-color: #0284c7; --accent-color-rgb: 2, 132, 199; }
-        
-        /* Effet de surbrillance au survol */
-        .dashboard-card::before {
-          content: '';
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          height: 100%;
-          background: linear-gradient(to bottom, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 100%);
-          opacity: 0;
-          transition: opacity 0.35s ease;
-        }
-        
-        .dashboard-card:hover::before {
-          opacity: 1;
-        }
-      `}</style>
-    </div>
-  );;
-};
+              <p className='font-weight-bolder'><span className='text-purple'>Solde Nouveau</span> {"-------->"}<span>24580000000 €</span></p>
+              <p className='font-weight-bolder'><span className='text-purple'>Total Solde</span> {"-------->"}<span>58000000000 €</span></p>
 
-export default FinanceDash;
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default FinanceDash

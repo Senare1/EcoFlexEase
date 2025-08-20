@@ -4,6 +4,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "../../../assets/css/home.css";
 import { useNavigate } from "react-router-dom";
+import NewVehicule from "../assurés/vehicules/NewVehicule";
 
 const WalletAnalyse = () => {
   const [activeCards, setActiveCards] = useState({
@@ -69,11 +70,25 @@ const WalletAnalyse = () => {
   const renderCardSection = (section, title, items) => (
     <div className="col-lg-6 mb-4">
       <div className="card section-card h-100">
-        <div className="card-header bg-transparent border-bottom-0">
+        <div className="card-header bg-transparent border-bottom-0 d-flex flex-wrap align-items-center justify-content-between">
           <h2 className="h4 fw-bold mb-0">
             <i className={`bi ${section === "production" ? "bi-clipboard-data text-success" : "bi-exclamation-octagon text-danger"} me-2`}></i>
             {title}
           </h2>
+          {section === "production" && (
+            <button
+            className="btn btn-outline-primary btn-sm d-flex align-items-center fw-bold"
+            data-bs-toggle="modal"
+            data-bs-target={`#${section}-add-modal`}
+            title={section === "production" ? "Ajouter un véhicule" : "Ajouter un sinistre"}
+            type="button"
+            // style={{ width: '40px', height: '40px' }}
+          >
+            <i className="bi bi-plus me-2" />
+            Nouveau
+          </button>
+          )}
+
         </div>
         <div className="card-body p-0 d-flex flex-column">
           <div className="row g-2 flex-grow-1 p-2">
@@ -148,6 +163,9 @@ const WalletAnalyse = () => {
           </div>
         </div>
       </div>
+      <NewVehicule 
+        targetButton="production-add-modal"
+      />
     </div>
   );
 };
