@@ -295,9 +295,9 @@ const VehiculeNonRenouvelePage = () => {
         </AccordionAndSearchBar>
 
         {loading && <LoadingSpinner fullPage={false} />}
-        {error && <div className="alert alert-danger">{error}</div>}
+        {/* {error && <div className="alert alert-danger">{error}</div>}
 
-        {!loading && !error && (
+        {!loading && !error && ( */}
           <>
             <DataTableBody
               columns={columns}
@@ -317,7 +317,7 @@ const VehiculeNonRenouvelePage = () => {
               />
             )}
           </>
-        )}
+        {/* )} */}
       </div>
 
       <ShowModal

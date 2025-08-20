@@ -26,6 +26,7 @@ import { AuthProvider } from './v1/components/contexts/AuthContext'
 import PrivateLogin from './v1/routes/PrivateLogin'
 import PrivateRoute from './v1/routes/PrivateRoute'
 import Demo from './v1/components/layout/Demo'
+import TransmissionCourrierPage from './v1/pages/assurés/sinistres/TransmissionCourrierPage.jsx'
 
 const App = () => {
 
@@ -46,7 +47,7 @@ const App = () => {
     <Routes>
     <Route path='correspondance'>
       <Route path='declaration-sinistre' element={<DeclarationPage />} />
-      <Route path='transmission-de-courriers' element={<DeclarationPage />} />
+      <Route path='transmission-de-courriers' element={<TransmissionCourrierPage />} />
       <Route path='incorporation' element={<DemandeEnCours />} />
       <Route path='retrait' element={<DemandeEnCours />} />
       <Route path='renouvellement' element={<DemandeEnCours />} />
@@ -85,34 +86,49 @@ const App = () => {
           <Route path='/about' element={<AboutPage />} />
 
           {/* Protected Routes */}
-          <Route element={<PrivateRoute allowedRoles={["assure"]} />}>
+          {/* <Route element={<PrivateRoute allowedRoles={["assure"]} />}> */}
             <Route path='/gesflo' element={<LayoutPage />}>
               <Route path='home' element={<Home />} />
+              <Route path='home'>
+                <Route path="dashboard" element={<Dashboard />} />
+              </Route>
               
               <Route path='wallet-analyse' element={<WalletAnalyse />} />
+              {/* Sous routes de wallet-analyse */}
+              <Route path='wallet-analyse' >
+                <Route path='vehicules-assures' element={<VehiculeAssurePage />} />
+                <Route path='vehicules-non-assures' element={<VehiculeNonAssurePage />} />
+                <Route path='vehicules-non-renouveles' element={<VehiculeNonRenouvelePage />} />
+                <Route path='sinistres-par-vehicule' element={<SinistreParVehiculePage />} />
+                <Route path='sinistres-par-conducteur' element={<SinistreParConducteurPage />} />
+                <Route path='sinistres-en-cours' element={<SinistreEnCoursPage />} />
+              </Route>
+
               <Route path='statistics' element={<Statistics />} />
+              {/* Sous routes de statistics */}
+                <Route path='statistics'>
+                  <Route path='dash' element={<Statistics />} />
+                </Route>
               <Route path='situation-financiere' element={<SituationFinanciere />} />
+              {/* Sous routes de situation-financiere */}
+                <Route path='situation-financiere'>
+                  <Route path='solde-par-avenant' element={<AvenantImpayePage />} />
+                  <Route path='solde-compte-primes' element={<AvenantImpayePage />} />
+                </Route>
+              
               <Route path='correspondance' element={<Correspondance />} />
-             
-              <Route path="*" element={<WalletAnalyseSubRoutes />} />
-              <Route path="*" element={<CorrespondanceSubRoutes />} />
-              <Route path="*" element={<SituationFinanciereSubRoutes />} />
-              <Route path="*" element={<StatisticSubRoutes />} />
+              {/* Sous routes de correspondance */}
+                <Route path='correspondance'>
+                  <Route path='declaration-sinistre' element={<DeclarationPage />} />
+                  <Route path='transmission-de-courriers' element={<TransmissionCourrierPage />} />
+                  <Route path='incorporation' element={<DemandeEnCours />} />
+                  <Route path='retrait' element={<DemandeEnCours />} />
+                  <Route path='renouvellement' element={<DemandeEnCours />} />
+                </Route>
 
               <Route path="dashboard" element={<Dashboard />} />
-              {/* <Route path="vehicules-assures" element={<VehiculeAssurePage />} />
-              <Route path="vehicules-non-assures" element={<VehiculeNonAssurePage />} />
-              <Route path="vehicules-non-renouveles" element={<VehiculeNonRenouvelePage />} />
-{/*  */}
-              {/* <Route path="sinistres-par-vehicule" element={<SinistreParVehiculePage />} />
-
-              <Route path="sinistres-par-conducteur" element={<SinistreParConducteurPage />} />
-              <Route path="sinistres-en-cours" element={<SinistreEnCoursPage />} />
-
-              <Route path='declaration-sinistre' element={<DeclarationPage />} />
-              <Route path='solde-par-avenant' element={<AvenantImpayePage />} />  */}
             </Route>
-          </Route>
+          {/* </Route> */}
         </Routes>
       </Router>
     </AuthProvider>

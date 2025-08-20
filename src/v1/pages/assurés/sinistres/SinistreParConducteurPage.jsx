@@ -9,10 +9,16 @@ import Select from 'react-select';
 import useVehiculeStore from '../stores/useVehiculeStore';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import { vehiculeNonRenouveleColumns } from '../../../../constant';
 import AddDemandeModal from '../../../components/modals/AddDemandeModal';
+import LoadingSpinner from '../../../components/ui/LoadingSpinner';
+import AddCourrierModal from '../../../components/modals/AddCourrierModal';
+import AddDeclarationModal from '../../../components/modals/AddDeclarationModal';
+import { genererVehicules } from '../../../utils/mocks';
+import { vehiculeNonRenouveleColumns } from '../../../../constant';
+import GenericModal from '../../../components/layout/GenericModal';
+import AvenantParVehicule from '../vehicules/AvenantParVehicule';
 
-const SinistreParConducteurPage = () => {
+const SinistreParConducteur = () => {
   const [selectedVehicule, setSelectedVehicule] = useState({element:"dd"});
   const [searchTerm, setSearchTerm] = useState('');
   const [filtersForSelect, setFiltersForSelect] = useState({
@@ -23,6 +29,14 @@ const SinistreParConducteurPage = () => {
     dateEcheance: [null, null],
     dateEntree: [null, null]
   });
+
+  const [modalInfo,setModalInfo] = useState({
+    title:"",
+    idModal:"",
+  })
+
+  const [modalTitle, setModalTitle] = useState('');
+
 
   // Formatte les dates pour le filtrage
   const formatDateForFilter = (date) => {
@@ -53,8 +67,6 @@ const SinistreParConducteurPage = () => {
     setPagination({ currentPage: 1 });
   };
 
-
-
   const prevDataLengthRef = useRef(0);
 
   const {
@@ -75,7 +87,7 @@ const SinistreParConducteurPage = () => {
   }, [fetchVehiculeNonRenouveles, pagination.currentPage, pagination.itemsPerPage]);
 
   const transformedData = useMemo(() => {
-    return vehiculeNonRenouveles.map(vehicule => ({
+    return genererVehicules(500).map(vehicule => ({
       // Données de base
       NUMEIMMA: vehicule?.NUMEIMMA,
       MARQVEHI: vehicule?.MARQVEHI,
@@ -185,18 +197,36 @@ const SinistreParConducteurPage = () => {
   const customActionButtons = [{
     icon: 'fas fa-eye text-info',
     title: 'Voir véhicule',
-    modalId: 'showVehiculeNonAssureModal',
+    modalId: 'showVehiculeNonRenouveleModal',
     onClick: handleRowClick,
   }];
 
   const actionOptions = [
-    { label: 'Avenants par véhicule', value: 'view' },
-    { label: 'Garanties par véhicule', value: 'edit' },
+    { 
+      label: 'Avenants par véhicule', 
+      value: 'avenant', 
+      icon: 'bi bi-eye-fill',
+      className: 'btn-outline-secondary',
+      modalId: 'avenantWarrantyModal'
+    },
+    { 
+      label: 'Garanties par véhicule', 
+      value: 'warranty',
+      icon: 'bi bi-gear',
+      className: 'btn-outline-secondary',
+      modalId: 'avenantWarrantyModal' 
+    },
   ];
+
+  const handleActionSelect = (row, action) => {
+      setModalTitle(action.label);
+      console.log("Action selected:", action.label);
+      setSelectedVehicule(row);
+  }
 
   return (
     <Wrapper>
-      <SectionHeader hasAdd addButtonTarget='addDemandeVehiculeNonRenouveleModal' label="Sinistre par conducteur" />
+      <SectionHeader hasAdd addButtonTarget='addSinistreParConducteurModal' label="Sinistre par conducteur" />
       <div className="card-body">
         <AccordionAndSearchBar onSearchChange={handleSearchChange}>
           <div className="row px-2">
@@ -262,10 +292,10 @@ const SinistreParConducteurPage = () => {
           </div>
         </AccordionAndSearchBar>
 
-        {loading && <div className="text-center">Chargement...</div>}
-        {error && <div className="alert alert-danger">{error}</div>}
+        {loading && <LoadingSpinner fullPage={false} />}
+        {/* {error && <div className="alert alert-danger">{error}</div>}
 
-        {!loading && !error && (
+        {!loading && !error && ( */}
           <>
             <DataTableBody
               columns={columns}
@@ -273,6 +303,7 @@ const SinistreParConducteurPage = () => {
               elementKeys={elementKeys}
               actionOptions={actionOptions}
               customActionButtons={customActionButtons}
+              onActionSelect={handleActionSelect}
             />
 
             {filteredData.length > 0 && (
@@ -284,7 +315,7 @@ const SinistreParConducteurPage = () => {
               />
             )}
           </>
-        )}
+        {/* )} */}
       </div>
 
       <ShowModal
@@ -294,12 +325,18 @@ const SinistreParConducteurPage = () => {
         columnLabels={vehiculeNonRenouveleColumns.hiddenColumns}
         columnValues={vehiculeNonRenouveleColumns.hiddenElementKeys}
       />
-      <AddDemandeModal
-        targetButton="addDemandeVehiculeNonRenouveleModal"
+      <AddDeclarationModal
+        targetButton="addSinistreParConducteurModal"
+      />
+
+      <AvenantParVehicule
+        id="avenantWarrantyModal"
+        title={modalTitle || 'Avenant par véhicule no'} 
+        element={selectedVehicule}
       />
 
     </Wrapper>
   );
 };
 
-export default SinistreParConducteurPage;
+export default SinistreParConducteur;
