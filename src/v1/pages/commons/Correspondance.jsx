@@ -120,7 +120,7 @@ const Correspondance = () => {
           "Sinistres",
           sinistresItems,
           "bi-exclamation-triangle",
-          "warning"
+          "danger"
         )}
       </div>
     </div>

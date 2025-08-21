@@ -70,7 +70,7 @@ const WalletAnalyse = () => {
       <div className="card section-card h-100">
         <div className="card-header bg-transparent border-bottom-0 d-flex flex-wrap align-items-center justify-content-between">
           <h2 className="h4 fw-bold mb-0">
-            <i className={`bi ${section === "production" ? "bi-clipboard-data text-success" : "bi-exclamation-octagon text-danger"} me-2`}></i>
+            <i className={`bi ${section === "production" ? "bi-gear text-primary" : "bi-exclamation-triangle text-danger"} me-2`}></i>
             {title}
           </h2>
           {section === "production" && (

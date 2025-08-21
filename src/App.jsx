@@ -28,6 +28,7 @@ import PrivateRoute from './v1/routes/PrivateRoute'
 import Demo from './v1/components/layout/Demo'
 import TransmissionCourrierPage from './v1/pages/assurés/sinistres/TransmissionCourrierPage..jsx'
 import FinanceDash from './v1/pages/assurés/finances/FinanceDash.jsx'
+import SupportPage from './v1/pages/commons/SupportPage.jsx'
 
 const App = () => {
   return (
@@ -43,6 +44,7 @@ const App = () => {
           <Route path='/forbidden' element={<Forbidden />} />
           <Route path='*' element={<NotFound />} />
           <Route path='/about' element={<AboutPage />} />
+          <Route path='/support' element={<SupportPage />} />
 
           {/* Protected Routes */}
           <Route element={<PrivateRoute allowedRoles={["assure"]} />}>

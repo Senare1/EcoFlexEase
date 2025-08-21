@@ -237,6 +237,11 @@ const NavBar = () => {
                   </Link>
                 </li>
                 <li>
+                  <Link className="dropdown-item py-2" to="/support">
+                    <i className="bi bi-question-circle me-2 text-success"></i>Aide
+                  </Link>
+                </li>
+                <li>
                   <hr className="dropdown-divider my-1" />
                 </li>
                 <li>
