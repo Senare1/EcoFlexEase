@@ -38,6 +38,13 @@ const Correspondance = () => {
 
   const sinistresItems = [
     {
+      title: "Déclaration de sinistre",
+      icon: "_bi bi-exclamation-octagon",
+      color: "danger",
+      description: "Bilan sur les sinistres déclarés",
+      url:"/gesflo/correspondance/declaration-sinistre"
+    },
+    {
       title: "Transmission de courriers",
       icon: "_bi bi-envelope-paper",
       color: "warning",
@@ -45,13 +52,7 @@ const Correspondance = () => {
       url: "/gesflo/correspondance/transmission-de-courriers",
       total: 23,
     },
-    {
-      title: "Déclaration de sinistre",
-      icon: "_bi bi-exclamation-octagon",
-      color: "danger",
-      description: "Bilan sur les sinistres déclarés",
-      url:"/gesflo/correspondance/declaration-sinistre"
-    }
+
   ];
 
   const renderCardSection = (section, title, items, icon, accentColor) => (

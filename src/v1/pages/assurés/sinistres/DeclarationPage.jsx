@@ -6,12 +6,9 @@ import ShowModal from '../../../components/layout/ShowModal';
 import AccordionAndSearchBar from '../../../components/layout/AccordionAndSearchBar';
 import Wrapper from '../../../components/layout/Wrapper';
 import Select from 'react-select';
-import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import useVehiculeStore from '../stores/useVehiculeStore';
+import useStore from '../stores/useStore';
 import { AvenantsImpayeColumns, branches, DeclarationPageColumns } from '../../../../constant';
-import { useAuth } from '../../../components/contexts/AuthContext';
-import { genererVehicules } from '../../../utils/mocks';
 import AvenantParVehicule from '../vehicules/AvenantParVehicule';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 import AddDeclarationModal from '../../../components/modals/AddDeclarationModal';
@@ -22,11 +19,6 @@ const DeclarationPage = () => {
   const [filtersForSelect, setFiltersForSelect] = useState({
     numAvenant: null,
   });
-  const [dateRange, setDateRange] = useState({
-    dateEffet: [null, null],
-    dateEcheance: [null, null],
-    dateEntree: [null, null]
-  });
 
   const [modalInfo, setModalInfo] = useState({
     title: '',
@@ -35,36 +27,6 @@ const DeclarationPage = () => {
     elementColumns: [],
     element: null
   });
-
-
-  // Formatte les dates pour le filtrage
-  const formatDateForFilter = (date) => {
-    if (!date) return '';
-    return new Date(date).toLocaleDateString('fr-FR');
-  };
-
-  // Gestion des changements de date
-  const handleDateChange = (dates, field) => {
-    setDateRange(prev => ({
-      ...prev,
-      [field]: dates
-    }));
-
-    const [start, end] = dates;
-    setFiltersForSelect(prev => ({
-      ...prev,
-      [field]: {
-        start: start ? { value: formatDateForFilter(start) } : null,
-        end: end ? { value: formatDateForFilter(end) } : null
-      }
-    }));
-    setFilters({
-      [`${field}Start`]: start ? formatDateForFilter(start) : '',
-      [`${field}End`]: end ? formatDateForFilter(end) : ''
-    });
-
-    setPagination({ currentPage: 1 });
-  };
 
   const prevDataLengthRef = useRef(0);
 
@@ -76,7 +38,7 @@ const DeclarationPage = () => {
     fetchVehiculeNonRenouveles,
     setPagination,
     setFilters
-  } = useVehiculeStore();
+  } = useStore();
 
   useEffect(() => {
     fetchVehiculeNonRenouveles({
@@ -114,18 +76,8 @@ const DeclarationPage = () => {
     setPagination({ currentPage: 1 });
   }, [setFilters]);
 
-
-  const handleAssureChange = useCallback((selectedOption) => {
-    setFiltersForSelect(prev => ({
-      ...prev,
-      numImma: selectedOption,
-    }));
-    setFilters({ numImma: selectedOption?.value });
-    setPagination({ currentPage: 1 });
-  }, [setFilters]);
-
   const filteredData = useMemo(() => {
-    let data = genererVehicules(5000);
+    let data = vehiculeNonRenouveles;
     if (searchTerm.trim()) {
       const searchTermCop = searchTerm.toLowerCase();
       data = data.filter(item =>
@@ -198,7 +150,6 @@ const DeclarationPage = () => {
     setSelectedElement(row);
   }
 
-  const {userInfo} = useAuth();
 
   return (
     <Wrapper>
@@ -217,49 +168,6 @@ const DeclarationPage = () => {
                 noOptionsMessage={() => 'Aucune option disponible'}
               />
             </div> 
-            {/*<div className="col-12 col-md-6 col-lg-3 py-1">
-              <label className="control-label">Assuré</label>
-              <Select
-                options={userInfo?.codes.map(str => ({
-                  value: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`,
-                  label: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}` }))
-                }
-                placeholder="-- Sélectionner --"
-                value={filtersForSelect.numImma}
-                isClearable
-                onChange={handleAssureChange}
-                classNamePrefix="react-select"
-                noOptionsMessage={() => 'Aucune option disponible'}
-              />
-            </div> 
-            <div className="col-12 col-md-6 col-lg-3 py-1">
-              <label className="control-label">Intermédiaire</label>
-              <Select
-                options={userInfo?.codes.map(str => ({
-                  value: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`,
-                  label: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}` }))
-                }
-                placeholder="-- Sélectionner --"
-                value={filtersForSelect.numImma}
-                isClearable
-                onChange={handleAssureChange}
-                classNamePrefix="react-select"
-                noOptionsMessage={() => 'Aucune option disponible'}
-              />
-            </div>
-            <div className="col-12 col-md-6 col-lg-3 py-1">
-              <label className="control-label">Police</label>
-              <Select
-                options={numPoliceOptions}
-                placeholder="-- Sélectionner --"
-                value={filtersForSelect.numImma}
-                isClearable
-                onChange={handleAssureChange}
-                classNamePrefix="react-select"
-                noOptionsMessage={() => 'Aucune option disponible'}
-              />
-            </div> */}
-
             <div className="col-12 col-md-6 col-lg-3 py-1">
               <label className="control-label">N° Immatriculation</label>
               <Select
@@ -273,44 +181,13 @@ const DeclarationPage = () => {
                 noOptionsMessage={() => 'Aucune option disponible'}
               />
             </div>
-{/* 
-            <div className="col-12 col-md-6 col-lg-3 py-1">
-              <label className="control-label">Date entrée</label>
-              <DatePicker
-                selectsRange
-                startDate={dateRange.dateEntree[0]}
-                endDate={dateRange.dateEntree[1]}
-                onChange={(dates) => handleDateChange(dates, 'dateEntree')}
-                className="form-control"
-                wrapperClassName='w-100'
-                dateFormat="dd/MM/yyyy"
-                placeholderText="Début - Fin"
-                isClearable
-                autoComplete="off"
-              />
-            </div>
-            <div className="col-12 col-md-6 col-lg-3 py-1">
-              <label className="control-label">Date effet</label>
-              <DatePicker
-                selectsRange
-                startDate={dateRange.dateEffet[0]}
-                endDate={dateRange.dateEffet[1]}
-                onChange={(dates) => handleDateChange(dates, 'dateEffet')}
-                className="form-control"
-                wrapperClassName='w-100'
-                dateFormat="dd/MM/yyyy"
-                placeholderText="Début - Fin"
-                isClearable
-                autoComplete="off"
-              />
-            </div> */}
           </div>
         </AccordionAndSearchBar>
 
         {loading && <LoadingSpinner fullPage={false} />}
-        {/* {error && <div className="alert alert-danger">{error}</div>}
+        {error && <div className="alert alert-danger">{error}</div>}
 
-        {!loading && !error && ( */}
+        {!loading && !error && ( 
           <>
             <DataTableBody
               columns={columns}
@@ -329,7 +206,7 @@ const DeclarationPage = () => {
               />
             )}
           </>
-        {/* )} */}
+        )} 
       </div>
 
       <ShowModal

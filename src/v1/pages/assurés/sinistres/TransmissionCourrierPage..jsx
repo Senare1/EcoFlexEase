@@ -6,11 +6,9 @@ import ShowModal from '../../../components/layout/ShowModal';
 import AccordionAndSearchBar from '../../../components/layout/AccordionAndSearchBar';
 import Wrapper from '../../../components/layout/Wrapper';
 import Select from 'react-select';
-import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import useVehiculeStore from '../stores/useVehiculeStore';
+import useStore from '../stores/useStore';
 import { AvenantsImpayeColumns, branches, TransmissionCourrierColumns } from '../../../../constant';
-import { genererVehicules } from '../../../utils/mocks';
 import AvenantParVehicule from '../vehicules/AvenantParVehicule';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 import AddCourrierModal from '../../../components/modals/AddCourrierModal';
@@ -40,7 +38,7 @@ const TransmissionCourrierPage = () => {
     fetchVehiculeNonRenouveles,
     setPagination,
     setFilters
-  } = useVehiculeStore();
+  } = useStore();
 
   useEffect(() => {
     fetchVehiculeNonRenouveles({
@@ -80,7 +78,7 @@ const TransmissionCourrierPage = () => {
 
 
   const filteredData = useMemo(() => {
-    let data = genererVehicules(5000);
+    let data = vehiculeNonRenouveles;
     if (searchTerm.trim()) {
       const searchTermCop = searchTerm.toLowerCase();
       data = data.filter(item =>
@@ -184,37 +182,6 @@ const TransmissionCourrierPage = () => {
                 noOptionsMessage={() => 'Aucune option disponible'}
               />
             </div>
-{/* 
-            <div className="col-12 col-md-6 col-lg-3 py-1">
-              <label className="control-label">Date entrée</label>
-              <DatePicker
-                selectsRange
-                startDate={dateRange.dateEntree[0]}
-                endDate={dateRange.dateEntree[1]}
-                onChange={(dates) => handleDateChange(dates, 'dateEntree')}
-                className="form-control"
-                wrapperClassName='w-100'
-                dateFormat="dd/MM/yyyy"
-                placeholderText="Début - Fin"
-                isClearable
-                autoComplete="off"
-              />
-            </div>
-            <div className="col-12 col-md-6 col-lg-3 py-1">
-              <label className="control-label">Date effet</label>
-              <DatePicker
-                selectsRange
-                startDate={dateRange.dateEffet[0]}
-                endDate={dateRange.dateEffet[1]}
-                onChange={(dates) => handleDateChange(dates, 'dateEffet')}
-                className="form-control"
-                wrapperClassName='w-100'
-                dateFormat="dd/MM/yyyy"
-                placeholderText="Début - Fin"
-                isClearable
-                autoComplete="off"
-              />
-            </div> */}
           </div>
         </AccordionAndSearchBar>
 
