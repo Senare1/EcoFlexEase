@@ -13,7 +13,7 @@ const ShowModal = ({ element, label, targetButton, columnLabels, columnValues })
       aria-labelledby={`${targetButton}ModalLabel`} 
       aria-hidden="true"
     >
-      <div className="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div className="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div className="modal-content border-0 shadow-lg">
           
           {/* En-tête du modal */}

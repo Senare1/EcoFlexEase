@@ -66,6 +66,7 @@ export const AuthProvider = ({ children }) => {
       });
       setUser(data.data.user);
       setUserInfo(data.data)
+      console.log('User profile fetched successfully:', data.data);
       return data;
     } catch (error) {
       if (error.response?.status === 401) {

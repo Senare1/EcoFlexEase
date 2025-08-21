@@ -18,6 +18,7 @@ const AddCourrierModal = ({ targetButton }) => {
     motifRefus: "",
     // Champs spécifiques Devis/Factures
     montantDevis: "",
+    Autre:""
   });
 
   const [activeForm, setActiveForm] = useState("pvconstat");
@@ -44,10 +45,11 @@ const AddCourrierModal = ({ targetButton }) => {
 
   // Options pour la liste déroulante
   const formTypeOptions = [
+    { value: "devisfactture", label: "Devis/Factures proforma" },
     { value: "pvconstat", label: "PV constat" },
     { value: "accordsreglement", label: "Accords de règlements" },
     { value: "nonaccordsreglement", label: "Non accords de règlements" },
-    { value: "devisfactture", label: "Devis/Factures proforma" },
+    { value: "autre", label: "Autre" },
   ];
 
   // Options communes
@@ -89,6 +91,7 @@ const AddCourrierModal = ({ targetButton }) => {
           type="text"
           className="form-control"
           name="nsinistre"
+          placeholder="Exemple : 0125-5455"
           value={formData.nsinistre}
           onChange={handleChange}
           required
@@ -101,6 +104,7 @@ const AddCourrierModal = ({ targetButton }) => {
           type="text"
           className="form-control"
           name="referencePiece"
+          placeholder="Exemple :  Ref-58954-5"
           value={formData.referencePiece}
           onChange={handleChange}
         />
@@ -112,6 +116,7 @@ const AddCourrierModal = ({ targetButton }) => {
           type="text"
           className="form-control"
           name="emetteur"
+          placeholder="Exemple : CMPTTP BURKINA"
           value={formData.emetteur || "CMPTTP BURKINA"}
           onChange={handleChange}
           required

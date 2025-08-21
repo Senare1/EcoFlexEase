@@ -2,12 +2,15 @@ import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import UserAvatar from "../../components/ui/UserAvatar";
 import logo192 from "../../../assets/images/logo192.png";
+import { useAuth } from "../../components/contexts/AuthContext";
 
 const NavBar = () => {
   const [activeMenu, setActiveMenu] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
 
+  const {logout} = useAuth();
+  
   const toggleMenu = (menu) => {
     setActiveMenu(activeMenu === menu ? null : menu);
   };
@@ -234,18 +237,12 @@ const NavBar = () => {
                   </Link>
                 </li>
                 <li>
-                  <Link className="dropdown-item py-2" to="#">
-                    <i className="bi bi-gear me-2"></i>
-                    Paramètres
-                  </Link>
-                </li>
-                <li>
                   <hr className="dropdown-divider my-1" />
                 </li>
                 <li>
                   <Link
                     className="dropdown-item py-2 text-danger"
-                    onClick={() => { }}
+                    onClick={logout}
                   >
                     <i className="bi bi-box-arrow-right me-2"></i>
                     Déconnexion

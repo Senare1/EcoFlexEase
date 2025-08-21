@@ -1,6 +1,6 @@
 // VEHICULES CONSTANTS
 // This file contains constants related to vehicles, including columns and element keys for different vehicle types.
-const vehiculesAssureColumns = {
+const vehiculeAssureColumns = {
     columns : ['IMMATRICULATION', "MARQUE", "TYPE VEHICULE", "P.A.", "DATE ENTREE", "1ère MEC", 'GENRE', 'USAGE', 'TYPE MOTEUR', "N° MOTEUR", "N° CHASSIS"],
     elementKeys : ['NUMEIMMA', 'MARQVEHI', 'TYPEVEHI', 'PUISVEHI', 'DATEENTR', 'DATE_MEC', "CODGENAU", 'CODUSAAU', 'TYPEMOTE', 'NUMEMOTE', 'NUMECHAS'],
     // hidden columns and keys
@@ -127,9 +127,18 @@ const initialModels = {
 };
 
 
+const branches = [
+  { value: 'Auto', label: 'Automobile' },
+  // { value: 'Habitation', label: 'Habitation' },
+  // { value: 'Santé', label: 'Santé' },
+  // { value: 'Vie', label: 'Vie' },
+  // { value: 'Responsabilité Civile', label: 'Responsabilité Civile' },
+  // { value: 'Multirisque Professionnelle', label: 'Multirisque Professionnelle' }
+];
+
 // Exporting all constants as a default object
 export  {
-  vehiculesAssureColumns,
+  vehiculeAssureColumns,
   vehiculeNonAssureColumns,
   vehiculeNonRenouveleColumns,
   AvenantsImpayeColumns,
@@ -141,4 +150,5 @@ export  {
   DeclarationPageColumns,
   initialBrands,
   initialModels,
+  branches
 }

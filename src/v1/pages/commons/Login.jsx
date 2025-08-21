@@ -237,7 +237,7 @@ const Login = () => {
                   )}
                 </div>
                 <div className="d-flex justify-content-end mt-2">
-                  <a href="#forgot-password" className="text-decoration-none small">
+                  <a href="/forgot-password" className="text-decoration-none small">
                     Mot de passe oublié ?
                   </a>
                 </div>
@@ -282,15 +282,6 @@ const Login = () => {
                     </>
                   )}
                 </button>
-              </div>
-
-              <div className="text-center">
-                <p className="text-muted">
-                  Pas encore de compte ?{' '}
-                  <a href="#register" className="text-primary fw-bold text-decoration-none">
-                    S'inscrire
-                  </a>
-                </p>
               </div>
 
               <div className="d-flex justify-content-center gap-3 mt-4">

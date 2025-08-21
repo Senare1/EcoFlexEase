@@ -10,12 +10,12 @@ import useVehiculeStore from '../stores/useVehiculeStore';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import AddDeclarationModal from '../../../components/modals/AddDeclarationModal';
 import { genererVehicules } from '../../../utils/mocks';
-import { vehiculeNonRenouveleColumns } from '../../../../constant';
+import { AvenantsImpayeColumns, branches, vehiculeAssureColumns } from '../../../../constant';
 import AvenantParVehicule from './AvenantParVehicule';
+import { useAuth } from '../../../components/contexts/AuthContext';
 
-const VehiculeNonRenouvelePage = () => {
+const VehiculeAssurePage = () => {
   const [selectedVehicule, setSelectedVehicule] = useState({element:"dd"});
   const [searchTerm, setSearchTerm] = useState('');
   const [filtersForSelect, setFiltersForSelect] = useState({
@@ -27,7 +27,13 @@ const VehiculeNonRenouvelePage = () => {
     dateEntree: [null, null]
   });
 
-  const [modalTitle, setModalTitle] = useState('');
+  const [modalInfo, setModalInfo] = useState({
+    title: '',
+    detailUrl: '',
+    elementKeys: [],
+    elementColumns: [],
+    element: null
+  });
 
 
   // Formatte les dates pour le filtrage
@@ -78,28 +84,6 @@ const VehiculeNonRenouvelePage = () => {
     });
   }, [fetchVehiculeNonRenouveles, pagination.currentPage, pagination.itemsPerPage]);
 
-  const transformedData = useMemo(() => {
-    return genererVehicules(500).map(vehicule => ({
-      // Données de base
-      NUMEIMMA: vehicule?.NUMEIMMA,
-      MARQVEHI: vehicule?.MARQVEHI,
-      numvehicule: vehicule?.NUMEAVEN,
-      TYPEVEHI: vehicule.TYPEVEHI,
-      TYPEMOTE: vehicule.TYPEMOTE,
-      NUMECHAS: vehicule.NUMECHAS,
-      NUMEPOLI: vehicule.NUMEPOLI,
-      NUMEMOTE: vehicule.NUMEMOTE,
-      PUISVEHI: vehicule.PUISVEHI,
-      // DATE_MEC: new Date(vehicule.DATE_MEC || '').toLocaleDateString('fr-FR'),
-      DATEENTR: new Date(vehicule.DATEENTR || '').toLocaleDateString('fr-FR'),
-      DATECHAV: new Date(vehicule.DATECHAV || '').toLocaleDateString('fr-FR'),
-      DATEACQ: new Date(vehicule.DATEACQ || '').toLocaleDateString('fr-FR'),
-      primettc: `${vehicule.MONACCAV} ${vehicule.CODEDEVI}`,
-      // Conservez l'objet original pour les détails
-      _original: vehicule
-    }));
-  }, [vehiculeNonRenouveles]);
-
   const { numPoliceOptions } = useMemo(() => {
     const uniqueNumPolices = [...new Set(vehiculeNonRenouveles.map(a => a.NUMEIMMA))];
 
@@ -109,8 +93,8 @@ const VehiculeNonRenouvelePage = () => {
   }, [vehiculeNonRenouveles]);
 
   const { columns, elementKeys } = useMemo(() => ({
-    columns: vehiculeNonRenouveleColumns.columns,
-    elementKeys: vehiculeNonRenouveleColumns.elementKeys
+    columns: vehiculeAssureColumns.columns,
+    elementKeys: vehiculeAssureColumns.elementKeys
   }), []);
 
   const handleSearchChange = useCallback((searchValue) => {
@@ -130,8 +114,17 @@ const VehiculeNonRenouvelePage = () => {
   }, [setFilters]);
 
 
+  const handleAssureChange = useCallback((selectedOption) => {
+    setFiltersForSelect(prev => ({
+      ...prev,
+      numImma: selectedOption,
+    }));
+    setFilters({ numImma: selectedOption?.value });
+    setPagination({ currentPage: 1 });
+  }, [setFilters]);
+
   const filteredData = useMemo(() => {
-    let data = transformedData;
+    let data = genererVehicules(5000);
     if (searchTerm.trim()) {
       const searchTermCop = searchTerm.toLowerCase();
       data = data.filter(item =>
@@ -166,7 +159,7 @@ const VehiculeNonRenouvelePage = () => {
     })
 
     return data;
-  }, [transformedData, searchTerm, filtersForSelect, elementKeys]);
+  }, [ searchTerm, filtersForSelect, elementKeys]);
 
   useEffect(() => {
     const totalPages = Math.max(1, Math.ceil(filteredData.length / pagination.itemsPerPage));
@@ -204,17 +197,26 @@ const VehiculeNonRenouvelePage = () => {
     { 
       label: 'Garanties par véhicule', 
       value: 'warranty',
-      icon: 'bi bi-gear',
+      icon: 'bi bi-shield-check',
       className: 'btn-outline-secondary',
       modalId: 'avenantWarrantyModal' 
     },
   ];
 
   const handleActionSelect = (row, action) => {
-      setModalTitle(action.label);
-      console.log("Action selected:", action.label);
+     setModalInfo( prev => ({
+      ...prev,
+      title: action.label,
+      detailUrl: action.value === 'avenant' ? 'vehicule/list-all-vehicules' : 'vehicule/list-garanties',
+      elementKeys: action.value === 'avenant' ? AvenantsImpayeColumns.elementKeys : [],
+      elementColumns: action.value === 'avenant' ? AvenantsImpayeColumns.columns : [],
+      element: row
+    }));
+      
       setSelectedVehicule(row);
   }
+
+  const {userInfo} = useAuth();
 
   return (
     <Wrapper>
@@ -223,7 +225,61 @@ const VehiculeNonRenouvelePage = () => {
         <AccordionAndSearchBar onSearchChange={handleSearchChange}>
           <div className="row px-2">
             <div className="col-12 col-md-6 col-lg-3 py-1">
-              <label className="control-label">N° Immatriculation</label>
+              <label className="control-label">Branche</label>
+              <Select
+                options={branches}
+                placeholder="-- Sélectionner --"
+                isClearable
+                defaultValue={branches[0]}
+                classNamePrefix="react-select"
+                noOptionsMessage={() => 'Aucune option disponible'}
+              />
+            </div> 
+            <div className="col-12 col-md-6 col-lg-3 py-1">
+              <label className="control-label">Assuré</label>
+              <Select
+                options={userInfo?.codes.map(str => ({
+                  value: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`,
+                  label: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}` }))
+                }
+                placeholder="-- Sélectionner --"
+                value={filtersForSelect.numImma}
+                isClearable
+                onChange={handleAssureChange}
+                classNamePrefix="react-select"
+                noOptionsMessage={() => 'Aucune option disponible'}
+              />
+            </div> 
+            <div className="col-12 col-md-6 col-lg-3 py-1">
+              <label className="control-label">Intermédiaire</label>
+              <Select
+                options={userInfo?.codes.map(str => ({
+                  value: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`,
+                  label: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}` }))
+                }
+                placeholder="-- Sélectionner --"
+                value={filtersForSelect.numImma}
+                isClearable
+                onChange={handleAssureChange}
+                classNamePrefix="react-select"
+                noOptionsMessage={() => 'Aucune option disponible'}
+              />
+            </div>
+            <div className="col-12 col-md-6 col-lg-3 py-1">
+              <label className="control-label">Police</label>
+              <Select
+                options={numPoliceOptions}
+                placeholder="-- Sélectionner --"
+                value={filtersForSelect.numImma}
+                isClearable
+                onChange={handleAssureChange}
+                classNamePrefix="react-select"
+                noOptionsMessage={() => 'Aucune option disponible'}
+              />
+            </div>
+
+            <div className="col-12 col-md-6 col-lg-3 py-1">
+              <label className="control-label">N° avenant</label>
               <Select
                 options={numPoliceOptions}
                 placeholder="-- Sélectionner --"
@@ -266,21 +322,6 @@ const VehiculeNonRenouvelePage = () => {
                 autoComplete="off"
               />
             </div>
-            <div className="col-12 col-md-6 col-lg-3 py-1">
-              <label className="control-label">Date écheance</label>
-              <DatePicker
-                selectsRange
-                startDate={dateRange.dateEcheance[0]}
-                endDate={dateRange.dateEcheance[1]}
-                onChange={(dates) => handleDateChange(dates, 'dateEcheance')}
-                className="form-control"
-                wrapperClassName='w-100'
-                dateFormat="dd/MM/yyyy"
-                placeholderText="Début - Fin"
-                isClearable
-                autoComplete="off"
-              />
-            </div>
           </div>
         </AccordionAndSearchBar>
 
@@ -314,18 +355,19 @@ const VehiculeNonRenouvelePage = () => {
         element={selectedVehicule}
         label="Détail d'un véhicule non rénouvelé"
         targetButton="showVehiculeNonRenouveleModal"
-        columnLabels={vehiculeNonRenouveleColumns.hiddenColumns}
-        columnValues={vehiculeNonRenouveleColumns.hiddenElementKeys}
+        columnLabels={vehiculeAssureColumns.hiddenColumns}
+        columnValues={vehiculeAssureColumns.hiddenElementKeys}
       />
-      
+
       <AvenantParVehicule
         id="avenantWarrantyModal"
-        title={modalTitle || 'Avenant par véhicule no'} 
+        title={modalInfo.title || 'Avenant par véhicule'} 
         element={selectedVehicule}
+        detailUrl={modalInfo.detailUrl || 'vehicule/list-all-vehicules'}
       />
 
     </Wrapper>
   );
 };
 
-export default VehiculeNonRenouvelePage;
+export default VehiculeAssurePage;

@@ -6,17 +6,17 @@ import ShowModal from '../../../components/layout/ShowModal';
 import AccordionAndSearchBar from '../../../components/layout/AccordionAndSearchBar';
 import Wrapper from '../../../components/layout/Wrapper';
 import Select from 'react-select';
-import useVehiculeStore from '../stores/useVehiculeStore';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import AddDeclarationModal from '../../../components/modals/AddDeclarationModal';
+import useVehiculeStore from '../stores/useVehiculeStore';
+import { AvenantsImpayeColumns, branches, SinistreParVehiculeColumns } from '../../../../constant';
+import { useAuth } from '../../../components/contexts/AuthContext';
 import { genererVehicules } from '../../../utils/mocks';
-import { vehiculeNonRenouveleColumns } from '../../../../constant';
 import AvenantParVehicule from '../vehicules/AvenantParVehicule';
+import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 
-const SinistreParVehicule = () => {
-  const [selectedVehicule, setSelectedVehicule] = useState({element:"dd"});
+const SinistreParVehiculePage = () => {
+  const [selectedElement, setSelectedElement] = useState({element:"dd"});
   const [searchTerm, setSearchTerm] = useState('');
   const [filtersForSelect, setFiltersForSelect] = useState({
     numAvenant: null,
@@ -27,8 +27,13 @@ const SinistreParVehicule = () => {
     dateEntree: [null, null]
   });
 
-
-  const [modalTitle, setModalTitle] = useState('');
+  const [modalInfo, setModalInfo] = useState({
+    title: '',
+    detailUrl: '',
+    elementKeys: [],
+    elementColumns: [],
+    element: null
+  });
 
 
   // Formatte les dates pour le filtrage
@@ -79,28 +84,6 @@ const SinistreParVehicule = () => {
     });
   }, [fetchVehiculeNonRenouveles, pagination.currentPage, pagination.itemsPerPage]);
 
-  const transformedData = useMemo(() => {
-    return genererVehicules(500).map(vehicule => ({
-      // Données de base
-      NUMEIMMA: vehicule?.NUMEIMMA,
-      MARQVEHI: vehicule?.MARQVEHI,
-      numvehicule: vehicule?.NUMEAVEN,
-      TYPEVEHI: vehicule.TYPEVEHI,
-      TYPEMOTE: vehicule.TYPEMOTE,
-      NUMECHAS: vehicule.NUMECHAS,
-      NUMEPOLI: vehicule.NUMEPOLI,
-      NUMEMOTE: vehicule.NUMEMOTE,
-      PUISVEHI: vehicule.PUISVEHI,
-      // DATE_MEC: new Date(vehicule.DATE_MEC || '').toLocaleDateString('fr-FR'),
-      DATEENTR: new Date(vehicule.DATEENTR || '').toLocaleDateString('fr-FR'),
-      DATECHAV: new Date(vehicule.DATECHAV || '').toLocaleDateString('fr-FR'),
-      DATEACQ: new Date(vehicule.DATEACQ || '').toLocaleDateString('fr-FR'),
-      primettc: `${vehicule.MONACCAV} ${vehicule.CODEDEVI}`,
-      // Conservez l'objet original pour les détails
-      _original: vehicule
-    }));
-  }, [vehiculeNonRenouveles]);
-
   const { numPoliceOptions } = useMemo(() => {
     const uniqueNumPolices = [...new Set(vehiculeNonRenouveles.map(a => a.NUMEIMMA))];
 
@@ -110,8 +93,8 @@ const SinistreParVehicule = () => {
   }, [vehiculeNonRenouveles]);
 
   const { columns, elementKeys } = useMemo(() => ({
-    columns: vehiculeNonRenouveleColumns.columns,
-    elementKeys: vehiculeNonRenouveleColumns.elementKeys
+    columns: SinistreParVehiculeColumns.columns,
+    elementKeys: SinistreParVehiculeColumns.elementKeys
   }), []);
 
   const handleSearchChange = useCallback((searchValue) => {
@@ -131,8 +114,17 @@ const SinistreParVehicule = () => {
   }, [setFilters]);
 
 
+  const handleAssureChange = useCallback((selectedOption) => {
+    setFiltersForSelect(prev => ({
+      ...prev,
+      numImma: selectedOption,
+    }));
+    setFilters({ numImma: selectedOption?.value });
+    setPagination({ currentPage: 1 });
+  }, [setFilters]);
+
   const filteredData = useMemo(() => {
-    let data = transformedData;
+    let data = genererVehicules(5000);
     if (searchTerm.trim()) {
       const searchTermCop = searchTerm.toLowerCase();
       data = data.filter(item =>
@@ -167,7 +159,7 @@ const SinistreParVehicule = () => {
     })
 
     return data;
-  }, [transformedData, searchTerm, filtersForSelect, elementKeys]);
+  }, [ searchTerm, filtersForSelect, elementKeys]);
 
   useEffect(() => {
     const totalPages = Math.max(1, Math.ceil(filteredData.length / pagination.itemsPerPage));
@@ -182,49 +174,93 @@ const SinistreParVehicule = () => {
     return filteredData.slice(start, start + pagination.itemsPerPage);
   }, [pagination.currentPage, filteredData, pagination.itemsPerPage]);
 
-  const handleRowClick = useCallback((row) => {
-    setSelectedVehicule(row);
-    return false;
-  }, []);
-
-  const customActionButtons = [{
-    icon: 'fas fa-eye text-info',
-    title: 'Voir véhicule',
-    modalId: 'showVehiculeNonRenouveleModal',
-    onClick: handleRowClick,
-  }];
-
   const actionOptions = [
     { 
-      label: 'Avenants par véhicule', 
+      label: 'Vehicules de la demande', 
       value: 'avenant', 
       icon: 'bi bi-eye-fill',
       className: 'btn-outline-secondary',
-      modalId: 'avenantWarrantyModal'
-    },
-    { 
-      label: 'Garanties par véhicule', 
-      value: 'warranty',
-      icon: 'bi bi-gear',
-      className: 'btn-outline-secondary',
-      modalId: 'avenantWarrantyModal' 
+      modalId: 'vehiculeDemande'
     },
   ];
 
   const handleActionSelect = (row, action) => {
-      setModalTitle(action.label);
-      console.log("Action selected:", action.label);
-      setSelectedVehicule(row);
+     setModalInfo( prev => ({
+      ...prev,
+      title: action.label,
+      detailUrl: action.value === 'avenant' ? 'vehicule/list-all-vehicules' : 'vehicule/list-garanties',
+      elementKeys: action.value === 'avenant' ? AvenantsImpayeColumns.elementKeys : [],
+      elementColumns: action.value === 'avenant' ? AvenantsImpayeColumns.columns : [],
+      element: row
+    }));
+      
+    setSelectedElement(row);
   }
+
+  const {userInfo} = useAuth();
 
   return (
     <Wrapper>
-      <SectionHeader label="Sinistre par vehicule" />
+      <SectionHeader label="Sinistre par véhicule" />
       <div className="card-body">
         <AccordionAndSearchBar onSearchChange={handleSearchChange}>
           <div className="row px-2">
             <div className="col-12 col-md-6 col-lg-3 py-1">
-              <label className="control-label">N° Immatriculation</label>
+              <label className="control-label">Branche</label>
+              <Select
+                options={branches}
+                placeholder="-- Sélectionner --"
+                isClearable
+                defaultValue={branches[0]}
+                classNamePrefix="react-select"
+                noOptionsMessage={() => 'Aucune option disponible'}
+              />
+            </div> 
+            <div className="col-12 col-md-6 col-lg-3 py-1">
+              <label className="control-label">Assuré</label>
+              <Select
+                options={userInfo?.codes.map(str => ({
+                  value: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`,
+                  label: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}` }))
+                }
+                placeholder="-- Sélectionner --"
+                value={filtersForSelect.numImma}
+                isClearable
+                onChange={handleAssureChange}
+                classNamePrefix="react-select"
+                noOptionsMessage={() => 'Aucune option disponible'}
+              />
+            </div> 
+            <div className="col-12 col-md-6 col-lg-3 py-1">
+              <label className="control-label">Intermédiaire</label>
+              <Select
+                options={userInfo?.codes.map(str => ({
+                  value: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`,
+                  label: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}` }))
+                }
+                placeholder="-- Sélectionner --"
+                value={filtersForSelect.numImma}
+                isClearable
+                onChange={handleAssureChange}
+                classNamePrefix="react-select"
+                noOptionsMessage={() => 'Aucune option disponible'}
+              />
+            </div>
+            <div className="col-12 col-md-6 col-lg-3 py-1">
+              <label className="control-label">Police</label>
+              <Select
+                options={numPoliceOptions}
+                placeholder="-- Sélectionner --"
+                value={filtersForSelect.numImma}
+                isClearable
+                onChange={handleAssureChange}
+                classNamePrefix="react-select"
+                noOptionsMessage={() => 'Aucune option disponible'}
+              />
+            </div>
+
+            <div className="col-12 col-md-6 col-lg-3 py-1">
+              <label className="control-label">N° avenant</label>
               <Select
                 options={numPoliceOptions}
                 placeholder="-- Sélectionner --"
@@ -267,21 +303,6 @@ const SinistreParVehicule = () => {
                 autoComplete="off"
               />
             </div>
-            <div className="col-12 col-md-6 col-lg-3 py-1">
-              <label className="control-label">Date écheance</label>
-              <DatePicker
-                selectsRange
-                startDate={dateRange.dateEcheance[0]}
-                endDate={dateRange.dateEcheance[1]}
-                onChange={(dates) => handleDateChange(dates, 'dateEcheance')}
-                className="form-control"
-                wrapperClassName='w-100'
-                dateFormat="dd/MM/yyyy"
-                placeholderText="Début - Fin"
-                isClearable
-                autoComplete="off"
-              />
-            </div>
           </div>
         </AccordionAndSearchBar>
 
@@ -295,7 +316,6 @@ const SinistreParVehicule = () => {
               rows={currentItems}
               elementKeys={elementKeys}
               actionOptions={actionOptions}
-              customActionButtons={customActionButtons}
               onActionSelect={handleActionSelect}
             />
 
@@ -312,21 +332,22 @@ const SinistreParVehicule = () => {
       </div>
 
       <ShowModal
-        element={selectedVehicule}
-        label="Détail d'un véhicule non rénouvelé"
-        targetButton="showVehiculeNonRenouveleModal"
-        columnLabels={vehiculeNonRenouveleColumns.hiddenColumns}
-        columnValues={vehiculeNonRenouveleColumns.hiddenElementKeys}
+        element={selectedElement}
+        label="Détail d'un sinistre"
+        targetButton="showSinistreModal"
+        columnLabels={SinistreParVehiculeColumns.hiddenColumns}
+        columnValues={SinistreParVehiculeColumns.hiddenElementKeys}
       />
 
       <AvenantParVehicule
-        id="avenantWarrantyModal"
-        title={modalTitle || 'Avenant par véhicule no'} 
-        element={selectedVehicule}
+        id="vehiculeDemande"
+        title={modalInfo.title || 'Véhicule de la demande'} 
+        element={selectedElement}
+        detailUrl={modalInfo.detailUrl || 'vehicule/list-all-vehicules'}
       />
 
     </Wrapper>
   );
 };
 
-export default SinistreParVehicule;
+export default SinistreParVehiculePage;

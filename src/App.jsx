@@ -26,7 +26,7 @@ import { AuthProvider } from './v1/components/contexts/AuthContext'
 import PrivateLogin from './v1/routes/PrivateLogin'
 import PrivateRoute from './v1/routes/PrivateRoute'
 import Demo from './v1/components/layout/Demo'
-import TransmissionCourrierPage from './v1/pages/assurés/sinistres/TransmissionCourrierPage.jsx'
+import TransmissionCourrierPage from './v1/pages/assurés/sinistres/TransmissionCourrierPage..jsx'
 import FinanceDash from './v1/pages/assurés/finances/FinanceDash.jsx'
 
 const App = () => {
@@ -38,7 +38,7 @@ const App = () => {
             <Route path="/" element={<Login />} />
           </Route>
           <Route path='/demo' element={<Demo />} />
-          <Route path='/forgot' element={<Forgot />} />
+          <Route path='/forgot-password' element={<Forgot />} />
           <Route path='/register' element={<Register />} />
           <Route path='/forbidden' element={<Forbidden />} />
           <Route path='*' element={<NotFound />} />
