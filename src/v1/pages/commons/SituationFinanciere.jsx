@@ -29,18 +29,10 @@ const SituationFinanciere = () => {
   ];
 
   return (
-    <div className="container-fluid py-4">
-      {/* Header */}
-      <div className="row mb-4">
-        <div className="col-12 text-center">
-          <h1 className="display-5 fw-bold text-primary mb-3">
-            Situation financière
-          </h1>
-        </div>
-      </div>
+    <div className="container-fluid py-4 mt-5">
 
       {/* Menu Cards */}
-      <div className="row g-3 justify-content-center">
+      <div className="row g-3 justify-content-center mt-5">
         {menuItems.map((item, index) => (
           <div
             key={index}
