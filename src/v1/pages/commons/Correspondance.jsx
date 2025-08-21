@@ -55,7 +55,7 @@ const Correspondance = () => {
   ];
 
   const renderCardSection = (section, title, items, icon, accentColor) => (
-    <div className="col-lg-6 mb-4">
+    <div className="col-lg-6 col-md-12 mb-4">
       <div className="card section-card h-100">
         <div className="card-header bg-transparent border-bottom-0">
           <h2 className="h4 fw-bold mb-0">
@@ -64,11 +64,11 @@ const Correspondance = () => {
           </h2>
         </div>
         <div className="card-body p-0 d-flex flex-column">
-          <div className="row g-2 flex-grow-1 p-2">
+          <div className="row g-2 flex-grow-1 p-2 justify-content-center">
             {items.map((item, index) => (
-              <div key={index} className="col-md-4 col-6">
+              <div key={index} className="col-xl-4 col-lg-6 col-md-6 col-sm-6">
                 <div
-                  className={`card square-card elegant-border hover-scale transition-all m-1 ${
+                  className={`card square-card elegant-border hover-scale transition-all h-100 ${
                     activeCards[section] === index ? "active-card" : ""
                   }`}
                   onMouseEnter={() => setActiveCards({ ...activeCards, [section]: index })}
@@ -77,11 +77,12 @@ const Correspondance = () => {
                   data-bs-toggle="tooltip"
                   data-bs-placement="top"
                   title={item.description}
+                  style={{maxHeight: "300px"}}
                 >
                   <div className="card-body text-center d-flex flex-column p-0 h-100">
                     <div className="flex-grow-1 d-flex flex-column justify-content-center">
-                      <div className={`icon-circle bg-${item.color}-subtle mx-auto rounded-circle d-flex align-items-center justify-content-center`}>
-                        <i className={`bi ${item.icon} display-4 text-${item.color}`}></i>
+                      <div className={`icon-circle bg-${item.color}-subtle mx-auto rounded-circle d-flex align-items-center justify-content-center` }>
+                        <i className={`bi ${item.icon} display-1 text-${item.color}`}></i>
                       </div>
                     </div>
                     <div className="pb-3">
@@ -101,29 +102,24 @@ const Correspondance = () => {
   );
 
   return (
-    <div className="container-fluid py-4">
-      {/* Header */}
-      <div className="row mb-4">
-        <div className="col-12 text-center">
-          <h1 className="display-5 fw-bold text-primary mb-3">
-            Correspondances
-          </h1>
-        </div>
-      </div>
-
-      <div className="row">
+    <div className="container-fluid py-2 row d-flex align-items-center justify-content-center">
+      <div className="row justify-content-cented-flex align-items-center justify-content-center">
         {/* Production Section */}
         {renderCardSection(
           "production",
           "Production",
-          productionItems
+          productionItems,
+          "bi-gear",
+          "primary"
         )}
 
         {/* Sinistres Section */}
         {renderCardSection(
           "sinistres",
           "Sinistres",
-          sinistresItems
+          sinistresItems,
+          "bi-exclamation-triangle",
+          "warning"
         )}
       </div>
     </div>
