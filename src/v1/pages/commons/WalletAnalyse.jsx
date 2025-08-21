@@ -55,7 +55,6 @@ const WalletAnalyse = () => {
       color: "info",
       description: "Bilan complet sur les sinistres par véhicule",
       url: "/gesflo/wallet-analyse/sinistres-par-vehicule",
-      total: 23,
     },
     {
       title: "Sinistres par conducteur",
@@ -63,12 +62,11 @@ const WalletAnalyse = () => {
       color: "secondary",
       description: "Bilan complet sur les sinistres par conducteur",
       url: "/gesflo/wallet-analyse/sinistres-par-conducteur",
-      total: 12,
     },
   ];
 
   const renderCardSection = (section, title, items) => (
-    <div className="col-lg-6 mb-4">
+    <div className="col-12 col-lg-6 col-xl-6 mb-4">
       <div className="card section-card h-100">
         <div className="card-header bg-transparent border-bottom-0 d-flex flex-wrap align-items-center justify-content-between">
           <h2 className="h4 fw-bold mb-0">
@@ -82,7 +80,6 @@ const WalletAnalyse = () => {
             data-bs-target={`#${section}-add-modal`}
             title={section === "production" ? "Ajouter un véhicule" : "Ajouter un sinistre"}
             type="button"
-            // style={{ width: '40px', height: '40px' }}
           >
             <i className="bi bi-plus me-2" />
             Nouveau
@@ -138,30 +135,12 @@ const WalletAnalyse = () => {
   );
 
   return (
-    <div className="container-fluid py-4">
-      {/* Header */}
-      <div className="row mb-4">
-        <div className="col-12 text-center">
-          <h1 className="display-5 fw-bold text-primary mb-3">
-            Analyse du portefeuille
-          </h1>
-        </div>
-      </div>
-
-      <div className="row justify-content-center">
+    <div className="container-fluid pt-5">
+      <div className="row mt-5">
         {/* Production Section */}
-        <div className="col-12 col-lg-10 col-xl-8 mb-4">
-          <div className="row justify-content-center">
             {renderCardSection("production", "Production", productionItems)}
-          </div>
-        </div>
-        
-        {/* Sinistres Section */}
-        <div className="col-12 col-lg-10 col-xl-8">
-          <div className="row justify-content-center">
+
             {renderCardSection("sinistres", "Sinistres", sinistresItems)}
-          </div>
-        </div>
       </div>
       <NewVehicule 
         targetButton="production-add-modal"

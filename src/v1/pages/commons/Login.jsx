@@ -15,11 +15,25 @@ const Login = () => {
     remember: false
   });
 
-
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [authError, setAuthError] = useState(null);
 
+  // Données pour le carrousel
+  const carouselItems = [
+    {
+      id: 1,
+      image: "images/vehicule_new.jpeg",
+    },
+    {
+      id: 2,
+      image: "images/vehicule_assure.jpeg",
+    },
+    {
+      id: 3,
+      image: "images/vehicule_non_renouvele.jpeg",
+    }
+  ];
 
   //Animation texte défilant
   const [currentTextIndex, setCurrentTextIndex] = useState(0);
@@ -104,14 +118,14 @@ const Login = () => {
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentTextIndex((prevIndex) => (prevIndex + 1) % texts.length);
-    }, 3000);
+    }, 500);
     return () => clearInterval(interval);
   }, [texts.length]);
 
   return (
     <div className="container-fluid vh-100">
       <div className="row h-100">
-        {/* Partie gauche - Description */}
+        {/* Partie gauche - Description avec Carrousel */}
         <div className="col-lg-6 d-none d-lg-flex login-left-section p-5">
           <div className="w-100 d-flex flex-column justify-content-center">
             <h1 className="display-4 fw-bold mb-4 text-white">
@@ -124,23 +138,48 @@ const Login = () => {
               </p>
             </div>
 
-            <div className="d-flex gap-4 mb-5">
-              <div className="flex-grow-1">
-                <img
-                  src="images/vehicule_new.jpeg"
-                  alt="Illustration 1"
-                  className="img-fluid rounded shadow-lg"
-                  style={{ height: '200px', objectFit: 'cover' }}
-                />
+            {/* Carrousel Bootstrap */}
+            <div id="loginCarousel" className="carousel slide mb-5" data-bs-ride="carousel">
+              {/* Indicateurs */}
+              <div className="carousel-indicators">
+                {carouselItems.map((item, index) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    data-bs-target="#loginCarousel"
+                    data-bs-slide-to={index}
+                    className={index === 0 ? "active" : ""}
+                    aria-current={index === 0 ? "true" : "false"}
+                    aria-label={`Slide ${index + 1}`}
+                  ></button>
+                ))}
               </div>
-              <div className="flex-grow-1">
-                <img
-                  src="images/vehicule_assure.jpeg"
-                  alt="Illustration 2"
-                  className="img-fluid rounded shadow-lg"
-                  style={{ height: '200px', objectFit: 'cover' }}
-                />
+              
+              {/* Contenu du carrousel */}
+              <div className="carousel-inner rounded shadow-lg">
+                {carouselItems.map((item, index) => (
+                  <div key={item.id} className={`carousel-item ${index === 0 ? "active" : ""}`}>
+                    <img
+                      src={item.image}
+                      alt="Logo illustratif"
+                      className="d-block w-100"
+                      style={{ height: '300px', objectFit: 'cover' }}
+                    />
+                    <div className="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-3">
+                    </div>
+                  </div>
+                ))}
               </div>
+              
+              {/* Contrôles de navigation */}
+              <button className="carousel-control-prev" type="button" data-bs-target="#loginCarousel" data-bs-slide="prev">
+                <span className="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span className="visually-hidden">Précédent</span>
+              </button>
+              <button className="carousel-control-next" type="button" data-bs-target="#loginCarousel" data-bs-slide="next">
+                <span className="carousel-control-next-icon" aria-hidden="true"></span>
+                <span className="visually-hidden">Suivant</span>
+              </button>
             </div>
 
             <div className="d-flex gap-3">
