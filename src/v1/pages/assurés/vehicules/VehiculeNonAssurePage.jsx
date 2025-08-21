@@ -6,11 +6,10 @@ import ShowModal from '../../../components/layout/ShowModal';
 import AccordionAndSearchBar from '../../../components/layout/AccordionAndSearchBar';
 import Wrapper from '../../../components/layout/Wrapper';
 import Select from 'react-select';
-import useVehiculeStore from '../stores/useVehiculeStore';
+import useStore from '../stores/useStore';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import { genererVehicules } from '../../../utils/mocks';
 import {  branches, vehiculeNonAssureColumns } from '../../../../constant';
 import { useAuth } from '../../../components/contexts/AuthContext';
 
@@ -59,29 +58,29 @@ const VehiculeNonAssurePage = () => {
   const prevDataLengthRef = useRef(0);
 
   const {
-    vehiculeNonRenouveles,
+    vehiculeNonAssures,
     loading,
     error,
     pagination,
-    fetchVehiculeNonRenouveles,
+    fetchVehiculeNonAssures,
     setPagination,
     setFilters
-  } = useVehiculeStore();
+  } = useStore();
 
   useEffect(() => {
-    fetchVehiculeNonRenouveles({
+    fetchVehiculeNonAssures({
       page: pagination.currentPage,
       size: pagination.itemsPerPage
     });
-  }, [fetchVehiculeNonRenouveles, pagination.currentPage, pagination.itemsPerPage]);
+  }, [fetchVehiculeNonAssures, pagination.currentPage, pagination.itemsPerPage]);
 
   const { numPoliceOptions } = useMemo(() => {
-    const uniqueNumPolices = [...new Set(vehiculeNonRenouveles.map(a => a.NUMEIMMA))];
+    const uniqueNumPolices = [...new Set(vehiculeNonAssures.map(a => a.NUMEIMMA))];
 
     return {
       numPoliceOptions: uniqueNumPolices.map(num => ({ value: num, label: num })),
     };
-  }, [vehiculeNonRenouveles]);
+  }, [vehiculeNonAssures]);
 
   const { columns, elementKeys } = useMemo(() => ({
     columns: vehiculeNonAssureColumns.columns,
@@ -115,7 +114,7 @@ const VehiculeNonAssurePage = () => {
   }, [setFilters]);
 
   const filteredData = useMemo(() => {
-    let data = genererVehicules(5000);
+    let data = vehiculeNonAssures;
     if (searchTerm.trim()) {
       const searchTermCop = searchTerm.toLowerCase();
       data = data.filter(item =>
@@ -287,9 +286,9 @@ const VehiculeNonAssurePage = () => {
         </AccordionAndSearchBar>
 
         {loading && <LoadingSpinner fullPage={false} />}
-        {/* {error && <div className="alert alert-danger">{error}</div>}
+        {error && <div className="alert alert-danger">{error}</div>}
 
-        {!loading && !error && ( */}
+        {!loading && !error && (
           <>
             <DataTableBody
               columns={columns}
@@ -307,7 +306,7 @@ const VehiculeNonAssurePage = () => {
               />
             )}
           </>
-        {/* )} */}
+        )}
       </div>
 
       <ShowModal

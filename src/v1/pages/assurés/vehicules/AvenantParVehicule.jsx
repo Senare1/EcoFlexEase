@@ -5,7 +5,6 @@ import { AvenantsImpayeColumns, vehiculeNonRenouveleColumns } from '../../../../
 import Pagination from '../../../components/layout/Pagination';
 import DataTableBody from '../../../components/layout/DataTableBody';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import { genererVehicules } from '../../../utils/mocks';
 
 const AvenantParVehicule = ({
     id,
@@ -33,7 +32,7 @@ const AvenantParVehicule = ({
     }, [detailUrl, fetchDetailData, pagination.itemsPerPage, reset]);
 
 
-    const dataMocks = genererVehicules(100)
+    // const dataMocks = genererVehicules(100)
 
     const handleSearchChange = useCallback((e) => {
         const value = e?.target?.value || '';
@@ -42,15 +41,15 @@ const AvenantParVehicule = ({
     }, [setPagination]);
 
     const filteredData = useMemo(() => {
-        if (!searchTerm.trim()) return dataMocks;
+        if (!searchTerm.trim()) return detailData;
 
         const lowerTerm = searchTerm.toLowerCase();
-        return dataMocks.filter(item =>
+        return detailData.filter(item =>
             Object.values(item).some(value =>
                 String(value || '').toLowerCase().includes(lowerTerm)
             )
         );
-    }, [dataMocks, searchTerm]);
+    }, [detailData, searchTerm]);
 
     useEffect(() => {
         const totalPages = Math.max(1, Math.ceil(filteredData.length / pagination.itemsPerPage));
@@ -91,8 +90,8 @@ const AvenantParVehicule = ({
 
             <div className="row g-3">
                 {loading && <LoadingSpinner fullPage={false} />}
-                {/* {error && <div className="alert alert-danger">{error}</div>}
-                {!loading && !error && ( */}
+                {error && <div className="alert alert-danger">{error}</div>}
+                {!loading && !error && (
                 <>
                     <DataTableBody
                         columns={vehiculeNonRenouveleColumns.columns}
@@ -110,7 +109,7 @@ const AvenantParVehicule = ({
                         />
                     )}
                 </>
-                {/* )} */}
+                )}
             </div>
         </GenericModal>
     );

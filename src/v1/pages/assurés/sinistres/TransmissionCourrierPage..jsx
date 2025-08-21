@@ -10,11 +10,9 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import useVehiculeStore from '../stores/useVehiculeStore';
 import { AvenantsImpayeColumns, branches, TransmissionCourrierColumns } from '../../../../constant';
-import { useAuth } from '../../../components/contexts/AuthContext';
 import { genererVehicules } from '../../../utils/mocks';
 import AvenantParVehicule from '../vehicules/AvenantParVehicule';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import AddDeclarationModal from '../../../components/modals/AddDeclarationModal';
 import AddCourrierModal from '../../../components/modals/AddCourrierModal';
 
 const TransmissionCourrierPage = () => {
@@ -22,11 +20,6 @@ const TransmissionCourrierPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filtersForSelect, setFiltersForSelect] = useState({
     numAvenant: null,
-  });
-  const [dateRange, setDateRange] = useState({
-    dateEffet: [null, null],
-    dateEcheance: [null, null],
-    dateEntree: [null, null]
   });
 
   const [modalInfo, setModalInfo] = useState({
@@ -36,36 +29,6 @@ const TransmissionCourrierPage = () => {
     elementColumns: [],
     element: null
   });
-
-
-  // Formatte les dates pour le filtrage
-  const formatDateForFilter = (date) => {
-    if (!date) return '';
-    return new Date(date).toLocaleDateString('fr-FR');
-  };
-
-  // Gestion des changements de date
-  const handleDateChange = (dates, field) => {
-    setDateRange(prev => ({
-      ...prev,
-      [field]: dates
-    }));
-
-    const [start, end] = dates;
-    setFiltersForSelect(prev => ({
-      ...prev,
-      [field]: {
-        start: start ? { value: formatDateForFilter(start) } : null,
-        end: end ? { value: formatDateForFilter(end) } : null
-      }
-    }));
-    setFilters({
-      [`${field}Start`]: start ? formatDateForFilter(start) : '',
-      [`${field}End`]: end ? formatDateForFilter(end) : ''
-    });
-
-    setPagination({ currentPage: 1 });
-  };
 
   const prevDataLengthRef = useRef(0);
 
@@ -115,15 +78,6 @@ const TransmissionCourrierPage = () => {
     setPagination({ currentPage: 1 });
   }, [setFilters]);
 
-
-  const handleAssureChange = useCallback((selectedOption) => {
-    setFiltersForSelect(prev => ({
-      ...prev,
-      numImma: selectedOption,
-    }));
-    setFilters({ numImma: selectedOption?.value });
-    setPagination({ currentPage: 1 });
-  }, [setFilters]);
 
   const filteredData = useMemo(() => {
     let data = genererVehicules(5000);
@@ -199,7 +153,6 @@ const TransmissionCourrierPage = () => {
     setSelectedElement(row);
   }
 
-  const {userInfo} = useAuth();
 
   return (
     <Wrapper>
@@ -218,49 +171,6 @@ const TransmissionCourrierPage = () => {
                 noOptionsMessage={() => 'Aucune option disponible'}
               />
             </div> 
-            {/* <div className="col-12 col-md-6 col-lg-3 py-1">
-              <label className="control-label">Assuré</label>
-              <Select
-                options={userInfo?.codes.map(str => ({
-                  value: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`,
-                  label: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}` }))
-                }
-                placeholder="-- Sélectionner --"
-                value={filtersForSelect.numImma}
-                isClearable
-                onChange={handleAssureChange}
-                classNamePrefix="react-select"
-                noOptionsMessage={() => 'Aucune option disponible'}
-              />
-            </div> 
-            <div className="col-12 col-md-6 col-lg-3 py-1">
-              <label className="control-label">Intermédiaire</label>
-              <Select
-                options={userInfo?.codes.map(str => ({
-                  value: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`,
-                  label: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}` }))
-                }
-                placeholder="-- Sélectionner --"
-                value={filtersForSelect.numImma}
-                isClearable
-                onChange={handleAssureChange}
-                classNamePrefix="react-select"
-                noOptionsMessage={() => 'Aucune option disponible'}
-              />
-            </div>
-            <div className="col-12 col-md-6 col-lg-3 py-1">
-              <label className="control-label">Police</label>
-              <Select
-                options={numPoliceOptions}
-                placeholder="-- Sélectionner --"
-                value={filtersForSelect.numImma}
-                isClearable
-                onChange={handleAssureChange}
-                classNamePrefix="react-select"
-                noOptionsMessage={() => 'Aucune option disponible'}
-              />
-            </div> */}
-
             <div className="col-12 col-md-6 col-lg-3 py-1">
               <label className="control-label">N° Immatriculation</label>
               <Select
@@ -309,9 +219,9 @@ const TransmissionCourrierPage = () => {
         </AccordionAndSearchBar>
 
         {loading && <LoadingSpinner fullPage={false} />}
-        {/* {error && <div className="alert alert-danger">{error}</div>}
+        {error && <div className="alert alert-danger">{error}</div>}
 
-        {!loading && !error && ( */}
+        {!loading && !error && ( 
           <>
             <DataTableBody
               columns={columns}
@@ -330,7 +240,7 @@ const TransmissionCourrierPage = () => {
               />
             )}
           </>
-        {/* )} */}
+         )} 
       </div>
 
       <ShowModal

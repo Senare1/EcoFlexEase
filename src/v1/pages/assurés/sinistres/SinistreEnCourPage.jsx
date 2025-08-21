@@ -8,10 +8,9 @@ import Wrapper from '../../../components/layout/Wrapper';
 import Select from 'react-select';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import useVehiculeStore from '../stores/useVehiculeStore';
+import useStore from '../stores/useStore';
 import { AvenantsImpayeColumns, branches, SinistreEnCoursColumns } from '../../../../constant';
 import { useAuth } from '../../../components/contexts/AuthContext';
-import { genererVehicules } from '../../../utils/mocks';
 import AvenantParVehicule from '../vehicules/AvenantParVehicule';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 
@@ -68,29 +67,29 @@ const SinistreEnCourPage = () => {
   const prevDataLengthRef = useRef(0);
 
   const {
-    vehiculeNonRenouveles,
+    sinistreEnCours,
     loading,
     error,
     pagination,
-    fetchVehiculeNonRenouveles,
+    fetchSinistreEnCours,
     setPagination,
     setFilters
-  } = useVehiculeStore();
+  } = useStore();
 
   useEffect(() => {
-    fetchVehiculeNonRenouveles({
+    fetchSinistreEnCours({
       page: pagination.currentPage,
       size: pagination.itemsPerPage
     });
-  }, [fetchVehiculeNonRenouveles, pagination.currentPage, pagination.itemsPerPage]);
+  }, [fetchSinistreEnCours, pagination.currentPage, pagination.itemsPerPage]);
 
   const { numPoliceOptions } = useMemo(() => {
-    const uniqueNumPolices = [...new Set(vehiculeNonRenouveles.map(a => a.NUMEIMMA))];
+    const uniqueNumPolices = [...new Set(sinistreEnCours.map(a => a.NUMEIMMA))];
 
     return {
       numPoliceOptions: uniqueNumPolices.map(num => ({ value: num, label: num })),
     };
-  }, [vehiculeNonRenouveles]);
+  }, [sinistreEnCours]);
 
   const { columns, elementKeys } = useMemo(() => ({
     columns: SinistreEnCoursColumns.columns,
@@ -124,7 +123,7 @@ const SinistreEnCourPage = () => {
   }, [setFilters]);
 
   const filteredData = useMemo(() => {
-    let data = genererVehicules(5000);
+    let data = sinistreEnCours;
     if (searchTerm.trim()) {
       const searchTermCop = searchTerm.toLowerCase();
       data = data.filter(item =>
@@ -319,9 +318,9 @@ const SinistreEnCourPage = () => {
         </AccordionAndSearchBar>
 
         {loading && <LoadingSpinner fullPage={false} />}
-        {/* {error && <div className="alert alert-danger">{error}</div>}
+        {error && <div className="alert alert-danger">{error}</div>}
 
-        {!loading && !error && ( */}
+        {!loading && !error && (
           <>
             <DataTableBody
               columns={columns}
@@ -341,7 +340,7 @@ const SinistreEnCourPage = () => {
               />
             )}
           </>
-        {/* )} */}
+        )}
       </div>
 
       <ShowModal

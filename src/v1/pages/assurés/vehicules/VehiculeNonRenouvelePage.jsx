@@ -6,11 +6,10 @@ import ShowModal from '../../../components/layout/ShowModal';
 import AccordionAndSearchBar from '../../../components/layout/AccordionAndSearchBar';
 import Wrapper from '../../../components/layout/Wrapper';
 import Select from 'react-select';
-import useVehiculeStore from '../stores/useVehiculeStore';
+import useStore from '../stores/useStore';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import { genererVehicules } from '../../../utils/mocks';
 import { AvenantsImpayeColumns, branches, vehiculeNonRenouveleColumns } from '../../../../constant';
 import AvenantParVehicule from './AvenantParVehicule';
 import { useAuth } from '../../../components/contexts/AuthContext';
@@ -75,7 +74,7 @@ const VehiculeNonRenouvelePage = () => {
     fetchVehiculeNonRenouveles,
     setPagination,
     setFilters
-  } = useVehiculeStore();
+  } = useStore();
 
   useEffect(() => {
     fetchVehiculeNonRenouveles({
@@ -124,7 +123,7 @@ const VehiculeNonRenouvelePage = () => {
   }, [setFilters]);
 
   const filteredData = useMemo(() => {
-    let data = genererVehicules(5000);
+    let data = vehiculeNonRenouveles;
     if (searchTerm.trim()) {
       const searchTermCop = searchTerm.toLowerCase();
       data = data.filter(item =>
@@ -343,9 +342,9 @@ const VehiculeNonRenouvelePage = () => {
         </AccordionAndSearchBar>
 
         {loading && <LoadingSpinner fullPage={false} />}
-        {/* {error && <div className="alert alert-danger">{error}</div>}
+        {error && <div className="alert alert-danger">{error}</div>}
 
-        {!loading && !error && ( */}
+        {!loading && !error && (
         <>
           <DataTableBody
             columns={columns}
@@ -365,7 +364,7 @@ const VehiculeNonRenouvelePage = () => {
             />
           )}
         </>
-        {/* )} */}
+        )}
       </div>
 
       <ShowModal

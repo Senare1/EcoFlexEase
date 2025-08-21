@@ -6,11 +6,10 @@ import ShowModal from '../../../components/layout/ShowModal';
 import AccordionAndSearchBar from '../../../components/layout/AccordionAndSearchBar';
 import Wrapper from '../../../components/layout/Wrapper';
 import Select from 'react-select';
-import useVehiculeStore from '../stores/useVehiculeStore';
+import useStore from '../stores/useStore';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import { genererVehicules } from '../../../utils/mocks';
 import { AvenantsImpayeColumns, branches, vehiculeAssureColumns } from '../../../../constant';
 import AvenantParVehicule from './AvenantParVehicule';
 import { useAuth } from '../../../components/contexts/AuthContext';
@@ -68,29 +67,29 @@ const VehiculeAssurePage = () => {
   const prevDataLengthRef = useRef(0);
 
   const {
-    vehiculeNonRenouveles,
+    vehiculeAssures,
     loading,
     error,
     pagination,
-    fetchVehiculeNonRenouveles,
+    fetchVehiculeAssures,
     setPagination,
     setFilters
-  } = useVehiculeStore();
+  } = useStore();
 
   useEffect(() => {
-    fetchVehiculeNonRenouveles({
+    fetchVehiculeAssures({
       page: pagination.currentPage,
       size: pagination.itemsPerPage
     });
-  }, [fetchVehiculeNonRenouveles, pagination.currentPage, pagination.itemsPerPage]);
+  }, [fetchVehiculeAssures, pagination.currentPage, pagination.itemsPerPage]);
 
   const { numPoliceOptions } = useMemo(() => {
-    const uniqueNumPolices = [...new Set(vehiculeNonRenouveles.map(a => a.NUMEIMMA))];
+    const uniqueNumPolices = [...new Set(vehiculeAssures.map(a => a.NUMEIMMA))];
 
     return {
       numPoliceOptions: uniqueNumPolices.map(num => ({ value: num, label: num })),
     };
-  }, [vehiculeNonRenouveles]);
+  }, [vehiculeAssures]);
 
   const { columns, elementKeys } = useMemo(() => ({
     columns: vehiculeAssureColumns.columns,
@@ -124,7 +123,7 @@ const VehiculeAssurePage = () => {
   }, [setFilters]);
 
   const filteredData = useMemo(() => {
-    let data = genererVehicules(5000);
+    let data = vehiculeAssures;
     if (searchTerm.trim()) {
       const searchTermCop = searchTerm.toLowerCase();
       data = data.filter(item =>
@@ -207,7 +206,7 @@ const VehiculeAssurePage = () => {
      setModalInfo( prev => ({
       ...prev,
       title: action.label,
-      detailUrl: action.value === 'avenant' ? 'vehicule/list-all-vehicules' : 'vehicule/list-garanties',
+      detailUrl: action.value === 'avenant' ? 'vehicule/list-all-vehicules' : 'garantie/list-all-garanties',
       elementKeys: action.value === 'avenant' ? AvenantsImpayeColumns.elementKeys : [],
       elementColumns: action.value === 'avenant' ? AvenantsImpayeColumns.columns : [],
       element: row
@@ -326,9 +325,9 @@ const VehiculeAssurePage = () => {
         </AccordionAndSearchBar>
 
         {loading && <LoadingSpinner fullPage={false} />}
-        {/* {error && <div className="alert alert-danger">{error}</div>}
+        {error && <div className="alert alert-danger">{error}</div>}
 
-        {!loading && !error && ( */}
+        {!loading && !error && (
           <>
             <DataTableBody
               columns={columns}
@@ -348,7 +347,7 @@ const VehiculeAssurePage = () => {
               />
             )}
           </>
-        {/* )} */}
+        )}
       </div>
 
       <ShowModal
