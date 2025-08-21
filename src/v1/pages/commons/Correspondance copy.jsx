@@ -103,7 +103,7 @@ const Correspondance = () => {
 
   return (
     <div className="container-fluid py-2 row d-flex align-items-center justify-content-center">
-      <div className="row justify-content-cented-flex align-items-center justify-content-center">
+      <div className="row justify-content-cented-flex align-items-center justify-content-center ">
         {/* Production Section */}
         {renderCardSection(
           "production",
