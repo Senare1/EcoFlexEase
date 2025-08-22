@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useAuth } from "../components/contexts/AuthContext";
+import LoadingSpinner from "../components/ui/LoadingSpinner";
 
 const PrivateRoute = ({ allowedRoles }) => {
   const { user, loading, logout, refreshAccessToken } = useAuth();
@@ -34,12 +35,7 @@ const PrivateRoute = ({ allowedRoles }) => {
   // Affichage pendant le chargement
   if (loading || !validationChecked) {
     return (
-      <div className="d-flex justify-content-center align-items-center" style={{height: "100vh"}}>
-        <div className="text-center">
-          <i className="fas fa-spinner fa-spin fa-3x"></i>
-          <p>Vérification de l'authentification...</p>
-        </div>
-      </div>
+      <LoadingSpinner text="Vérification de l'authentification"/>
     );
   }
 

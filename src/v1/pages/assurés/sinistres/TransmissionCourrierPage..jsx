@@ -12,6 +12,7 @@ import { AvenantsImpayeColumns, branches, TransmissionCourrierColumns } from '..
 import AvenantParVehicule from '../vehicules/AvenantParVehicule';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 import AddCourrierModal from '../../../components/modals/AddCourrierModal';
+import { useAuth } from '../../../components/contexts/AuthContext';
 
 const TransmissionCourrierPage = () => {
   const [selectedElement, setSelectedElement] = useState({element:"dd"});
@@ -27,6 +28,8 @@ const TransmissionCourrierPage = () => {
     elementColumns: [],
     element: null
   });
+
+  const { userInfo } = useAuth();
 
   const prevDataLengthRef = useRef(0);
 
@@ -47,11 +50,17 @@ const TransmissionCourrierPage = () => {
     });
   }, [fetchVehiculeNonRenouveles, pagination.currentPage, pagination.itemsPerPage]);
 
-  const { numPoliceOptions } = useMemo(() => {
-    const uniqueNumPolices = [...new Set(vehiculeNonRenouveles.map(a => a.NUMEIMMA))];
+  const { numPoliceOptions, numNumAvenantOptions, numStatutQuittanceOptions, numTypeAvenantOptions } = useMemo(() => {
+    const uniqueNumPolices = [...new Set(userInfo.polices.map(a => a.NUMEPOLI))];
+    const uniqueTypeAvenants = [...new Set(vehiculeNonRenouveles.map(a => a.CODTYPAV))];
+    const uniqueNumAvenants = [...new Set(vehiculeNonRenouveles.map(a => a.NUMEAVEN))];
+    const uniqueStatutQuittances = [...new Set(vehiculeNonRenouveles.map(a => a.REFEAVEN))];
 
     return {
       numPoliceOptions: uniqueNumPolices.map(num => ({ value: num, label: num })),
+      numTypeAvenantOptions: uniqueTypeAvenants.map(num => ({ value: num, label: num })),
+      numNumAvenantOptions: uniqueNumAvenants.map(num => ({ value: num, label: num })),
+      numStatutQuittanceOptions: uniqueStatutQuittances.map(num => ({ value: num, label: num })),
     };
   }, [vehiculeNonRenouveles]);
 
@@ -67,7 +76,35 @@ const TransmissionCourrierPage = () => {
     }
   }, []);
 
+
   const handleNumAvenantChange = useCallback((selectedOption) => {
+    setFiltersForSelect(prev => ({
+      ...prev,
+      numAvenant: selectedOption,
+    }));
+    setFilters({ numAvenant: selectedOption?.value });
+    setPagination({ currentPage: 1 });
+  }, [setFilters]);
+
+  const handleTypeAvenantChange = useCallback((selectedOption) => {
+    setFiltersForSelect(prev => ({
+      ...prev,
+      typeAvenant: selectedOption,
+    }));
+    setFilters({ typeAvenant: selectedOption?.value });
+    setPagination({ currentPage: 1 });
+  }, [setFilters]);
+
+  const handleStatutQuittanceChange = useCallback((selectedOption) => {
+    setFiltersForSelect(prev => ({
+      ...prev,
+      statutQuittance: selectedOption,
+    }));
+    setFilters({ statutQuittance: selectedOption?.value });
+    setPagination({ currentPage: 1 });
+  }, [setFilters]);
+
+  const handleAssureChange = useCallback((selectedOption) => {
     setFiltersForSelect(prev => ({
       ...prev,
       numAvenant: selectedOption,
@@ -170,15 +207,94 @@ const TransmissionCourrierPage = () => {
               />
             </div> 
             <div className="col-12 col-md-6 col-lg-3 py-1">
-              <label className="control-label">N° Immatriculation</label>
+              <label className="control-label">Assuré</label>
+              <Select
+                options={userInfo.codes.map(str => ({
+                  value: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`,
+                  label: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`
+                }))
+                }
+                placeholder="-- Sélectionner --"
+                value={filtersForSelect.numImma}
+                isClearable
+                onChange={handleAssureChange}
+                classNamePrefix="react-select"
+                noOptionsMessage={() => 'Aucune option disponible'}
+              />
+            </div>
+            <div className="col-12 col-md-6 col-lg-3 py-1">
+              <label className="control-label">Intermédiaire</label>
+              <Select
+                options={userInfo.codes.map(str => ({
+                  value: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`,
+                  label: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`
+                }))
+                }
+                placeholder="-- Sélectionner --"
+                value={filtersForSelect.numImma}
+                isClearable
+                onChange={handleAssureChange}
+                classNamePrefix="react-select"
+                noOptionsMessage={() => 'Aucune option disponible'}
+              />
+            </div>
+            <div className="col-12 col-md-6 col-lg-3 py-1">
+              <label className="control-label">Police</label>
               <Select
                 options={numPoliceOptions}
                 placeholder="-- Sélectionner --"
                 value={filtersForSelect.numImma}
                 isClearable
+                onChange={handleAssureChange}
+                classNamePrefix="react-select"
+                noOptionsMessage={() => 'Aucune option disponible'}
+              />
+            </div>
+            <div className="col-12 col-md-6 col-lg-3 py-1">
+              <label className="control-label">N° Sinistre</label>
+              <Select
+                options={numNumAvenantOptions}
+                placeholder="-- Sélectionner --"
+                value={filtersForSelect.numAvenant}
+                isClearable
                 onChange={handleNumAvenantChange}
                 classNamePrefix="react-select"
-                isDisabled={numPoliceOptions.length === 1}
+                noOptionsMessage={() => 'Aucune option disponible'}
+              />
+            </div>
+            <div className="col-12 col-md-6 col-lg-3 py-1">
+              <label className="control-label">Immatriculation</label>
+              <Select
+                options={numNumAvenantOptions}
+                placeholder="-- Sélectionner --"
+                value={filtersForSelect.numAvenant}
+                isClearable
+                onChange={handleNumAvenantChange}
+                classNamePrefix="react-select"
+                noOptionsMessage={() => 'Aucune option disponible'}
+              />
+            </div>
+            <div className="col-12 col-md-6 col-lg-3 py-1">
+              <label className="control-label">Nature Courrier</label>
+              <Select
+                options={numTypeAvenantOptions}
+                placeholder="-- Sélectionner --"
+                value={filtersForSelect.typeAvenant}
+                isClearable
+                onChange={handleTypeAvenantChange}
+                classNamePrefix="react-select"
+                noOptionsMessage={() => 'Aucune option disponible'}
+              />
+            </div>
+            <div className="col-12 col-md-6 col-lg-3 py-1">
+              <label className="control-label">Envoyé Par </label>
+              <Select
+                options={numStatutQuittanceOptions}
+                placeholder="-- Sélectionner --"
+                value={filtersForSelect.statutQuittance}
+                isClearable
+                onChange={handleStatutQuittanceChange}
+                classNamePrefix="react-select"
                 noOptionsMessage={() => 'Aucune option disponible'}
               />
             </div>

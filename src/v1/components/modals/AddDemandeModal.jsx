@@ -1,6 +1,8 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Select from "react-select";
 import '../.././../assets/css/demande.css';
+import { useAuth } from "../contexts/AuthContext";
+import MultipleSelectData from "../layout/MultipleSelectData";
 
 const AddDemandeModal = ({ targetButton }) => {
   const [formData, setFormData] = useState({
@@ -17,8 +19,7 @@ const AddDemandeModal = ({ targetButton }) => {
 
   const [activeForm, setActiveForm] = useState("incorporation");
   const [selectedRows, setSelectedRows] = useState([]);
-  const numPoliceOptions = [];
-  // const { userInfo } = useAuth();
+  const { userInfo } = useAuth();
 
   const tableData = [
     {
@@ -31,24 +32,77 @@ const AddDemandeModal = ({ targetButton }) => {
       marque: "Toyota",
       immatriculation: "AB-123-CD",
     },
+    {
+      id: 3,
+      codeIntermediaire: "INT001",
+      numeroPolice: "2023-000011188337",
+      codeRisque: "RISK001",
+      typeVehicule: "Voiture",
+      premiereCirculation: "01/01/2020",
+      marque: "Toyota",
+      immatriculation: "AB-123-CD",
+    },
+    {
+      id: 2,
+      codeIntermediaire: "INT001",
+      numeroPolice: "2023-000011188337",
+      codeRisque: "RISK001",
+      typeVehicule: "Voiture",
+      premiereCirculation: "01/01/2020",
+      marque: "Toyota",
+      immatriculation: "AB-123-CD",
+    },
+    {
+      id: 4,
+      codeIntermediaire: "INT001",
+      numeroPolice: "2023-000011188337",
+      codeRisque: "RISK001",
+      typeVehicule: "Voiture",
+      premiereCirculation: "01/01/2020",
+      marque: "Toyota",
+      immatriculation: "AB-123-CD",
+    },
     // ... autres données
   ];
 
-  // const { numPoliceOptions } = useMemo(() => {
-  //   const uniqueNumPolices = [...new Set(userInfo.polices.map(a => a.NUMEPOLI))];
-  //   return {
-  //     numPoliceOptions: uniqueNumPolices.map(num => ({ value: num, label: num })),
-  //   };
-  // }, [userInfo.polices]);
+  const columns = ["Détails véhicule"]
+  const elementKeys = ["immatriculation","premiereCirculation","marque","typeVehicule"]
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-  };
+  const { numPoliceOptions } = useMemo(() => {
+    const uniqueNumPolices = [...new Set(userInfo.polices.map(a => a.NUMEPOLI))];
+    return {
+      numPoliceOptions: uniqueNumPolices.map(num => ({ value: num, label: num })),
+    };
+  }, [userInfo.polices]);
 
-  const handleRowSelect = (id) => {
+  // const handleChange = (e) => {
+  //   const { name, value } = e.target;
+  //   setFormData(prev => ({ ...prev, [name]: value }));
+  // };
+
+  const columnIncorporation = [
+    "Code intermédiaire",
+    "Nº police",
+    "Code risque",
+    "Type véhicule",
+    "1ère circulation",
+    "Marque",
+    "Immatriculation"
+  ]
+
+  const elementKeysIncorporation = [
+    "codeIntermediaire",
+    "numeroPolice",
+    "codeRisque",
+    "typeVehicule",
+    "premiereCirculation",
+    "marque",
+    "immatriculation"
+  ]
+
+  const handleRowSelect = (selected) => {
     setSelectedRows(prev =>
-      prev.includes(id) ? prev.filter(rowId => rowId !== id) : [...prev, id]
+      prev.includes(selected.id) ? prev.filter(rowId => rowId !== selected.id) : [...prev, selected.id]
     );
   };
 
@@ -129,43 +183,12 @@ const AddDemandeModal = ({ targetButton }) => {
                         </div>
                       </div>
                       
-                      <div className="table-responsive">
-                        <table className="table table-hover align-middle">
-                          <thead className="table-light">
-                            <tr>
-                              <th width="50">#</th>
-                              <th>Code intermédiaire</th>
-                              <th>Nº police</th>
-                              <th>Code risque</th>
-                              <th>Type véhicule</th>
-                              <th>1ère circulation</th>
-                              <th>Marque</th>
-                              <th>Immatriculation</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {tableData.map(item => (
-                              <tr key={item.id}>
-                                <td>
-                                  <input
-                                    type="checkbox"
-                                    className="form-check-input"
-                                    checked={selectedRows.includes(item.id)}
-                                    onChange={() => handleRowSelect(item.id)}
-                                  />
-                                </td>
-                                <td>{item.codeIntermediaire}</td>
-                                <td>{item.numeroPolice}</td>
-                                <td>{item.codeRisque}</td>
-                                <td>{item.typeVehicule}</td>
-                                <td>{item.premiereCirculation}</td>
-                                <td>{item.marque}</td>
-                                <td>{item.immatriculation}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
+                      <MultipleSelectData
+                        onSelectedElements={handleRowSelect}
+                        columns={columnIncorporation}
+                        elementKeys={elementKeysIncorporation}
+                        rows={tableData}
+                      />
                     </div>
                     
                     <div className="d-flex justify-content-end mt-1">
@@ -180,7 +203,7 @@ const AddDemandeModal = ({ targetButton }) => {
                 {/* Renouvellement */}
                 {activeForm === "renouvellement" && (
                   <div className="tab-pane show active">
-                    <div className="row g-1 mb-1">
+                    <div className="row g-1 mb-2">
                       <div className="col-12 col-md-6 col-lg-4">
                         <label className="form-label fw-semibold">Numéro police</label>
                         <Select
@@ -197,7 +220,7 @@ const AddDemandeModal = ({ targetButton }) => {
                       </div>
                     </div>
 
-                    <div className="row g-1">
+                    <div className="row g-3">
                       {/* Tableau 1 */}
                       <div className="col-md-6">
                         <div className="card border-0 shadow-sm h-100">
@@ -209,37 +232,18 @@ const AddDemandeModal = ({ targetButton }) => {
                                 type="search" 
                                 placeholder="Rechercher..." 
                               />
+                              <span className="input-group-text bg-white border-start-0">
+                                <i className="bi bi-search"></i>
+                              </span>
                             </div>
                           </div>
-                          
-                          <div className="table-responsive">
-                            <table className="table table-hover">
-                              <thead className="table-light">
-                                <tr>
-                                  <th>#</th>
-                                  <th>Détails véhicule</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {tableData.slice(0, 4).map(item => (
-                                  <tr key={`inc-${item.id}`}>
-                                    <td>
-                                      <input
-                                        type="checkbox"
-                                        className="form-check-input"
-                                        checked={selectedRows.includes(item.id)}
-                                        onChange={() => handleRowSelect(item.id)}
-                                      />
-                                    </td>
-                                    <td>
-                                      {item.immatriculation} | {item.premiereCirculation}
-                                      {item.marque} | {item.typeVehicule}
-                                    </td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                          </div>
+
+                          <MultipleSelectData
+                            onSelectedElements={handleRowSelect}
+                            rows={tableData}
+                            label={columns}
+                            elementKeys={elementKeys}
+                          />
                         </div>
                       </div>
 
@@ -254,37 +258,19 @@ const AddDemandeModal = ({ targetButton }) => {
                                 type="search" 
                                 placeholder="Rechercher..." 
                               />
+                              <span className="input-group-text bg-white border-start-0">
+                                <i className="bi bi-search"></i>
+                              </span>
                             </div>
                           </div>
-                          
-                          <div className="table-responsive">
-                            <table className="table table-hover">
-                              <thead className="table-light">
-                                <tr>
-                                  <th>#</th>
-                                  <th>Détails véhicule</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {tableData.slice(0, 3).map(item => (
-                                  <tr key={`ret-${item.id}`}>
-                                    <td>
-                                      <input
-                                        type="checkbox"
-                                        className="form-check-input"
-                                        checked={selectedRows.includes(item.id)}
-                                        onChange={() => handleRowSelect(item.id)}
-                                      />
-                                    </td>
-                                    <td>
-                                      {item.immatriculation} | {item.premiereCirculation}
-                                      {item.marque} | {item.typeVehicule}
-                                    </td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                          </div>
+
+                          <MultipleSelectData
+                            onSelectedElements={handleRowSelect}
+                            rows={tableData}
+                            label={columns}
+                            elementKeys={elementKeys}
+                          />
+                        
                         </div>
                       </div>
                     </div>

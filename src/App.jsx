@@ -56,7 +56,7 @@ const App = () => {
           </Route>
 
           {/* Protected Routes */}
-          {/* <Route element={<PrivateRoute allowedRoles={["assure"]} />}> */}
+          <Route element={<PrivateRoute allowedRoles={["assure"]} />}>
             <Route path='/gesflo' element={<LayoutPage routes={assuresRoutes}/>}>
               <Route path='home' element={<Home />} />
               <Route path='home'>
@@ -97,7 +97,7 @@ const App = () => {
                 </Route>
 
             </Route>
-          {/* </Route> */}
+          </Route>
         </Routes>
       </Router>
     </AuthProvider>

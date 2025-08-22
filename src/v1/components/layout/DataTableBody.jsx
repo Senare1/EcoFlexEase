@@ -101,14 +101,6 @@ const DataTableBody = ({
                                 {opt.icon && <i className={`${opt.icon} me-2`}></i>}
                                 {opt.label}                              
                             </button>
-                              {/* <button
-                                className="dropdown-item"
-                                onClick={() => !loading && onActionSelect(row, opt.value)}
-                                disabled={loading}
-                              >
-                                {opt.icon && <i className={`${opt.icon} me-2`}></i>}
-                                {opt.label}
-                              </button> */}
                             </li>
                           ))}
                         </ul>

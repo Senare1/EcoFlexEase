@@ -6,7 +6,6 @@ const SectionHeader = ({
   hasAdd = false,
   addButtonTarget = '',
   addButtonTitle = 'Ajouter',
-  icon = 'bi bi-plus-lg',
   className = '',
   children,
   handleDownload

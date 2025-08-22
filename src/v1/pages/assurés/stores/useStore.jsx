@@ -26,6 +26,10 @@ const useStore = create((set, get) => ({
   sinistreParVehicule: [], // Ajout de l'état manquant
   sinistreParConducteur: [],
 
+  vehiculeIncorporable: [],
+  vehiucleRetirable: [],
+  vehiculeRenouvellable: [],
+
   loading: false,
   error: null,
   filters: {},
@@ -192,15 +196,44 @@ const useStore = create((set, get) => ({
     return get()._fetchElementData('vehicule/genres', 'genreVehicules');
   },
 
-  fetchVehicule: async (id) => {
-    return get()._fetchElementData(`vehicule/get-vehicule-data/${id}`, 'vehicule');
+  fetchVehiculeIncorporable: async () => {
+    return get()._fetchPaginatedData('vehicule/list-all-vehicules', 'vehiculeIncorporable');
   },
 
-  fetchSinistre: async (id) => {
-    return get()._fetchElementData(`sinistre/get-sinistre-data/${id}`, 'sinistre');
+  fetchVehiculeRetirable: async () => {
+    return get()._fetchPaginatedData('vehicule/list-all-vehicules', 'vehiculeRetirable');
+  },
+
+  fetchVehiculeRenouvellable: async () => {
+    return get()._fetchPaginatedData('vehicule/list-all-vehicules', 'vehiculeRenouvellable');
+  },
+
+  /**
+   * 
+   * @param {*} id 
+   * @returns {Promise<Object|null>} Détails du véhicule ou null en cas d'erreur
+   * Cette méthode récupère les détails d'un véhicule spécifique par les paramètres fournis.
+   */
+  fetchVehicule: async (params) => {
+    return get()._fetchElementData(`vehicule/get-vehicule-data/${params}`, 'vehicule');
+  },
+
+  /**
+   * 
+   * @param {*} params 
+   * @returns {Promise<Object|null} Détail du sinistre ou null en cas d'erreur
+   * Cette méthode récupère les détails d'un véhicule spécifique par les paramètres fournis.
+   */
+  fetchSinistre: async (params) => {
+    return get()._fetchElementData(`sinistre/get-sinistre-data/${params}`, 'sinistre');
   },
 
   // Méthodes de création
+  /**
+   * 
+   * @param {*} body 
+   * @returns {}
+   */
   createVehicule: async (body) => {
     return get()._createInstance('vehicule/create-new-vehicule', body);
   },
@@ -256,6 +289,9 @@ const useStore = create((set, get) => ({
       sinistreEnCours: [],
       sinistreParVehicules: [],
       sinistreParConducteurs: [],
+      vehiculeIncorporable: [],
+      vehiculeRenouvellable: [],
+      vehiucleRetirable: [],
       loading: false,
       error: null,
       filters: {},
