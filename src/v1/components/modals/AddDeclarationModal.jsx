@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
+import MultipleUploadFile from "../ui/MultiUploadFile";
 
 const AddDeclarationModal = ({ targetButton }) => {
   const [formData, setFormData] = useState({
@@ -16,6 +17,7 @@ const AddDeclarationModal = ({ targetButton }) => {
     circonstances: "",
     degats: "",
     pieceJointe: null,
+    documentSinistre: null,
   });
 
   const [showPreviewModal, setShowPreviewModal] = useState(false);
@@ -28,6 +30,13 @@ const AddDeclarationModal = ({ targetButton }) => {
     setFormData((prevState) => ({
       ...prevState,
       pieceJointe: e.target.files[0],
+    }));
+  };
+
+  const handleFileUpload = (files) => {
+    setFormData((prevState) => ({
+      ...prevState,
+      documentSinistre: files,
     }));
   };
 
@@ -376,10 +385,14 @@ const AddDeclarationModal = ({ targetButton }) => {
                       hidden
                     />
                   </div>
+                    <MultipleUploadFile
+                      label="Photos sinistre"
+                      acceptTypes=".jpg,.jpeg,.png,.gif,.pdf"
+                      maxFiles={5}
+                      onFilesChange={handleFileUpload} 
+                    />
                 </div>
-                </form>
-              </div>
-              <div className="modal-footer">
+                   <div className="modal-footer mt-2">
                 <button
                   type="button"
                   className="btn btn-outline-secondary"
@@ -401,6 +414,9 @@ const AddDeclarationModal = ({ targetButton }) => {
                   Enregistrer
                 </button>
               </div>
+                </form>
+              </div>
+           
           </div>
           </div>
         </div>

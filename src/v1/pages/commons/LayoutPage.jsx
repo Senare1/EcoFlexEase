@@ -6,12 +6,12 @@ import '../../../assets/css/navfooter.css';
 import Footer from './Footer';
 import NavBar from './NavBar';
 
-const LayoutPage = () => {
+const LayoutPage = ({routes = []}) => {
 
   return (
     <div className="d-flex flex-column min-vh-100">
       {/* Navbar */}
-        <NavBar />
+        <NavBar routes={routes}/>
 
       {/* Contenu principal */}
       <main className="flex-grow-1">

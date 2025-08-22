@@ -137,10 +137,8 @@ const WalletAnalyse = () => {
   return (
     <div className="container-fluid pt-5">
       <div className="row mt-5">
-        {/* Production Section */}
-            {renderCardSection("production", "Production", productionItems)}
-
-            {renderCardSection("sinistres", "Sinistres", sinistresItems)}
+          {renderCardSection("production", "Production", productionItems)}
+          {renderCardSection("sinistres", "Sinistres", sinistresItems)}
       </div>
       <NewVehicule 
         targetButton="production-add-modal"

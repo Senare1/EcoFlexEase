@@ -74,7 +74,6 @@ const MultipleUploadFile = ({ label, onFilesChange, acceptTypes = '.jpg,.jpeg,.p
   return (
     <div className="container">
       <label className="form-label">{label ?? "Upload de fichiers"}</label>
-      
       <div className="file-upload-container">
         {files.map(file => (
           <div 
@@ -126,14 +125,13 @@ const MultipleUploadFile = ({ label, onFilesChange, acceptTypes = '.jpg,.jpeg,.p
       {/* Modal pour afficher le fichier en grand */}
       {selectedFile && (
         <div className="modal fade show" style={{ display: 'block' }}>
-          <div className="modal-dialog modal-lg">
+          <div className="modal-dialog modal-xl">
             <div className="modal-content">
-              <div className="modal-header">
-                <h5 className="modal-title">
+              <div className="modal-header bg-primary text-white">
+                <h5 className="modal-title fs-5 fw-bold text-white">
                   {selectedFile.type === 'image' ? 'Visualisation' : 'Document PDF'}
                 </h5>
-                <button type="button" className="close" onClick={closeFileModal}>
-                  <span>&times;</span>
+                <button type="button" className="btn-close btn-close-white" onClick={closeFileModal}>
                 </button>
               </div>
               <div className="modal-body text-center">
@@ -161,9 +159,10 @@ const MultipleUploadFile = ({ label, onFilesChange, acceptTypes = '.jpg,.jpeg,.p
               <div className="modal-footer">
                 <button 
                   type="button" 
-                  className="btn btn-secondary" 
+                  className="btn btn-outline-secondary" 
                   onClick={closeFileModal}
                 >
+                  <i className="bi bi-x-lg me-2"></i>
                   Fermer
                 </button>
               </div>

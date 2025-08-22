@@ -4,12 +4,12 @@ import UserAvatar from "../../components/ui/UserAvatar";
 import logo192 from "../../../assets/images/logo192.png";
 import { useAuth } from "../../components/contexts/AuthContext";
 
-const NavBar = () => {
+const NavBar = ({routes = []}) => {
   const [activeMenu, setActiveMenu] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
 
-  const {logout} = useAuth();
+  const { logout } = useAuth();
   
   const toggleMenu = (menu) => {
     setActiveMenu(activeMenu === menu ? null : menu);
@@ -66,78 +66,29 @@ const NavBar = () => {
           id="navbarContent"
         >
           <ul className="navbar-nav me-auto">
-            {/* Items de menu avec icônes appropriées */}
-            <li
-              className="nav-item"
-              onMouseEnter={() => toggleMenu("accueil")}
-              onMouseLeave={() => toggleMenu(null)}
-            >
-              <Link
-                className={`nav-link ${isActive("/gesflo/home") ? "active" : ""}`}
-                to="/gesflo/home"
+            {/* Items de menu générés dynamiquement */}
+            {routes.map((tab) => (
+              <li
+                key={tab.name}
+                className="nav-item mx-1"
+                onMouseEnter={() => toggleMenu(tab.name)}
+                onMouseLeave={() => toggleMenu(null)}
               >
-                <i className="bi bi-house me-2"></i>Accueil
-              </Link>
-            </li>
-
-            <li className="nav-item mx-1">
-              <Link
-                className={`nav-link d-flex align-items-center py-2 px-3 ${isActive("/gesflo/wallet-analyse") ? "active" : ""
-                  }`}
-                to="/gesflo/wallet-analyse"
-              >
-                <i
-                  className="bi bi-pie-chart me-2"
-                  style={{ fontSize: "1.1rem" }}
-                ></i>
-                <span>Analyse du portefeuille</span>
-              </Link>
-            </li>
-
-            <li className="nav-item mx-1">
-              <Link
-                className={`nav-link d-flex align-items-center py-2 px-3 ${isActive("/gesflo/situation-financiere") ? "active" : ""
-                  }`}
-                to="/gesflo/situation-financiere"
-              >
-                <i
-                  className="bi bi-cash-coin me-2"
-                  style={{ fontSize: "1.1rem" }}
-                ></i>
-                <span>Situation financière</span>
-              </Link>
-            </li>
-
-            <li className="nav-item mx-1">
-              <Link
-                className={`nav-link d-flex align-items-center py-2 px-3 ${isActive("/gesflo/correspondance") ? "active" : ""
-                  }`}
-                to="/gesflo/correspondance"
-              >
-                <i
-                  className="bi bi-envelope me-2"
-                  style={{ fontSize: "1.1rem" }}
-                ></i>
-                <span>Correspondance</span>
-              </Link>
-            </li>
-
-            <li className="nav-item mx-1">
-              <Link
-                className={`nav-link d-flex align-items-center py-2 px-3 ${isActive("/gesflo/statistics") ? "active" : ""
-                  }`}
-                to="/gesflo/statistics"
-              >
-                <i
-                  className="bi bi-bar-chart me-2"
-                  style={{ fontSize: "1.1rem" }}
-                ></i>
-                <span>Statistiques</span>
-              </Link>
-            </li>
+                <Link
+                  className={`nav-link d-flex align-items-center py-2 px-3 ${isActive(tab.link, tab.exact) ? "active" : ""
+                    }`}
+                  to={tab.link}
+                >
+                  <i
+                    className={`${tab.icon} me-2`}
+                    style={{ fontSize: "1.1rem" }}
+                  ></i>
+                  <span>{tab.label}</span>
+                </Link>
+              </li>
+            ))}
           </ul>
 
-          {/* ... reste du code inchangé ... */}
           {/* Section utilisateur et notifications */}
           <div className="d-flex align-items-center ms-lg-3 mt-3 mt-lg-0">
             {/* Notifications */}

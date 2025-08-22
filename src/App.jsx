@@ -29,6 +29,7 @@ import Demo from './v1/components/layout/Demo'
 import TransmissionCourrierPage from './v1/pages/assurés/sinistres/TransmissionCourrierPage..jsx'
 import FinanceDash from './v1/pages/assurés/finances/FinanceDash.jsx'
 import SupportPage from './v1/pages/commons/SupportPage.jsx'
+import { adminRoutes, assuresRoutes } from './v1/utils/routes.js'
 
 const App = () => {
   return (
@@ -46,9 +47,17 @@ const App = () => {
           <Route path='/about' element={<AboutPage />} />
           <Route path='/support' element={<SupportPage />} />
 
+          {/* Routes pour admin */}
+          <Route path='/admins' element={<LayoutPage routes={adminRoutes}/>}>
+            <Route path='home' element={<Home />} />
+            <Route path='home'>
+              <Route path="dashboard" element={<Dashboard />} />  
+            </Route>
+          </Route>
+
           {/* Protected Routes */}
-          <Route element={<PrivateRoute allowedRoles={["assure"]} />}>
-            <Route path='/gesflo' element={<LayoutPage />}>
+          {/* <Route element={<PrivateRoute allowedRoles={["assure"]} />}> */}
+            <Route path='/gesflo' element={<LayoutPage routes={assuresRoutes}/>}>
               <Route path='home' element={<Home />} />
               <Route path='home'>
                 <Route path="dashboard" element={<Dashboard />} />
@@ -88,7 +97,7 @@ const App = () => {
                 </Route>
 
             </Route>
-          </Route>
+          {/* </Route> */}
         </Routes>
       </Router>
     </AuthProvider>
