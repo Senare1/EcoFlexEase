@@ -114,7 +114,7 @@ const NewVehicule = ({ targetButton }) => {
                   Informations du véhicule
                 </legend>
 
-                <div className="alert alert-info d-flex align-items-center justify-content-between">
+                {/* <div className="alert alert-info d-flex align-items-center justify-content-between">
                   <span>Saisir manuellement ou scanner la carte grise</span>
                   <button
                     type="button"
@@ -124,7 +124,7 @@ const NewVehicule = ({ targetButton }) => {
                     <i className="bi bi-camera me-2"></i>
                     Scanner
                   </button>
-                </div>
+                </div> */}
 
                 <div className="row g-3 mb-4">
                   <div className="col-md-6">
