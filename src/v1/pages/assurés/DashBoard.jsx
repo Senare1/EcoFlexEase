@@ -249,7 +249,7 @@ const Dashboard = () => {
                     value={selectedPolicy}
                     onChange={(e) => setSelectedPolicy(e.target.value)}
                   >
-                    <option value="">Toutes les polices</option>
+                    <option value="">Choisissez une polices</option>
                     {userInfo?.polices?.map((policy) => (
                       <option key={policy.NUMEPOLI} value={policy.NUMEPOLI}>
                         {policy.NUMEPOLI}
@@ -277,7 +277,7 @@ const Dashboard = () => {
                     value={selectedIntermediary}
                     onChange={(e) => setSelectedIntermediary(e.target.value)}
                   >
-                    <option value="">Tous les codes</option>
+                    <option value="">Choisissez un intermédiaire</option>
                     {userInfo?.polices?.map((policy) => (
                       <option key={policy.CODEINTE} value={policy.CODEINTE}>
                         {policy.CODEINTE}
@@ -297,7 +297,7 @@ const Dashboard = () => {
             <div className="card h-100 dashboard-card">
               <div className="card-header d-flex align-items-center">
                 <i className="fas fa-calendar-check me-2 text-primary"></i>
-                <h6 className="card-title mb-0">ÉCHÉANCE</h6>
+                <h6 className="card-title mb-0">PROCHAINE ÉCHÉANCE</h6>
               </div>
               <div className="card-body">
                 <div className="d-flex justify-content-between mb-2">
@@ -339,7 +339,7 @@ const Dashboard = () => {
             <div className="card h-100 dashboard-card">
               <div className="card-header d-flex align-items-center">
                 <i className="fas fa-exclamation-triangle me-2 text-danger"></i>
-                <h6 className="card-title mb-0">SINISTRE RC</h6>
+                <h6 className="card-title mb-0">SINISTRES RC</h6>
               </div>
               <div className="card-body">
                 <div className="d-flex justify-content-between mb-2">
@@ -359,7 +359,7 @@ const Dashboard = () => {
             <div className="card h-100 dashboard-card">
               <div className="card-header d-flex align-items-center">
                 <i className="fas fa-car-crash me-2 text-warning"></i>
-                <h6 className="card-title mb-0">DOMMAGES</h6>
+                <h6 className="card-title mb-0">SINISTRES DOMMAGES</h6>
               </div>
               <div className="card-body">
                 <div className="d-flex justify-content-between mb-2">
@@ -379,7 +379,7 @@ const Dashboard = () => {
             <div className="card h-100 dashboard-card">
               <div className="card-header d-flex align-items-center">
                 <i className="fas fa-money-bill-transfer me-2 text-info"></i>
-                <h6 className="card-title mb-0">ARRIÉRÉ</h6>
+                <h6 className="card-title mb-0">ARRIÉRÉS</h6>
               </div>
               <div className="card-body">
                 <div className="d-flex justify-content-between mb-2">

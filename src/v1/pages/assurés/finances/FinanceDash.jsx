@@ -71,7 +71,7 @@ const FinanceDash = () => {
                       >Valider</button>
                     </div>
               </div>
-              <p className='font-weight-bolder'><span className='text-purple'>Solde Ancien</span> {"-------->"}<span>20800000 €</span></p>
+              <p className='font-weight-bolder'><span className='text-purple'>Solde Ancien</span> {"-------->"}<span>20 800 000 </span></p>
               <div className="row">
                 {/*Deux tableaux */}
                 <div className="col-12 col-md-6 col-lg-6">
@@ -87,21 +87,21 @@ const FinanceDash = () => {
                     <tbody>
                       <tr>
                         <td>02-04-2020</td>
-                        <td>67890</td>
+                        <td>67 890</td>
                         <td>112233</td>
-                        <td>1000 €</td>
+                        <td>1 000 </td>
                       </tr>
                       <tr>
                         <td>03-04-2020</td>
-                        <td>78445</td>
+                        <td>78 445</td>
                         <td>7754565</td>
-                        <td>1700 €</td>
+                        <td>1 700 </td>
                       </tr>
                       <tr>
                         <td>08-12-2023</td>
                         <td>788665</td>
                         <td>784562</td>
-                        <td>1900 €</td>
+                        <td>1 900 </td>
                       </tr>
                     </tbody>
                   </table>
@@ -121,26 +121,26 @@ const FinanceDash = () => {
                         <td>01/01/2023</td>
                         <td>Exemple de transaction</td>
                         <td>Ref-04555</td>
-                        <td>200 €</td>
+                        <td>200 </td>
                       </tr>
                       <tr>
                         <td>02/01/2023</td>
                         <td>Autre transaction</td>
                         <td>Ref-04556</td>
-                        <td>300 €</td>
+                        <td>300 </td>
                       </tr>
                       <tr>
                         <td>03/01/2023</td>
                         <td>Encore une autre</td>
                         <td>Ref-04557</td>
-                        <td>150 €</td>
+                        <td>150 </td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
               </div>
-              <p className='font-weight-bolder'><span className='text-purple'>Solde Nouveau</span> {"-------->"}<span>24580000000 €</span></p>
-              <p className='font-weight-bolder'><span className='text-purple'>Total Solde</span> {"-------->"}<span>58000000000 €</span></p>
+              <p className='font-weight-bolder'><span className='text-purple'>Solde Nouveau</span> {"-------->"}<span>24 580 000 000 </span></p>
+              <p className='font-weight-bolder'><span className='text-purple'>Total Solde</span> {"-------->"}<span>58 000 000 000 </span></p>
 
             </div>
           </div>

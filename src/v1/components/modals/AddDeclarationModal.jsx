@@ -386,7 +386,7 @@ const AddDeclarationModal = ({ targetButton }) => {
                     />
                   </div>
                     <MultipleUploadFile
-                      label="Photos sinistre"
+                      label="Pièces et photos sinistre"
                       acceptTypes=".jpg,.jpeg,.png,.gif,.pdf"
                       maxFiles={5}
                       onFilesChange={handleFileUpload} 
