@@ -118,7 +118,7 @@ const Login = () => {
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentTextIndex((prevIndex) => (prevIndex + 1) % texts.length);
-    }, 500);
+    }, 3000);
     return () => clearInterval(interval);
   }, [texts.length]);
 
@@ -163,7 +163,7 @@ const Login = () => {
                       src={item.image}
                       alt="Logo illustratif"
                       className="d-block w-100"
-                      style={{ height: '300px', objectFit: 'cover' }}
+                      style={{ height: '350px', objectFit: 'cover' }}
                     />
                     <div className="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-3">
                     </div>
@@ -173,11 +173,11 @@ const Login = () => {
               
               {/* Contrôles de navigation */}
               <button className="carousel-control-prev" type="button" data-bs-target="#loginCarousel" data-bs-slide="prev">
-                <span className="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span className="carousel-control-prev-icon bg-success" aria-hidden="true"></span>
                 <span className="visually-hidden">Précédent</span>
               </button>
               <button className="carousel-control-next" type="button" data-bs-target="#loginCarousel" data-bs-slide="next">
-                <span className="carousel-control-next-icon" aria-hidden="true"></span>
+                <span className="carousel-control-next-icon bg-success" aria-hidden="true"></span>
                 <span className="visually-hidden">Suivant</span>
               </button>
             </div>

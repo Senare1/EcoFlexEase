@@ -11,7 +11,7 @@ const AddDeclarationModal = ({ targetButton }) => {
     emetteur: "",
     typeSinistre: "",
     objet: "",
-    dateDeclaration: "",
+    dateDeclaration: new Date(),
     datetimeSurvenance: "",
     lieuAccident: "",
     circonstances: "",
@@ -19,6 +19,20 @@ const AddDeclarationModal = ({ targetButton }) => {
     pieceJointe: null,
     documentSinistre: null,
   });
+
+  const objectByTypeSinistre = [
+    "S6-Declaration de sinistre BDG auto",
+    "S6-Declaration de sinistre auto (materiel)",
+    "S6-Declaration de sinistre auto (corporel)",
+    "S6-Declaration de sinistre auto (corporel)"
+  ];
+
+  const typeSinistres = [
+    "Bris de glaces",
+    "Autres dommages matériels",
+    "Dommages corporels",
+    "Dommages mixtes"
+  ];
 
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const fileInputRef = useRef(null);
@@ -138,14 +152,13 @@ const AddDeclarationModal = ({ targetButton }) => {
                         })
                       }
                       required
-                      disabled
                     />
                   </div>
 
                   {/* Numéro sinistre */}
                   <div className="col-md-6">
                     <label htmlFor="numeroSinistre" className="form-label">
-                      Numéro sinistre <span className="text-danger">*</span>
+                      Numéro sinistre
                     </label>
                     <input
                       type="text"
@@ -168,7 +181,6 @@ const AddDeclarationModal = ({ targetButton }) => {
                   <div className="col-md-6">
                     <label htmlFor="referencePiece" className="form-label">
                       Référence de la pièce{" "}
-                      <span className="text-danger">*</span>
                     </label>
                     <input
                       type="text"
@@ -228,10 +240,10 @@ const AddDeclarationModal = ({ targetButton }) => {
                       required
                     >
                       <option value="">Sélectionner...</option>
-                      <option value="accident">Accident</option>
-                      <option value="vol">Vol</option>
-                      <option value="incendie">Incendie</option>
-                      <option value="degats">Dégâts des eaux</option>
+                      <option value="accident">Bris de glaces</option>
+                      <option value="vol">Autres dommages matériels</option>
+                      <option value="incendie">Dommages corporels</option>
+                      <option value="degats">Dommages mixtes</option>
                     </select>
                   </div>
 
@@ -264,7 +276,7 @@ const AddDeclarationModal = ({ targetButton }) => {
                       className="form-control"
                       id="dateDeclaration"
                       name="dateDeclaration"
-                      value={formData.dateDeclaration || " "}
+                      value={formData.dateDeclaration}
                       onChange={(e) =>
                         setFormData({
                           ...formData,
@@ -386,7 +398,7 @@ const AddDeclarationModal = ({ targetButton }) => {
                     />
                   </div>
                     <MultipleUploadFile
-                      label="Photos sinistre"
+                      label="Pièces et photos sinistre"
                       acceptTypes=".jpg,.jpeg,.png,.gif,.pdf"
                       maxFiles={5}
                       onFilesChange={handleFileUpload} 

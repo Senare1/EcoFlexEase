@@ -12,6 +12,7 @@ import {
   Legend,
 } from "chart.js";
 import { useAuth } from "../../components/contexts/AuthContext";
+// import '@fortawesome/fontawesome-free/css/all.min.css'
 
 // Enregistrer les composants de Chart.js
 ChartJS.register(

@@ -19,8 +19,8 @@ const assuresRoutes = [
       link: "/gesflo/situation-financiere"
     },
     {
-      name: "correspondance",
-      label: "Correspondance",
+      name: "correspondances",
+      label: "Correspondances",
       icon: "bi bi-envelope",
       link: "/gesflo/correspondance"
     },

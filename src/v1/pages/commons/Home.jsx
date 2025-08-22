@@ -27,7 +27,7 @@ const Home = () => {
      
     },
     {
-      title: "Correspondance",
+      title: "Correspondances",
       icon: "_bi bi-envelope",
       color: "info",
       description: "Gérez vos échanges et communications",
