@@ -16,7 +16,6 @@ const SituationFinanciere = () => {
       color: "primary",
       description: "Vue d'ensemble sur votre solde prime",
       url: "/gesflo/situation-financiere/solde-compte-primes",
-      total: 12500, // Exemple de valeur
     },
     {
       title: "Solde par avenant",
@@ -24,7 +23,6 @@ const SituationFinanciere = () => {
       color: "success",
       description: "Vue d'ensemble sur votre solde par avenant",
       url: "/gesflo/situation-financiere/solde-par-avenant",
-      total: 8, // Exemple de valeur
     },
   ];
 

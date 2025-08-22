@@ -30,6 +30,7 @@ import TransmissionCourrierPage from './v1/pages/assurés/sinistres/Transmission
 import FinanceDash from './v1/pages/assurés/finances/FinanceDash.jsx'
 import SupportPage from './v1/pages/commons/SupportPage.jsx'
 import { adminRoutes, assuresRoutes } from './v1/utils/routes.js'
+import '@fortawesome/fontawesome-free/css/all.min.css'
 
 const App = () => {
   return (
