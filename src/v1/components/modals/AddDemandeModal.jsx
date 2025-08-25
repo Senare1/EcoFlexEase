@@ -69,11 +69,11 @@ const AddDemandeModal = ({ targetButton }) => {
   const elementKeys = ["immatriculation","premiereCirculation","marque","typeVehicule"]
 
   const { numPoliceOptions } = useMemo(() => {
-    const uniqueNumPolices = [...new Set(userInfo.polices.map(a => a.NUMEPOLI))];
+    const uniqueNumPolices = [...new Set(userInfo?.polices.map(a => a.NUMEPOLI))];
     return {
       numPoliceOptions: uniqueNumPolices.map(num => ({ value: num, label: num })),
     };
-  }, [userInfo.polices]);
+  }, [userInfo?.polices]);
 
   // const handleChange = (e) => {
   //   const { name, value } = e.target;

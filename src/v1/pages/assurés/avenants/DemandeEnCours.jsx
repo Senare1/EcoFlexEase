@@ -11,6 +11,7 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { vehiculeNonRenouveleColumns } from '../../../../constant';
 import AddDemandeModal from '../../../components/modals/AddDemandeModal';
+import { useAuth } from '../../../components/contexts/AuthContext';
 
 const DemandeEnCours = () => {
   const [selectedVehicule, setSelectedVehicule] = useState({element:"dd"});
@@ -54,6 +55,7 @@ const DemandeEnCours = () => {
   };
 
 
+  const {userInfo} = useAuth();
 
   const prevDataLengthRef = useRef(0);
 
@@ -96,11 +98,19 @@ const DemandeEnCours = () => {
     }));
   }, [vehiculeNonRenouveles]);
 
-  const { numPoliceOptions } = useMemo(() => {
-    const uniqueNumPolices = [...new Set(vehiculeNonRenouveles.map(a => a.NUMEIMMA))];
+
+
+  const { numPoliceOptions, numNumAvenantOptions, numStatutQuittanceOptions, numTypeAvenantOptions } = useMemo(() => {
+    const uniqueNumPolices = [...new Set(userInfo.polices.map(a => a.NUMEPOLI))];
+    const uniqueTypeAvenants = [...new Set(vehiculeNonRenouveles.map(a => a.CODTYPAV))];
+    const uniqueNumAvenants = [...new Set(vehiculeNonRenouveles.map(a => a.NUMEAVEN))];
+    const uniqueStatutQuittances = [...new Set(vehiculeNonRenouveles.map(a => a.REFEAVEN))];
 
     return {
       numPoliceOptions: uniqueNumPolices.map(num => ({ value: num, label: num })),
+      numTypeAvenantOptions: uniqueTypeAvenants.map(num => ({ value: num, label: num })),
+      numNumAvenantOptions: uniqueNumAvenants.map(num => ({ value: num, label: num })),
+      numStatutQuittanceOptions: uniqueStatutQuittances.map(num => ({ value: num, label: num })),
     };
   }, [vehiculeNonRenouveles]);
 

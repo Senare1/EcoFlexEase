@@ -2,6 +2,10 @@ import React, { useState, useRef, useEffect } from "react";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import MultipleUploadFile from "../ui/MultiUploadFile";
+import { getCurrentDate, getCurrentDateTime } from "../../utils/dates";
+import showSuccessToast from "../ui/showSuccessToast";
+import useStore from "../../pages/assurés/stores/useStore";
+import Swal from "sweetalert2";
 
 const AddDeclarationModal = ({ targetButton }) => {
   const [formData, setFormData] = useState({
@@ -11,8 +15,8 @@ const AddDeclarationModal = ({ targetButton }) => {
     emetteur: "",
     typeSinistre: "",
     objet: "",
-    dateDeclaration: new Date(),
-    datetimeSurvenance: "",
+    dateDeclaration: getCurrentDate(),
+    datetimeSurvenance: getCurrentDateTime(),
     lieuAccident: "",
     circonstances: "",
     degats: "",
@@ -20,12 +24,12 @@ const AddDeclarationModal = ({ targetButton }) => {
     documentSinistre: null,
   });
 
-  const objectByTypeSinistre = [
-    "S6-Declaration de sinistre BDG auto",
-    "S6-Declaration de sinistre auto (materiel)",
-    "S6-Declaration de sinistre auto (corporel)",
-    "S6-Declaration de sinistre auto (corporel)"
-  ];
+  const [errors, setErrors] = useState({});
+  const [isPreviewEnabled, setIsPreviewEnabled] = useState(false);
+  const [isFormLocked, setIsFormLocked] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const { createDeclaration } = useStore();
 
   const typeSinistres = [
     "Bris de glaces",
@@ -33,6 +37,84 @@ const AddDeclarationModal = ({ targetButton }) => {
     "Dommages corporels",
     "Dommages mixtes"
   ];
+
+  const objectByTypeSinistre = {
+    "Bris de glaces": "S6-Declaration de sinistre BDG auto",
+    "Autres dommages matériels": "S6-Declaration de sinistre auto (materiel)",
+    "Dommages corporels": "S6-Declaration de sinistre auto (corporel)",
+    "Dommages mixtes": "S6-Declaration de sinistre auto (corporel)"
+  };
+
+  // Fonction de validation
+  const validate = (data) => {
+    const newErrors = {};
+
+    if (!data.numeroCourrier) newErrors.numeroCourrier = "Le numéro de courrier est requis";
+    if (!data.numeroSinistre) newErrors.numeroSinistre = "Le numéro de sinistre est requis";
+    if (!data.typeSinistre) newErrors.typeSinistre = "Le type de sinistre est requis";
+    if (!data.lieuAccident) newErrors.lieuAccident = "Le lieu de l'accident est requis";
+    if (!data.circonstances) newErrors.circonstances = "Les circonstances sont requises";
+    if (!data.degats) newErrors.degats = "La description des dégâts est requise";
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleReset = () => {
+    setFormData({
+      numeroCourrier: "",
+      numeroSinistre: "",
+      referencePiece: "",
+      emetteur: "",
+      typeSinistre: "",
+      objet: "",
+      dateDeclaration: getCurrentDate(),
+      datetimeSurvenance: getCurrentDateTime(),
+      lieuAccident: "",
+      circonstances: "",
+      degats: "",
+      pieceJointe: null,
+      documentSinistre: null,
+    });
+    setErrors({});
+    setIsPreviewEnabled(false);
+    setIsFormLocked(false);
+  };
+
+  useEffect(() => {
+    // Définir les dates courantes par défaut
+    setFormData(prev => ({
+      ...prev,
+      dateDeclaration: getCurrentDate(),
+      datetimeSurvenance: getCurrentDateTime()
+    }));
+  }, []);
+
+  useEffect(() => {
+    if (formData.typeSinistre && objectByTypeSinistre[formData.typeSinistre]) {
+      setFormData(prev => ({
+        ...prev,
+        objet: objectByTypeSinistre[formData.typeSinistre]
+      }));
+    } else {
+      setFormData(prev => ({ ...prev, objet: '' }));
+    }
+  }, [formData.typeSinistre]);
+
+  // Vérifier si tous les champs requis sont remplis pour activer la prévisualisation
+  useEffect(() => {
+    const requiredFields = [
+      'numeroCourrier', 'numeroSinistre', 'emetteur', 
+      'typeSinistre', 'lieuAccident', 'circonstances', 
+      'degats', 'datetimeSurvenance'
+    ];
+    
+    const allRequiredFieldsFilled = requiredFields.every(
+      field => formData[field] && formData[field].toString().trim() !== ''
+    );
+    
+    setIsPreviewEnabled(allRequiredFieldsFilled);
+  }, [formData]);
 
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const fileInputRef = useRef(null);
@@ -56,11 +138,53 @@ const AddDeclarationModal = ({ targetButton }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Données du formulaire:", formData);
+    
+    if (!validate(formData)) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Erreur de validation',
+        text: 'Veuillez remplir tous les champs obligatoires correctement.',
+      });
+      return;
+    }
+    
+    setIsSubmitting(true);
+    
+    try {
+      const response = await createDeclaration(formData);
+      console.log("data",formData)
+      if (response) {
+        showSuccessToast({
+          title: 'Déclaration soumise avec succès!',
+          timer: 3000
+        });
+        setIsFormLocked(true);
+      } else {
+        throw new Error(response.message || 'Erreur lors de la soumission');
+      }
+    } catch (error) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Erreur',
+        text: error.message || 'Une erreur est survenue lors de la soumission.',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handlePreview = (e) => {
     e.preventDefault();
+    
+    if (!validate(formData)) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Champs manquants',
+        text: 'Veuillez remplir tous les champs obligatoires avant de prévisualiser.',
+      });
+      return;
+    }
+    
     setShowPreviewModal(true);
   };
 
@@ -89,7 +213,14 @@ const AddDeclarationModal = ({ targetButton }) => {
     const dataTransfer = new DataTransfer();
     dataTransfer.items.add(pdfFile);
     fileInputRef.current.files = dataTransfer.files;
-    console.log("Fichier PDF généré et ajouté au formulaire:", pdfFile);
+    
+    Swal.fire({
+      icon: 'success',
+      title: 'PDF généré',
+      text: 'Le PDF a été généré et joint à votre déclaration.',
+      timer: 2000
+    });
+    
     setShowPreviewModal(false);
   };
 
@@ -127,11 +258,12 @@ const AddDeclarationModal = ({ targetButton }) => {
                   className="btn-close btn-close-white"
                   data-bs-dismiss="modal"
                   aria-label="Close"
+                  onClick={handleReset}
                 ></button>
               </div>
 
               <div className="modal-body">
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} id="formGlobal">
                 <div className="row g-3">
                   {/* Numéro courrier */}
                   <div className="col-md-6">
@@ -140,11 +272,11 @@ const AddDeclarationModal = ({ targetButton }) => {
                     </label>
                     <input
                       type="text"
-                      className="form-control"
+                      className={`form-control ${errors.numeroCourrier ? 'is-invalid' : ''}`}
                       id="numeroCourrier"
                       name="numeroCourrier"
                       placeholder="Numéro de courrier"
-                      value={formData.numeroCourrier || "BDH74638"}
+                      value={formData.numeroCourrier}
                       onChange={(e) =>
                         setFormData({
                           ...formData,
@@ -152,7 +284,9 @@ const AddDeclarationModal = ({ targetButton }) => {
                         })
                       }
                       required
+                      disabled={isFormLocked}
                     />
+                    {errors.numeroCourrier && <div className="invalid-feedback">{errors.numeroCourrier}</div>}
                   </div>
 
                   {/* Numéro sinistre */}
@@ -162,7 +296,7 @@ const AddDeclarationModal = ({ targetButton }) => {
                     </label>
                     <input
                       type="text"
-                      className="form-control"
+                      className={`form-control ${errors.numeroSinistre ? 'is-invalid' : ''}`}
                       id="numeroSinistre"
                       placeholder="Numéro sinistre"
                       name="numeroSinistre"
@@ -173,14 +307,15 @@ const AddDeclarationModal = ({ targetButton }) => {
                           numeroSinistre: e.target.value,
                         })
                       }
-                      required
+                      disabled={isFormLocked}
                     />
+                    {errors.numeroSinistre && <div className="invalid-feedback">{errors.numeroSinistre}</div>}
                   </div>
 
                   {/* Référence pièce */}
                   <div className="col-md-6">
                     <label htmlFor="referencePiece" className="form-label">
-                      Référence de la pièce{" "}
+                      Référence de la pièce
                     </label>
                     <input
                       type="text"
@@ -195,17 +330,18 @@ const AddDeclarationModal = ({ targetButton }) => {
                           referencePiece: e.target.value,
                         })
                       }
+                      disabled={isFormLocked}
                     />
                   </div>
 
                   {/* Émetteur */}
                   <div className="col-md-6">
                     <label htmlFor="emetteur" className="form-label">
-                      Émetteur <span className="text-danger">*</span>
+                      Émetteur
                     </label>
                     <input
                       type="text"
-                      className="form-control"
+                      className={`form-control`}
                       id="emetteur"
                       placeholder="Emetteur"
                       name="emetteur"
@@ -216,8 +352,7 @@ const AddDeclarationModal = ({ targetButton }) => {
                           emetteur: e.target.value,
                         })
                       }
-                      required
-                      disabled
+                      
                     />
                   </div>
 
@@ -227,7 +362,7 @@ const AddDeclarationModal = ({ targetButton }) => {
                       Type sinistre <span className="text-danger">*</span>
                     </label>
                     <select
-                      className="form-select"
+                      className={`form-select ${errors.typeSinistre ? 'is-invalid' : ''}`}
                       id="typeSinistre"
                       name="typeSinistre"
                       value={formData.typeSinistre}
@@ -238,13 +373,12 @@ const AddDeclarationModal = ({ targetButton }) => {
                         })
                       }
                       required
+                      disabled={isFormLocked}
                     >
                       <option value="">Sélectionner...</option>
-                      <option value="accident">Bris de glaces</option>
-                      <option value="vol">Autres dommages matériels</option>
-                      <option value="incendie">Dommages corporels</option>
-                      <option value="degats">Dommages mixtes</option>
+                        {typeSinistres?.map((opt,index) => (<option key={index}>{opt}</option>))}
                     </select>
+                    {errors.typeSinistre && <div className="invalid-feedback">{errors.typeSinistre}</div>}
                   </div>
 
                   {/* Objet */}
@@ -258,11 +392,9 @@ const AddDeclarationModal = ({ targetButton }) => {
                       id="objet"
                       placeholder="Objet"
                       name="objet"
-                      value={formData.objet || "------"}
-                      onChange={(e) =>
-                        setFormData({ ...formData, objet: e.target.value })
-                      }
-                      disabled
+                      value={formData.objet}
+                      readOnly
+                      disabled={isFormLocked}
                     />
                   </div>
 
@@ -284,6 +416,7 @@ const AddDeclarationModal = ({ targetButton }) => {
                         })
                       }
                       required
+                      disabled={isFormLocked}
                     />
                   </div>
 
@@ -298,7 +431,7 @@ const AddDeclarationModal = ({ targetButton }) => {
                     </label>
                     <input
                       type="datetime-local"
-                      className="form-control"
+                      className={`form-control ${errors.datetimeSurvenance ? 'is-invalid' : ''}`}
                       id="datetimeSurvenance"
                       name="datetimeSurvenance"
                       value={formData.datetimeSurvenance || ""}
@@ -309,7 +442,9 @@ const AddDeclarationModal = ({ targetButton }) => {
                         })
                       }
                       required
+                      disabled={isFormLocked}
                     />
+                    {errors.datetimeSurvenance && <div className="invalid-feedback">{errors.datetimeSurvenance}</div>}
                   </div>
 
                   {/* Lieu accident */}
@@ -320,7 +455,7 @@ const AddDeclarationModal = ({ targetButton }) => {
                     </label>
                     <input
                       type="text"
-                      className="form-control"
+                      className={`form-control ${errors.lieuAccident ? 'is-invalid' : ''}`}
                       id="lieuAccident"
                       placeholder="Lieu de l'accident"
                       name="lieuAccident"
@@ -332,17 +467,19 @@ const AddDeclarationModal = ({ targetButton }) => {
                         })
                       }
                       required
+                      disabled={isFormLocked}
                     />
+                    {errors.lieuAccident && <div className="invalid-feedback">{errors.lieuAccident}</div>}
                   </div>
 
                   {/* Circonstances */}
-                  <div className="col-6">
+                  <div className="col-6 my-4">
                     <label htmlFor="circonstances" className="form-label">
                       Circonstances <span className="text-danger">*</span>
                     </label>
                     <textarea
                       ref={circonstancesTextareaRef}
-                      className="form-control"
+                      className={`form-control ${errors.circonstances ? 'is-invalid' : ''}`}
                       id="circonstances"
                       name="circonstances"
                       placeholder="Circonstances"
@@ -356,17 +493,19 @@ const AddDeclarationModal = ({ targetButton }) => {
                         adjustTextareaHeight(circonstancesTextareaRef);
                       }}
                       required
+                      disabled={isFormLocked}
                     />
+                    {errors.circonstances && <div className="invalid-feedback">{errors.circonstances}</div>}
                   </div>
 
                   {/* Dégâts */}
-                  <div className="col-6">
+                  <div className="col-6 my-4">
                     <label htmlFor="degats" className="form-label">
                       Dégâts constatés <span className="text-danger">*</span>
                     </label>
                     <textarea
                       ref={degatsTextareaRef}
-                      className="form-control"
+                      className={`form-control ${errors.degats ? 'is-invalid' : ''}`}
                       id="degats"
                       name="degats"
                       style={{ minHeight: "60px", overflow: "hidden" }}
@@ -380,11 +519,25 @@ const AddDeclarationModal = ({ targetButton }) => {
                         adjustTextareaHeight(degatsTextareaRef);
                       }}
                       required
+                      disabled={isFormLocked}
+                    />
+                    {errors.degats && <div className="invalid-feedback">{errors.degats}</div>}
+                  </div>
+                  
+                  {/* Pièces et photos sinistre */}
+                  <div className="col-12 my-4">
+                    <MultipleUploadFile
+                      label="Pièces et photos sinistre"
+                      acceptTypes=".jpg,.jpeg,.png,.gif,.pdf"
+                      maxFiles={5}
+                      onFilesChange={handleFileUpload}
+                      disabled={isFormLocked}
                     />
                   </div>
-
-                  {/* Pièce jointe */}
-                  <div className="col-12 mt-4">
+                  
+                  {/* Pièce jointe (PDF généré) */}
+                  <div className="col-12 my-4">
+                    <label htmlFor="pieceJointe">Pièce jointe <span className="text-danger">(Générée automatiquement après prévisualisation)</span></label>
                     <input
                       type="file"
                       className="form-control"
@@ -394,41 +547,50 @@ const AddDeclarationModal = ({ targetButton }) => {
                       accept=".pdf"
                       onChange={handleFileChange}
                       disabled
-                      hidden
                     />
                   </div>
-                    <MultipleUploadFile
-                      label="Pièces et photos sinistre"
-                      acceptTypes=".jpg,.jpeg,.png,.gif,.pdf"
-                      maxFiles={5}
-                      onFilesChange={handleFileUpload} 
-                    />
                 </div>
-                   <div className="modal-footer mt-2">
+
+                </form>
+              </div>
+              <div className="modal-footer mt-2">
                 <button
                   type="button"
                   className="btn btn-outline-secondary"
                   data-bs-dismiss="modal"
+                  onClick={handleReset}
                 >
-                  <i className="bi bi-x-lg me-2"></i>
-                  Fermer
+                  <i className="bi bi-arrow-left me-2"></i>
+                  Annuler
                 </button>
                 <button
                   type="button"
                   className="btn btn-info me-2"
                   onClick={handlePreview}
+                  disabled={!isPreviewEnabled || isFormLocked}
                 >
                   <i className="bi bi-eye me-2"></i>
                   Prévisualiser
                 </button>
-                <button type="submit" className="btn btn-primary">
-                  <i className="bi bi-check-circle me-2"></i>
-                  Enregistrer
+                <button 
+                  type="submit" 
+                  className="btn btn-primary" 
+                  form="formGlobal"
+                  disabled={isSubmitting || isFormLocked}
+                >
+                  {isSubmitting ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                      Soumission...
+                    </>
+                  ) : (
+                    <>
+                      <i className="bi bi-check-circle me-2"></i>
+                      Soumettre
+                    </>
+                  )}
                 </button>
               </div>
-                </form>
-              </div>
-           
           </div>
           </div>
         </div>
@@ -436,7 +598,7 @@ const AddDeclarationModal = ({ targetButton }) => {
       {/* Modal Prévisualisation */}
       {showPreviewModal && (
         <div className="modal fade show" style={{ display: "block" }}>
-          <div className="modal-dialog modal-lg">
+          <div className="modal-dialog modal-xl">
             <div className="modal-content">
               <div className="modal-header bg-primary text-white">
                 <h5 className="modal-title fs-5 fw-bold">
@@ -496,8 +658,7 @@ const AddDeclarationModal = ({ targetButton }) => {
                     </div>
                     <div className="col-md-6">
                       <p>
-                        <strong>Date déclaration:</strong>{" "}
-                        {formData.dateDeclaration}
+                        <strong>Objet:</strong> {formData.objet}
                       </p>
                     </div>
                   </div>
@@ -505,11 +666,20 @@ const AddDeclarationModal = ({ targetButton }) => {
                   <div className="row mb-3">
                     <div className="col-md-6">
                       <p>
-                        <strong>Date survenance:</strong>{" "}
-                        {formData.datetimeSurvenance}
+                        <strong>Date déclaration:</strong>{" "}
+                        {formData.dateDeclaration}
                       </p>
                     </div>
                     <div className="col-md-6">
+                      <p>
+                        <strong>Date et heure de survenance:</strong>{" "}
+                        {formData.datetimeSurvenance}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="row mb-3">
+                    <div className="col-md-12">
                       <p>
                         <strong>Lieu accident:</strong>{" "}
                         {formData.lieuAccident}
@@ -528,6 +698,18 @@ const AddDeclarationModal = ({ targetButton }) => {
                     <h5>Dégâts constatés</h5>
                     <p style={{ whiteSpace: "pre-line" }}>{formData.degats}</p>
                   </div>
+
+                  {/* Affichage des pièces jointes dans la prévisualisation */}
+                  {formData.documentSinistre && formData.documentSinistre.length > 0 && (
+                    <div className="mb-3">
+                      <h5>Pièces jointes</h5>
+                      <ul>
+                        {formData.documentSinistre.map((file, index) => (
+                          <li key={index}>{file.file.name}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
 
                   <div className="text-end mt-4">
                     <p>
