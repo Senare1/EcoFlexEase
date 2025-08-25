@@ -63,7 +63,7 @@ const SectionHeader = ({
         </div>
 
         {/* Bouton Ajouter */}
-        {hasAdd && (
+        {/* {hasAdd && (
           <button
             className="btn btn-outline-primary btn-sm d-flex align-items-center fw-bold"
             data-bs-toggle="modal"
@@ -74,7 +74,7 @@ const SectionHeader = ({
             <i className="bi bi-plus" />
             Nouveau
           </button>
-        )}
+        )} */}
       </div>
     </div>
   );
