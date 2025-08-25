@@ -30,6 +30,8 @@ const useStore = create((set, get) => ({
   vehiucleRetirable: [],
   vehiculeRenouvellable: [],
 
+  vehiculesByPolice : [],
+
   loading: false,
   error: null,
   filters: {},
@@ -196,17 +198,22 @@ const useStore = create((set, get) => ({
     return get()._fetchElementData('vehicule/genres', 'genreVehicules');
   },
 
-  fetchVehiculeIncorporable: async () => {
+  fetchVehiculesIncorporable: async () => {
     return get()._fetchPaginatedData('vehicule/list-all-vehicules', 'vehiculeIncorporable');
   },
 
-  fetchVehiculeRetirable: async () => {
+  fetchVehiculesRetirable: async () => {
     return get()._fetchPaginatedData('vehicule/list-all-vehicules', 'vehiculeRetirable');
   },
 
-  fetchVehiculeRenouvellable: async () => {
+  fetchVehiculesRenouvellable: async () => {
     return get()._fetchPaginatedData('vehicule/list-all-vehicules', 'vehiculeRenouvellable');
   },
+
+  fetchVehiculesByPolice: async (numPolice="") => {
+    return get()._fetchPaginatedData('vehicule/list-all-vehicules', 'vehiculesByPolice',numPolice);
+  },
+
 
   /**
    * 

@@ -91,9 +91,9 @@ const App = () => {
                 <Route path='correspondance'>
                   <Route path='declaration-sinistre' element={<DeclarationPage />} />
                   <Route path='transmission-de-courriers' element={<TransmissionCourrierPage />} />
-                  <Route path='incorporation' element={<DemandeEnCours />} />
-                  <Route path='retrait' element={<DemandeEnCours />} />
-                  <Route path='renouvellement' element={<DemandeEnCours />} />
+                  <Route path='incorporation' element={<DemandeEnCours selectedNature='incorporation'/>} />
+                  <Route path='retrait' element={<DemandeEnCours selectedNature='retrait'/>} />
+                  <Route path='renouvellement' element={<DemandeEnCours selectedNature='renouvellement'/>} />
                 </Route>
 
             </Route>

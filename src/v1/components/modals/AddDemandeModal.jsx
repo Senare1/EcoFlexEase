@@ -1,39 +1,30 @@
-import React, { useMemo, useState } from "react";
+import React, {  useMemo, useState, useCallback } from "react";
 import Select from "react-select";
 import '../.././../assets/css/demande.css';
 import { useAuth } from "../contexts/AuthContext";
 import MultipleSelectData from "../layout/MultipleSelectData";
+import useStore from "../../pages/assurés/stores/useStore";
+import showSuccessToast from "../ui/showSuccessToast";
+import Swal from "sweetalert2";
 
-const AddDemandeModal = ({ targetButton }) => {
+const AddDemandeModal = ({ targetButton, selectedNature = "incorporation" }) => {
   const [formData, setFormData] = useState({
-    ncourrier: "",
-    typecourrier: "",
-    naturecourier: "",
-    npolice: "",
-    nsinistre: "",
-    immatriculation: "",
-    objet: "",
-    nchrono: "",
-    envoyerpar: "",
+    naturecourrier: "",
+    numPolice: "",
+    selectedVehicules: [],
   });
-
-  const [activeForm, setActiveForm] = useState("incorporation");
+  
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { vehiculesByPolice, fetchVehiculesByPolice, createDemande } = useStore();
+  const [activeForm, setActiveForm] = useState(selectedNature);
   const [selectedRows, setSelectedRows] = useState([]);
   const { userInfo } = useAuth();
+  const [showSummary, setShowSummary] = useState(false);
 
-  const tableData = [
+  // Données statiques pour les tests (à remplacer par les données réelles)
+  const tableData = useMemo(() => [
     {
       id: 1,
-      codeIntermediaire: "INT001",
-      numeroPolice: "2023-000011188337",
-      codeRisque: "RISK001",
-      typeVehicule: "Voiture",
-      premiereCirculation: "01/01/2020",
-      marque: "Toyota",
-      immatriculation: "AB-123-CD",
-    },
-    {
-      id: 3,
       codeIntermediaire: "INT001",
       numeroPolice: "2023-000011188337",
       codeRisque: "RISK001",
@@ -52,33 +43,10 @@ const AddDemandeModal = ({ targetButton }) => {
       marque: "Toyota",
       immatriculation: "AB-123-CD",
     },
-    {
-      id: 4,
-      codeIntermediaire: "INT001",
-      numeroPolice: "2023-000011188337",
-      codeRisque: "RISK001",
-      typeVehicule: "Voiture",
-      premiereCirculation: "01/01/2020",
-      marque: "Toyota",
-      immatriculation: "AB-123-CD",
-    },
-    // ... autres données
-  ];
+  ], []);
 
-  const columns = ["Détails véhicule"]
-  const elementKeys = ["immatriculation","premiereCirculation","marque","typeVehicule"]
-
-  const { numPoliceOptions } = useMemo(() => {
-    const uniqueNumPolices = [...new Set(userInfo?.polices.map(a => a.NUMEPOLI))];
-    return {
-      numPoliceOptions: uniqueNumPolices.map(num => ({ value: num, label: num })),
-    };
-  }, [userInfo?.polices]);
-
-  // const handleChange = (e) => {
-  //   const { name, value } = e.target;
-  //   setFormData(prev => ({ ...prev, [name]: value }));
-  // };
+  const columns = ["Détails véhicule"];
+  const elementKeys = ["immatriculation", "premiereCirculation", "marque", "typeVehicule"];
 
   const columnIncorporation = [
     "Code intermédiaire",
@@ -88,7 +56,7 @@ const AddDemandeModal = ({ targetButton }) => {
     "1ère circulation",
     "Marque",
     "Immatriculation"
-  ]
+  ];
 
   const elementKeysIncorporation = [
     "codeIntermediaire",
@@ -98,17 +66,105 @@ const AddDemandeModal = ({ targetButton }) => {
     "premiereCirculation",
     "marque",
     "immatriculation"
-  ]
+  ];
 
-  const handleRowSelect = (selected) => {
-    setSelectedRows(prev =>
-      prev.includes(selected.id) ? prev.filter(rowId => rowId !== selected.id) : [...prev, selected.id]
-    );
+  // Options pour le sélecteur de police
+  const numPoliceOptions = useMemo(() => {
+    if (!userInfo?.polices) return [];
+    const uniqueNumPolices = [...new Set(userInfo.polices.map(a => a.NUMEPOLI))];
+    return uniqueNumPolices.map(num => ({ value: num, label: num }));
+  }, [userInfo?.polices]);
+
+  // Gestionnaire de sélection de police
+  const handlePolice = useCallback(async (selectedOption) => {
+    const numPolice = selectedOption?.value || "";
+    setFormData(prev => ({ ...prev, numPolice }));
+    
+    if (numPolice) {
+      await fetchVehiculesByPolice(numPolice);
+    }
+  }, [fetchVehiculesByPolice]);
+
+  // Gestionnaire de sélection de ligne
+  const handleRowSelect = useCallback((selected) => {
+    setSelectedRows(prev => {
+      const newSelection = prev.includes(selected.id) 
+        ? prev.filter(rowId => rowId !== selected.id) 
+        : [...prev, selected.id];
+      
+      // Mettre à jour les véhicules sélectionnés dans formData
+      const selectedVehicules = tableData.filter(item => newSelection.includes(item.id));
+      setFormData(prev => ({ ...prev, selectedVehicules }));
+      
+      return newSelection;
+    });
+  }, [tableData]);
+
+  // Soumission du formulaire
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    // Validation : vérifier qu'au moins un véhicule est sélectionné
+    if (selectedRows.length === 0) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Sélection requise',
+        text: 'Veuillez sélectionner au moins un véhicule avant de soumettre.',
+      });
+      return;
+    }
+    
+    setIsSubmitting(true);
+    try {
+      const response = await createDemande({
+        ...formData,
+        naturecourrier: activeForm
+      });
+      
+      if (response) {
+        showSuccessToast({
+          title: 'Déclaration soumise avec succès!',
+          timer: 3000
+        });
+        // Fermer le modal après succès
+        document.getElementById('closeModal').click();
+      } else {
+        throw new Error(response.message || 'Erreur lors de la soumission');
+      }
+    } catch (error) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Erreur',
+        text: error.message || 'Une erreur est survenue lors de la soumission.',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    console.log("Données:", { formData, selectedRows });
+  // Afficher le résumé des sélections
+  const handleShowSummary = () => {
+    if (selectedRows.length === 0) {
+      Swal.fire({
+        icon: 'info',
+        title: 'Aucune sélection',
+        text: 'Veuillez sélectionner au moins un véhicule pour voir le résumé.',
+      });
+      return;
+    }
+    setShowSummary(!showSummary);
+  };
+
+  // Données à afficher selon le type de formulaire
+  const getDataToDisplay = () => {
+    if (activeForm === "renouvellement") {
+      return {
+        incorporable: vehiculesByPolice?.renouvellable?.incorporable || tableData,
+        retirable: vehiculesByPolice?.renouvellable?.retirable || tableData
+      };
+    } else {
+      return vehiculesByPolice.incorporableOrRetirable || tableData;
+    }
   };
 
   return (
@@ -122,6 +178,7 @@ const AddDemandeModal = ({ targetButton }) => {
                 Nouvelle demande
               </h5>
               <button 
+                id="closeModal"
                 type="button" 
                 className="btn-close btn-close-white" 
                 data-bs-dismiss="modal" 
@@ -139,13 +196,36 @@ const AddDemandeModal = ({ targetButton }) => {
                       key={tab}
                       type="button"
                       className={`btn btn-tab ${activeForm === tab ? 'active' : ''}`}
-                      onClick={() => setActiveForm(tab)}
+                      onClick={() => {
+                        setActiveForm(tab);
+                        setSelectedRows([]);
+                        setShowSummary(false);
+                      }}
                     >
                       {tab.charAt(0).toUpperCase() + tab.slice(1)}
                     </button>
                   ))}
                 </div>
               </div>
+              
+              {/* Résumé des sélections */}
+              {showSummary && selectedRows.length > 0 && (
+                <div className="card border-info mb-3">
+                  <div className="card-header bg-info text-white fw-bold">
+                    Résumé des véhicules sélectionnés
+                  </div>
+                  <div className="card-body">
+                    <ul className="list-group">
+                      {formData.selectedVehicules.map(vehicule => (
+                        <li key={vehicule.id} className="list-group-item">
+                          {vehicule.immatriculation} - {vehicule.marque} ({vehicule.typeVehicule})
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
+
               {/* Contenu des onglets */}
               <div className="tab-content">
                 {/* Incorporation/Retrait */}
@@ -155,13 +235,11 @@ const AddDemandeModal = ({ targetButton }) => {
                       <div className="col-12 col-md-6 col-lg-4">
                         <label className="form-label fw-semibold">Numéro police</label>
                         <Select
-                          name="npolice"
+                          name="numPolice"
                           options={numPoliceOptions}
                           placeholder="-- Sélectionner --"
-                          value={numPoliceOptions.find(opt => opt.value === formData.npolice)}
-                          onChange={(selected) => 
-                            setFormData({...formData, npolice: selected?.value || ""})
-                          }
+                          value={numPoliceOptions.find(opt => opt.value === formData.numPolice)}
+                          onChange={handlePolice}
                           classNamePrefix="react-select"
                           noOptionsMessage={() => "Aucune option disponible"}
                         />
@@ -187,14 +265,19 @@ const AddDemandeModal = ({ targetButton }) => {
                         onSelectedElements={handleRowSelect}
                         columns={columnIncorporation}
                         elementKeys={elementKeysIncorporation}
-                        rows={tableData}
+                        rows={getDataToDisplay()}
+                        selectedRows={selectedRows}
                       />
                     </div>
                     
                     <div className="d-flex justify-content-end mt-1">
-                      <button type="button" className="btn btn-outline-primary">
+                      <button 
+                        type="button" 
+                        className="btn btn-outline-primary"
+                        onClick={handleShowSummary}
+                      >
                         <i className="bi bi-file-text me-2"></i>
-                        Résumé
+                        {showSummary ? "Masquer le résumé" : "Résumé"}
                       </button>
                     </div>
                   </div>
@@ -207,13 +290,11 @@ const AddDemandeModal = ({ targetButton }) => {
                       <div className="col-12 col-md-6 col-lg-4">
                         <label className="form-label fw-semibold">Numéro police</label>
                         <Select
-                          name="npolice"
+                          name="numPolice"
                           options={numPoliceOptions}
                           placeholder="-- Sélectionner --"
-                          value={numPoliceOptions.find(opt => opt.value === formData.npolice)}
-                          onChange={(selected) => 
-                            setFormData({...formData, npolice: selected?.value || ""})
-                          }
+                          value={numPoliceOptions.find(opt => opt.value === formData.numPolice)}
+                          onChange={handlePolice}
                           classNamePrefix="react-select"
                           noOptionsMessage={() => "Aucune option disponible"}
                         />
@@ -240,9 +321,10 @@ const AddDemandeModal = ({ targetButton }) => {
 
                           <MultipleSelectData
                             onSelectedElements={handleRowSelect}
-                            rows={tableData}
+                            rows={getDataToDisplay().incorporable}
                             label={columns}
                             elementKeys={elementKeys}
+                            selectedRows={selectedRows}
                           />
                         </div>
                       </div>
@@ -266,9 +348,10 @@ const AddDemandeModal = ({ targetButton }) => {
 
                           <MultipleSelectData
                             onSelectedElements={handleRowSelect}
-                            rows={tableData}
+                            rows={getDataToDisplay().retirable}
                             label={columns}
                             elementKeys={elementKeys}
+                            selectedRows={selectedRows}
                           />
                         
                         </div>
@@ -276,9 +359,13 @@ const AddDemandeModal = ({ targetButton }) => {
                     </div>
                     
                     <div className="d-flex justify-content-end mt-1">
-                      <button type="button" className="btn btn-outline-primary">
+                      <button 
+                        type="button" 
+                        className="btn btn-outline-primary"
+                        onClick={handleShowSummary}
+                      >
                         <i className="bi bi-check-circle me-2"></i>
-                        Vérifier
+                        {showSummary ? "Masquer le résumé" : "Vérifier"}
                       </button>
                     </div>
                   </div>
@@ -296,9 +383,22 @@ const AddDemandeModal = ({ targetButton }) => {
                 <i className="bi bi-x-lg me-2"></i>
                 Fermer
               </button>
-              <button type="submit" className="btn btn-primary">
-                <i className="bi bi-check-circle me-2"></i>
-                Enregistrer
+              <button 
+                type="submit" 
+                className="btn btn-primary"
+                disabled={isSubmitting || selectedRows.length === 0}
+              >
+                {isSubmitting ? (
+                  <>
+                    <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                    Soumission...
+                  </>
+                ) : (
+                  <>
+                    <i className="bi bi-check-circle me-2"></i>
+                    Soumettre
+                  </>
+                )}
               </button>
             </div>
           </form>
@@ -307,4 +407,5 @@ const AddDemandeModal = ({ targetButton }) => {
     </div>
   );
 };
+
 export default AddDemandeModal;

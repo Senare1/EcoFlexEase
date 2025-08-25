@@ -8,11 +8,10 @@ import Wrapper from '../../../components/layout/Wrapper';
 import Select from 'react-select';
 import 'react-datepicker/dist/react-datepicker.css';
 import useStore from '../stores/useStore';
-import { AvenantsImpayeColumns, branches, DeclarationPageColumns } from '../../../../constant';
+import { AvenantsImpayeColumns, branches, TransmissionCourrierColumns } from '../../../../constant';
 import AvenantParVehicule from '../vehicules/AvenantParVehicule';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import AddDeclarationModal from '../../../components/modals/AddDeclarationModal';
-import AddDemandeModal from '../../../components/modals/AddDemandeModal';
+import AddCourrierModal from '../../../components/modals/AddCourrierModal';
 import { useAuth } from '../../../components/contexts/AuthContext';
 
 const TransmissionCourrierPage = () => {
@@ -33,7 +32,11 @@ const TransmissionCourrierPage = () => {
   const { userInfo } = useAuth();
 
   const prevDataLengthRef = useRef(0);
-
+  const natureCourrier = [
+    {value:"incorporation",label:"Incorporation"},
+    {value:"retrait",label:"Retrait"},
+    {value:"renouvellement",label:"Renouvellement"},
+  ]
   const {
     vehiculeNonRenouveles,
     loading,
@@ -51,9 +54,8 @@ const TransmissionCourrierPage = () => {
     });
   }, [fetchVehiculeNonRenouveles, pagination.currentPage, pagination.itemsPerPage]);
 
-
   const { numPoliceOptions, numNumAvenantOptions, numStatutQuittanceOptions, numTypeAvenantOptions } = useMemo(() => {
-    const uniqueNumPolices = [...new Set(userInfo?.polices.map(a => a.NUMEPOLI))];
+    const uniqueNumPolices = [...new Set(userInfo?.polices?.map(a => a.NUMEPOLI))];
     const uniqueTypeAvenants = [...new Set(vehiculeNonRenouveles.map(a => a.CODTYPAV))];
     const uniqueNumAvenants = [...new Set(vehiculeNonRenouveles.map(a => a.NUMEAVEN))];
     const uniqueStatutQuittances = [...new Set(vehiculeNonRenouveles.map(a => a.REFEAVEN))];
@@ -66,10 +68,9 @@ const TransmissionCourrierPage = () => {
     };
   }, [vehiculeNonRenouveles]);
 
-
   const { columns, elementKeys } = useMemo(() => ({
-    columns: DeclarationPageColumns.columns,
-    elementKeys: DeclarationPageColumns.elementKeys
+    columns: TransmissionCourrierColumns.columns,
+    elementKeys: TransmissionCourrierColumns.elementKeys
   }), []);
 
   const handleSearchChange = useCallback((searchValue) => {
@@ -78,6 +79,7 @@ const TransmissionCourrierPage = () => {
       setPagination({ currentPage: 1 });
     }
   }, []);
+
 
   const handleNumAvenantChange = useCallback((selectedOption) => {
     setFiltersForSelect(prev => ({
@@ -193,11 +195,11 @@ const TransmissionCourrierPage = () => {
 
   return (
     <Wrapper>
-      <SectionHeader hasAdd addButtonTarget="addDeclaration" label="Declaration de sinistres" />
+      <SectionHeader hasAdd addButtonTarget="addCourrier" label="Transmission de courrier" />
       <div className="card-body">
         <AccordionAndSearchBar onSearchChange={handleSearchChange}>
           <div className="row px-2">
-             <div className="col-12 col-md-6 col-lg-3 py-1">
+            <div className="col-12 col-md-6 col-lg-3 py-1">
               <label className="control-label">Branche</label>
               <Select
                 options={branches}
@@ -209,23 +211,9 @@ const TransmissionCourrierPage = () => {
               />
             </div> 
             <div className="col-12 col-md-6 col-lg-3 py-1">
-              <label className="control-label">N° Immatriculation</label>
-              <Select
-                options={numPoliceOptions}
-                placeholder="-- Sélectionner --"
-                value={filtersForSelect.numImma}
-                isClearable
-                onChange={handleNumAvenantChange}
-                classNamePrefix="react-select"
-                isDisabled={numPoliceOptions.length === 1}
-                noOptionsMessage={() => 'Aucune option disponible'}
-              />
-            </div>
-
-                        <div className="col-12 col-md-6 col-lg-3 py-1">
               <label className="control-label">Assuré</label>
               <Select
-                options={userInfo?.codes.map(str => ({
+                options={userInfo.codes.map(str => ({
                   value: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`,
                   label: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`
                 }))
@@ -241,7 +229,7 @@ const TransmissionCourrierPage = () => {
             <div className="col-12 col-md-6 col-lg-3 py-1">
               <label className="control-label">Intermédiaire</label>
               <Select
-                options={userInfo?.codes.map(str => ({
+                options={userInfo.codes.map(str => ({
                   value: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`,
                   label: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`
                 }))
@@ -293,7 +281,8 @@ const TransmissionCourrierPage = () => {
             <div className="col-12 col-md-6 col-lg-3 py-1">
               <label className="control-label">Nature Courrier</label>
               <Select
-                options={numTypeAvenantOptions}
+                options={natureCourrier}
+                defaultValue={natureCourrier[0]}
                 placeholder="-- Sélectionner --"
                 value={filtersForSelect.typeAvenant}
                 isClearable
@@ -339,18 +328,18 @@ const TransmissionCourrierPage = () => {
               />
             )}
           </>
-        )} 
+         )} 
       </div>
 
       <ShowModal
         element={selectedElement}
         label="Détail d'un sinistre"
         targetButton="showSinistreModal"
-        columnLabels={DeclarationPageColumns.hiddenColumns}
-        columnValues={DeclarationPageColumns.hiddenElementKeys}
+        columnLabels={TransmissionCourrierColumns.hiddenColumns}
+        columnValues={TransmissionCourrierColumns.hiddenElementKeys}
       />
-      <AddDemandeModal
-        targetButton='addDeclaration'
+      <AddCourrierModal
+        targetButton='addCourrier'
       />
 
       <AvenantParVehicule
