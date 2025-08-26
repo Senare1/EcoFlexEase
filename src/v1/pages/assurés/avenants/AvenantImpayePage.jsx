@@ -195,7 +195,7 @@ const AvenantImpayePage = () => {
 
   return (
     <Wrapper>
-      <SectionHeader hasAdd addButtonTarget='addDemandeVehiculeNonRenouveleModal' label="Avenants impayés" />
+      <SectionHeader label="Avenants impayés" />
       <div className="card-body">
         <AccordionAndSearchBar onSearchChange={handleSearchChange}>
           <div className="row px-2">
