@@ -11,13 +11,21 @@ const AddDemandeModal = ({ targetButton, selectedNature = "incorporation" }) => 
   const [formData, setFormData] = useState({
     naturecourrier: "",
     numPolice: "",
-    selectedVehicules: [],
+    selectedVehicules:{
+      retirable: [],
+      incorporable:[],
+      incorporableOrRetirable: []
+    }
   });
   
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { vehiculesByPolice, fetchVehiculesByPolice, createDemande } = useStore();
   const [activeForm, setActiveForm] = useState(selectedNature);
-  const [selectedRows, setSelectedRows] = useState([]);
+  const [selectedRows, setSelectedRows] = useState({
+    retirable:[],
+    incorporable:[],
+    incorporableOrRetirable:[]
+  });
   const { userInfo } = useAuth();
   const [showSummary, setShowSummary] = useState(false);
 
@@ -85,20 +93,16 @@ const AddDemandeModal = ({ targetButton, selectedNature = "incorporation" }) => 
     }
   }, [fetchVehiculesByPolice]);
 
-  // Gestionnaire de sélection de ligne
-  const handleRowSelect = useCallback((selected) => {
-    setSelectedRows(prev => {
-      const newSelection = prev.includes(selected.id) 
-        ? prev.filter(rowId => rowId !== selected.id) 
-        : [...prev, selected.id];
-      
-      // Mettre à jour les véhicules sélectionnés dans formData
-      const selectedVehicules = tableData.filter(item => newSelection.includes(item.id));
-      setFormData(prev => ({ ...prev, selectedVehicules }));
-      
-      return newSelection;
-    });
-  }, [tableData]);
+  //Les handlers
+  const handleRowSelectIncorporableOrRetirable = async (e) => {
+    
+  }
+  const handleRowSelectRenouvelableIncorporable = async (e) => {
+
+  }
+  const handleRowSelectRenouvelableRetirable = async (e) => {
+
+  }
 
   // Soumission du formulaire
   const handleSubmit = async (e) => {
@@ -168,7 +172,7 @@ const AddDemandeModal = ({ targetButton, selectedNature = "incorporation" }) => 
   };
 
   return (
-    <div className="modal fade" id={targetButton} tabIndex="-1" aria-labelledby={`${targetButton}Label`} aria-hidden="true">
+    <div className="modal fade" id={targetButton} tabIndex={-1 }aria-labelledby={`${targetButton}Label`} aria-hidden="true">
       <div className="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div className="modal-content border-0 shadow-lg">
           <form onSubmit={handleSubmit}>
@@ -209,14 +213,44 @@ const AddDemandeModal = ({ targetButton, selectedNature = "incorporation" }) => 
               </div>
               
               {/* Résumé des sélections */}
-              {showSummary && selectedRows.length > 0 && (
+              {((showSummary && activeForm === "renouvellement") && (selectedRows.incorporable.length > 0 || selectedRows.retirable.length > 0)) && (
+                <div className="card border-info mb-3">
+                  <div className="card-header bg-info text-white fw-bold">
+                    Résumé des véhicules sélectionnés
+                  </div>
+                  <div className="card-body">
+                    {selectedRows.incorporable.length > 0 && <>
+                    <h4 className="text-center border p-2">Les nouveaux véhicules à incorporer dans le renouvellement</h4>
+                    <ul className="list-group">
+                      {formData.selectedVehicules.incorporable.map(vehicule => (
+                        <li key={vehicule.id} className="list-group-item">
+                          {vehicule.immatriculation} - {vehicule.marque} ({vehicule.typeVehicule})
+                        </li>
+                      ))}
+                    </ul>
+                    </>}
+                    {selectedRows.retirable.length > 0 && <>
+                    <h4 className="text-center border p-2">Les nouveaux véhicules à retirer dans le renouvellement</h4>
+                    <ul className="list-group">
+                      {formData.selectedVehicules.incorporable.map(vehicule => (
+                        <li key={vehicule.id} className="list-group-item">
+                          {vehicule.immatriculation} - {vehicule.marque} ({vehicule.typeVehicule})
+                        </li>
+                      ))}
+                    </ul>
+                    </>}
+                  </div>
+                </div>
+              )}
+              {/* Résumé des sélections */}
+              {((showSummary && (activeForm === "incorporable"|| activeForm === "retrait")) && (selectedRows.incorporable.length > 0 || selectedRows.retirable.length > 0)) && (
                 <div className="card border-info mb-3">
                   <div className="card-header bg-info text-white fw-bold">
                     Résumé des véhicules sélectionnés
                   </div>
                   <div className="card-body">
                     <ul className="list-group">
-                      {formData.selectedVehicules.map(vehicule => (
+                      {formData.selectedVehicules.incorporableOrRetirable.map(vehicule => (
                         <li key={vehicule.id} className="list-group-item">
                           {vehicule.immatriculation} - {vehicule.marque} ({vehicule.typeVehicule})
                         </li>
@@ -262,7 +296,7 @@ const AddDemandeModal = ({ targetButton, selectedNature = "incorporation" }) => 
                       </div>
                       
                       <MultipleSelectData
-                        onSelectedElements={handleRowSelect}
+                        onSelectedElements={handleRowSelectIncorporableOrRetirable}
                         columns={columnIncorporation}
                         elementKeys={elementKeysIncorporation}
                         rows={getDataToDisplay()}
@@ -320,7 +354,7 @@ const AddDemandeModal = ({ targetButton, selectedNature = "incorporation" }) => 
                           </div>
 
                           <MultipleSelectData
-                            onSelectedElements={handleRowSelect}
+                            onSelectedElements={handleRowSelectRenouvelableIncorporable}
                             rows={getDataToDisplay().incorporable}
                             label={columns}
                             elementKeys={elementKeys}
@@ -347,7 +381,7 @@ const AddDemandeModal = ({ targetButton, selectedNature = "incorporation" }) => 
                           </div>
 
                           <MultipleSelectData
-                            onSelectedElements={handleRowSelect}
+                            onSelectedElements={handleRowSelectRenouvelableRetirable}
                             rows={getDataToDisplay().retirable}
                             label={columns}
                             elementKeys={elementKeys}

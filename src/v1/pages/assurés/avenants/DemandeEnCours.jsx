@@ -332,7 +332,7 @@ const DemandeEnCours = ({selectedNature}) => {
 
       <AddDemandeModal
         targetButton="addDemandeVehiculeNonRenouveleModal"
-        // selectedNature={selectedNature}
+        selectedNature={selectedNature}
       />
 
     </Wrapper>
