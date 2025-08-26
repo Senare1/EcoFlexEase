@@ -242,12 +242,12 @@ const AddDeclarationModal = ({ targetButton }) => {
       <div
         className="modal fade"
         id={`${targetButton}`}
-        tabIndex="-1"
+        tabIndex={-1}
         aria-labelledby={`${targetButton}ModalLabel`}
         aria-hidden="true"
       >
         <div className="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-          <div className="modal-content">
+          <div className="modal-content border-0 shadow-lg">
             
               <div className="modal-header bg-primary text-white">
                 <h5 className="modal-title fs-5 fw-bold" id="addelementModalLabel">

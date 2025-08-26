@@ -1,35 +1,48 @@
-import React, {  useMemo, useState, useCallback } from "react";
+import React, { useMemo, useState, useCallback } from "react";
 import Select from "react-select";
-import '../.././../assets/css/demande.css';
+// import '../../../assets/css/demande.css';
+import Swal from "sweetalert2";
 import { useAuth } from "../contexts/AuthContext";
 import MultipleSelectData from "../layout/MultipleSelectData";
 import useStore from "../../pages/assurés/stores/useStore";
 import showSuccessToast from "../ui/showSuccessToast";
-import Swal from "sweetalert2";
+import './../../../assets/css/demande.css'
 
 const AddDemandeModal = ({ targetButton, selectedNature = "incorporation" }) => {
   const [formData, setFormData] = useState({
     naturecourrier: "",
     numPolice: "",
-    selectedVehicules:{
+    selectedVehicules: {
       retirable: [],
-      incorporable:[],
+      incorporable: [],
       incorporableOrRetirable: []
     }
   });
+
+  const handleClose = () => {
+    setFormData({
+    naturecourrier: "",
+    numPolice: "",
+    selectedVehicules: {
+      retirable: [],
+      incorporable: [],
+      incorporableOrRetirable: []
+    }
+  })
+  }
   
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { vehiculesByPolice, fetchVehiculesByPolice, createDemande } = useStore();
   const [activeForm, setActiveForm] = useState(selectedNature);
   const [selectedRows, setSelectedRows] = useState({
-    retirable:[],
-    incorporable:[],
-    incorporableOrRetirable:[]
+    retirable: [],
+    incorporable: [],
+    incorporableOrRetirable: []
   });
   const { userInfo } = useAuth();
   const [showSummary, setShowSummary] = useState(false);
 
-  // Données statiques pour les tests (à remplacer par les données réelles)
+  // Données statiques pour les tests
   const tableData = useMemo(() => [
     {
       id: 1,
@@ -53,7 +66,7 @@ const AddDemandeModal = ({ targetButton, selectedNature = "incorporation" }) => 
     },
   ], []);
 
-  const columns = ["Détails véhicule"];
+  const label = "Détails véhicule";
   const elementKeys = ["immatriculation", "premiereCirculation", "marque", "typeVehicule"];
 
   const columnIncorporation = [
@@ -93,23 +106,63 @@ const AddDemandeModal = ({ targetButton, selectedNature = "incorporation" }) => 
     }
   }, [fetchVehiculesByPolice]);
 
-  //Les handlers
-  const handleRowSelectIncorporableOrRetirable = async (e) => {
-    
-  }
-  const handleRowSelectRenouvelableIncorporable = async (e) => {
+  // Handlers de sélection
+  const handleRowSelectIncorporableOrRetirable = useCallback((selectedItems) => {
+    setSelectedRows(prev => ({
+      ...prev,
+      incorporableOrRetirable: selectedItems
+    }));
+    setFormData(prev => ({
+      ...prev,
+      selectedVehicules: {
+        ...prev.selectedVehicules,
+        incorporableOrRetirable: selectedItems
+      }
+    }));
+  }, []);
 
-  }
-  const handleRowSelectRenouvelableRetirable = async (e) => {
+  const handleRowSelectRenouvelableIncorporable = useCallback((selectedItems) => {
+    setSelectedRows(prev => ({
+      ...prev,
+      incorporable: selectedItems
+    }));
+    setFormData(prev => ({
+      ...prev,
+      selectedVehicules: {
+        ...prev.selectedVehicules,
+        incorporable: selectedItems
+      }
+    }));
+  }, []);
 
-  }
+  const handleRowSelectRenouvelableRetirable = useCallback((selectedItems) => {
+    setSelectedRows(prev => ({
+      ...prev,
+      retirable: selectedItems
+    }));
+    setFormData(prev => ({
+      ...prev,
+      selectedVehicules: {
+        ...prev.selectedVehicules,
+        retirable: selectedItems
+      }
+    }));
+  }, []);
+
+  // Vérifier si au moins un véhicule est sélectionné
+  const hasSelectedVehicles = useCallback(() => {
+    if (activeForm === "renouvellement") {
+      return selectedRows.incorporable.length > 0 || selectedRows.retirable.length > 0;
+    } else {
+      return selectedRows.incorporableOrRetirable.length > 0;
+    }
+  }, [activeForm, selectedRows]);
 
   // Soumission du formulaire
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    // Validation : vérifier qu'au moins un véhicule est sélectionné
-    if (selectedRows.length === 0) {
+    if (!hasSelectedVehicles()) {
       Swal.fire({
         icon: 'warning',
         title: 'Sélection requise',
@@ -130,7 +183,6 @@ const AddDemandeModal = ({ targetButton, selectedNature = "incorporation" }) => 
           title: 'Déclaration soumise avec succès!',
           timer: 3000
         });
-        // Fermer le modal après succès
         document.getElementById('closeModal').click();
       } else {
         throw new Error(response.message || 'Erreur lors de la soumission');
@@ -148,7 +200,7 @@ const AddDemandeModal = ({ targetButton, selectedNature = "incorporation" }) => 
 
   // Afficher le résumé des sélections
   const handleShowSummary = () => {
-    if (selectedRows.length === 0) {
+    if (!hasSelectedVehicles()) {
       Swal.fire({
         icon: 'info',
         title: 'Aucune sélection',
@@ -167,15 +219,19 @@ const AddDemandeModal = ({ targetButton, selectedNature = "incorporation" }) => 
         retirable: vehiculesByPolice?.renouvellable?.retirable || tableData
       };
     } else {
-      return vehiculesByPolice.incorporableOrRetirable || tableData;
+      return vehiculesByPolice?.incorporableOrRetirable || tableData;
     }
   };
 
   return (
-    <div className="modal fade" id={targetButton} tabIndex={-1 }aria-labelledby={`${targetButton}Label`} aria-hidden="true">
-      <div className="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div 
+      className="modal fade" 
+      id={targetButton} 
+      tabIndex={-1} 
+      aria-labelledby={`${targetButton}Label`} 
+      aria-hidden="true">
+        <div className="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div className="modal-content border-0 shadow-lg">
-          <form onSubmit={handleSubmit}>
             {/* Header */}
             <div className="modal-header bg-primary text-white">
               <h5 className="modal-title fs-5 fw-bold" id={`${targetButton}Label`}>
@@ -187,12 +243,13 @@ const AddDemandeModal = ({ targetButton, selectedNature = "incorporation" }) => 
                 className="btn-close btn-close-white" 
                 data-bs-dismiss="modal" 
                 aria-label="Close"
+                onClick={handleClose}
               ></button>
             </div>
-
             {/* Body */}
             <div className="modal-body p-4">
               {/* Onglets */}
+              <form onSubmit={handleSubmit}>
               <div className="mb-4">
                 <div className="d-flex border-bottom">
                   {["incorporation", "retrait", "renouvellement"].map((tab) => (
@@ -202,7 +259,11 @@ const AddDemandeModal = ({ targetButton, selectedNature = "incorporation" }) => 
                       className={`btn btn-tab ${activeForm === tab ? 'active' : ''}`}
                       onClick={() => {
                         setActiveForm(tab);
-                        setSelectedRows([]);
+                        setSelectedRows({
+                          retirable: [],
+                          incorporable: [],
+                          incorporableOrRetirable: []
+                        });
                         setShowSummary(false);
                       }}
                     >
@@ -212,45 +273,50 @@ const AddDemandeModal = ({ targetButton, selectedNature = "incorporation" }) => 
                 </div>
               </div>
               
-              {/* Résumé des sélections */}
-              {((showSummary && activeForm === "renouvellement") && (selectedRows.incorporable.length > 0 || selectedRows.retirable.length > 0)) && (
+              {/* Résumé pour renouvellement */}
+              {showSummary && activeForm === "renouvellement" && (
                 <div className="card border-info mb-3">
                   <div className="card-header bg-info text-white fw-bold">
                     Résumé des véhicules sélectionnés
                   </div>
                   <div className="card-body">
-                    {selectedRows.incorporable.length > 0 && <>
-                    <h4 className="text-center border p-2">Les nouveaux véhicules à incorporer dans le renouvellement</h4>
-                    <ul className="list-group">
-                      {formData.selectedVehicules.incorporable.map(vehicule => (
-                        <li key={vehicule.id} className="list-group-item">
-                          {vehicule.immatriculation} - {vehicule.marque} ({vehicule.typeVehicule})
-                        </li>
-                      ))}
-                    </ul>
-                    </>}
-                    {selectedRows.retirable.length > 0 && <>
-                    <h4 className="text-center border p-2">Les nouveaux véhicules à retirer dans le renouvellement</h4>
-                    <ul className="list-group">
-                      {formData.selectedVehicules.incorporable.map(vehicule => (
-                        <li key={vehicule.id} className="list-group-item">
-                          {vehicule.immatriculation} - {vehicule.marque} ({vehicule.typeVehicule})
-                        </li>
-                      ))}
-                    </ul>
-                    </>}
+                    {selectedRows.incorporable.length > 0 && (
+                      <>
+                        <h6 className="text-center border p-2">Véhicules à incorporer</h6>
+                        <ul className="list-group mb-3">
+                          {selectedRows.incorporable.map(vehicule => (
+                            <li key={vehicule.id} className="list-group-item">
+                              {vehicule.immatriculation} - {vehicule.marque} ({vehicule.typeVehicule})
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                    {selectedRows.retirable.length > 0 && (
+                      <>
+                        <h6 className="text-center border p-2">Véhicules à retirer</h6>
+                        <ul className="list-group">
+                          {selectedRows.retirable.map(vehicule => (
+                            <li key={vehicule.id} className="list-group-item">
+                              {vehicule.immatriculation} - {vehicule.marque} ({vehicule.typeVehicule})
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
                   </div>
                 </div>
               )}
-              {/* Résumé des sélections */}
-              {((showSummary && (activeForm === "incorporable"|| activeForm === "retrait")) && (selectedRows.incorporable.length > 0 || selectedRows.retirable.length > 0)) && (
+
+              {/* Résumé pour incorporation/retrait */}
+              {showSummary && (activeForm === "incorporation" || activeForm === "retrait") && (
                 <div className="card border-info mb-3">
                   <div className="card-header bg-info text-white fw-bold">
                     Résumé des véhicules sélectionnés
                   </div>
                   <div className="card-body">
                     <ul className="list-group">
-                      {formData.selectedVehicules.incorporableOrRetirable.map(vehicule => (
+                      {selectedRows.incorporableOrRetirable.map(vehicule => (
                         <li key={vehicule.id} className="list-group-item">
                           {vehicule.immatriculation} - {vehicule.marque} ({vehicule.typeVehicule})
                         </li>
@@ -300,11 +366,11 @@ const AddDemandeModal = ({ targetButton, selectedNature = "incorporation" }) => 
                         columns={columnIncorporation}
                         elementKeys={elementKeysIncorporation}
                         rows={getDataToDisplay()}
-                        selectedRows={selectedRows}
+                        selectedRows={selectedRows.incorporableOrRetirable}
                       />
                     </div>
                     
-                    <div className="d-flex justify-content-end mt-1">
+                    <div className="d-flex justify-content-end mt-3">
                       <button 
                         type="button" 
                         className="btn btn-outline-primary"
@@ -320,7 +386,7 @@ const AddDemandeModal = ({ targetButton, selectedNature = "incorporation" }) => 
                 {/* Renouvellement */}
                 {activeForm === "renouvellement" && (
                   <div className="tab-pane show active">
-                    <div className="row g-1 mb-2">
+                    <div className="row g-1 mb-3">
                       <div className="col-12 col-md-6 col-lg-4">
                         <label className="form-label fw-semibold">Numéro police</label>
                         <Select
@@ -336,7 +402,7 @@ const AddDemandeModal = ({ targetButton, selectedNature = "incorporation" }) => 
                     </div>
 
                     <div className="row g-3">
-                      {/* Tableau 1 */}
+                      {/* Tableau 1 - Véhicules à incorporer */}
                       <div className="col-md-6">
                         <div className="card border-0 shadow-sm h-100">
                           <div className="card-header bg-white border-0 d-flex justify-content-between align-items-center">
@@ -356,14 +422,14 @@ const AddDemandeModal = ({ targetButton, selectedNature = "incorporation" }) => 
                           <MultipleSelectData
                             onSelectedElements={handleRowSelectRenouvelableIncorporable}
                             rows={getDataToDisplay().incorporable}
-                            label={columns}
+                            label={label}
                             elementKeys={elementKeys}
-                            selectedRows={selectedRows}
+                            selectedRows={selectedRows.incorporable}
                           />
                         </div>
                       </div>
 
-                      {/* Tableau 2 */}
+                      {/* Tableau 2 - Véhicules à retirer */}
                       <div className="col-md-6">
                         <div className="card border-0 shadow-sm h-100">
                           <div className="card-header bg-white border-0 d-flex justify-content-between align-items-center">
@@ -383,16 +449,15 @@ const AddDemandeModal = ({ targetButton, selectedNature = "incorporation" }) => 
                           <MultipleSelectData
                             onSelectedElements={handleRowSelectRenouvelableRetirable}
                             rows={getDataToDisplay().retirable}
-                            label={columns}
+                            label={label}
                             elementKeys={elementKeys}
-                            selectedRows={selectedRows}
+                            selectedRows={selectedRows.retirable}
                           />
-                        
                         </div>
                       </div>
                     </div>
                     
-                    <div className="d-flex justify-content-end mt-1">
+                    <div className="d-flex justify-content-end mt-3">
                       <button 
                         type="button" 
                         className="btn btn-outline-primary"
@@ -405,37 +470,38 @@ const AddDemandeModal = ({ targetButton, selectedNature = "incorporation" }) => 
                   </div>
                 )}
               </div>
+            </form>
             </div>
-
-            {/* Footer */}
-            <div className="modal-footer bg-light">
-              <button 
-                type="button" 
-                className="btn btn-outline-secondary" 
-                data-bs-dismiss="modal"
-              >
-                <i className="bi bi-x-lg me-2"></i>
-                Fermer
-              </button>
-              <button 
-                type="submit" 
-                className="btn btn-primary"
-                disabled={isSubmitting || selectedRows.length === 0}
-              >
-                {isSubmitting ? (
-                  <>
-                    <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                    Soumission...
-                  </>
-                ) : (
-                  <>
-                    <i className="bi bi-check-circle me-2"></i>
-                    Soumettre
-                  </>
-                )}
-              </button>
-            </div>
-          </form>
+                    {/* Footer */}
+        <div className="modal-footer bg-light">
+          <button 
+            type="button" 
+            className="btn btn-outline-secondary" 
+            data-bs-dismiss="modal"
+            onClick={handleClose}
+          >
+            <i className="bi bi-x-lg me-2"></i>
+            Fermer
+          </button>
+          <button 
+            type="submit" 
+            form="formGlobal"
+            className="btn btn-primary"
+            disabled={isSubmitting || !hasSelectedVehicles()}
+          >
+            {isSubmitting ? (
+              <>
+                <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                Soumission...
+              </>
+            ) : (
+              <>
+                <i className="bi bi-check-circle me-2"></i>
+                Soumettre
+              </>
+            )}
+          </button>
+        </div>
         </div>
       </div>
     </div>
