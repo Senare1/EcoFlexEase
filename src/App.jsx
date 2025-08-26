@@ -30,6 +30,10 @@ import TransmissionCourrierPage from './v1/pages/assurés/sinistres/Transmission
 import FinanceDash from './v1/pages/assurés/finances/FinanceDash.jsx'
 import SupportPage from './v1/pages/commons/SupportPage.jsx'
 import { adminRoutes, assuresRoutes } from './v1/utils/routes.js'
+import AdminHome from './v1/pages/admin/AdminHome.jsx'
+import UserPage from './v1/pages/admin/users/UserPage.jsx'
+import ResourcePage from './v1/pages/admin/ressources/ResourcePage.jsx'
+import LogPage from './v1/pages/admin/logs/LogPage.jsx'
 
 const App = () => {
   return (
@@ -49,10 +53,14 @@ const App = () => {
 
           {/* Routes pour admin */}
           <Route path='/admins' element={<LayoutPage routes={adminRoutes}/>}>
-            <Route path='home' element={<Home />} />
+            <Route path='home' element={<AdminHome />} />
             <Route path='home'>
               <Route path="dashboard" element={<Dashboard />} />  
             </Route>
+            <Route path='users' element={<UserPage />} />
+            <Route path='ressources' element={<ResourcePage />} />
+            <Route path='logs' element={<LogPage />} />
+            
           </Route>
 
           {/* Protected Routes */}
