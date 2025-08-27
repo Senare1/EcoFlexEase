@@ -11,7 +11,7 @@ const Correspondance = () => {
 
   const productionItems = [
     {
-      title: "Incorporation",
+      title: "Incorporations",
       icon: "_bi bi-truck",
       color: "primary",
       description: "Vue d'ensemble sur les incorporations de véhicule",
@@ -19,7 +19,7 @@ const Correspondance = () => {
       total: 42,
     },
     {
-      title: "Retrait",
+      title: "Retraits",
       icon: "_bi bi-box-arrow-right",
       color: "success",
       description: "Vue d'ensemble sur les retraits de véhicule",
@@ -27,7 +27,7 @@ const Correspondance = () => {
       total: 18,
     },
     {
-      title: "Renouvellement",
+      title: "Renouvellements",
       icon: "_bi bi-arrow-repeat",
       color: "info",
       description: "Vue d'ensemble sur les renouvellements d'assurance",

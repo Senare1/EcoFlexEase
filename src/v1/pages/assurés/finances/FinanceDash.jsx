@@ -2,6 +2,91 @@ import React, { useState, useEffect } from 'react';
 
 const FinanceDash = () => {
   const [isMediaQueryActive, setIsMediaQueryActive] = useState(false);
+  const [selectedCode, setSelectedCode] = useState('');
+  const [selectedAssure, setSelectedAssure] = useState('');
+  const [selectedPolice, setSelectedPolice] = useState('');
+  const [filteredAssures, setFilteredAssures] = useState([]);
+  const [filteredPolices, setFilteredPolices] = useState([]);
+
+  // Données simulées avec hiérarchie
+  const fakeData = {
+    codesIntermediaires: [
+      { 
+        id: '12345', 
+        name: '12345',
+        assures: [
+          {
+            id: '11111',
+            name: '11111',
+            polices: ['44444', '55555'],
+            emissions: [
+              { date: '02-04-2020', police: 44444, avenant: 112233, prime: 1000 },
+              { date: '05-04-2020', police: 55555, avenant: 7754565, prime: 1700 }
+            ],
+            encaissements: [
+              { date: '01/01/2023', nature: 'Paiement client', reference: 'Ref-04555', montant: 200 },
+              { date: '02/01/2023', nature: 'Règlement facture', reference: 'Ref-04556', montant: 300 }
+            ],
+            solde: { ancien: 20800000, nouveau: 24580000000, total: 58000000000 }
+          }
+        ]
+      },
+      { 
+        id: '67890', 
+        name: '67890',
+        assures: [
+          {
+            id: '22222',
+            name: '22222',
+            polices: ['66666', '77777'],
+            emissions: [
+              { date: '10-05-2020', police: 66666, avenant: 445566, prime: 2500 },
+              { date: '15-05-2020', police: 77777, avenant: 778899, prime: 3200 }
+            ],
+            encaissements: [
+              { date: '10/02/2023', nature: 'Virement bancaire', reference: 'Ref-04560', montant: 500 },
+              { date: '15/02/2023', nature: 'Chèque', reference: 'Ref-04561', montant: 400 }
+            ],
+            solde: { ancien: 15600000, nouveau: 18950000000, total: 42000000000 }
+          }
+        ]
+      },
+      { 
+        id: '24680', 
+        name: '24680',
+        assures: [
+          {
+            id: '33333',
+            name: '33333',
+            polices: ['88888', '99999'],
+            emissions: [
+              { date: '20-06-2020', police: 88888, avenant: 334455, prime: 1800 },
+              { date: '25-06-2020', police: 99999, avenant: 667788, prime: 2100 }
+            ],
+            encaissements: [
+              { date: '20/03/2023', nature: 'Espèces', reference: 'Ref-04565', montant: 350 },
+              { date: '25/03/2023', nature: 'Carte bancaire', reference: 'Ref-04566', montant: 450 }
+            ],
+            solde: { ancien: 18500000, nouveau: 22130000000, total: 51000000000 }
+          }
+        ]
+      }
+    ],
+    // Données par défaut (quand rien n'est sélectionné)
+    defaultData: {
+      emissions: [
+        { date: '02-04-2020', police: 67890, avenant: 112233, prime: 1000 },
+        { date: '03-04-2020', police: 78445, avenant: 7754565, prime: 1700 },
+        { date: '08-12-2023', police: 788665, avenant: 784562, prime: 1900 }
+      ],
+      encaissements: [
+        { date: '01/01/2023', nature: 'Paiement client', reference: 'Ref-04555', montant: 200 },
+        { date: '02/01/2023', nature: 'Règlement facture', reference: 'Ref-04556', montant: 300 },
+        { date: '03/01/2023', nature: 'Virement bancaire', reference: 'Ref-04557', montant: 150 }
+      ],
+      solde: { ancien: 20800000, nouveau: 24580000000, total: 58000000000 }
+    }
+  };
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(max-width: 768px)');
@@ -20,6 +105,96 @@ const FinanceDash = () => {
   const formatNumber = (number) => {
     return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   };
+
+  // Fonction pour gérer le changement de sélection du code intermédiaire
+  const handleCodeChange = (e) => {
+    const codeId = e.target.value;
+    setSelectedCode(codeId);
+    setSelectedAssure('');
+    setSelectedPolice('');
+    
+    if (codeId) {
+      const code = fakeData.codesIntermediaires.find(c => c.id === codeId);
+      setFilteredAssures(code ? code.assures : []);
+      setFilteredPolices([]);
+    } else {
+      setFilteredAssures([]);
+      setFilteredPolices([]);
+    }
+  };
+
+  // Fonction pour gérer le changement de sélection du numéro assuré
+  const handleAssureChange = (e) => {
+    const assureId = e.target.value;
+    setSelectedAssure(assureId);
+    setSelectedPolice('');
+    
+    if (assureId && selectedCode) {
+      const code = fakeData.codesIntermediaires.find(c => c.id === selectedCode);
+      if (code) {
+        const assure = code.assures.find(a => a.id === assureId);
+        setFilteredPolices(assure ? assure.polices : []);
+      }
+    } else {
+      setFilteredPolices([]);
+    }
+  };
+
+  // Fonction pour gérer le changement de sélection du numéro de police
+  const handlePoliceChange = (e) => {
+    setSelectedPolice(e.target.value);
+  };
+
+  // Déterminer quelle donnée afficher en fonction de la sélection
+  const getCurrentData = () => {
+    if (selectedPolice && selectedAssure && selectedCode) {
+      const code = fakeData.codesIntermediaires.find(c => c.id === selectedCode);
+      if (code) {
+        const assure = code.assures.find(a => a.id === selectedAssure);
+        if (assure) {
+          // Pour simplifier, on retourne les données de l'assuré même si une police spécifique est sélectionnée
+          return {
+            emissions: assure.emissions.filter(e => e.police.toString() === selectedPolice),
+            encaissements: assure.encaissements,
+            solde: assure.solde
+          };
+        }
+      }
+    } else if (selectedAssure && selectedCode) {
+      const code = fakeData.codesIntermediaires.find(c => c.id === selectedCode);
+      if (code) {
+        const assure = code.assures.find(a => a.id === selectedAssure);
+        if (assure) {
+          return {
+            emissions: assure.emissions,
+            encaissements: assure.encaissements,
+            solde: assure.solde
+          };
+        }
+      }
+    } else if (selectedCode) {
+      const code = fakeData.codesIntermediaires.find(c => c.id === selectedCode);
+      if (code) {
+        // Fusionner les données de tous les assurés de ce code
+        const allEmissions = code.assures.flatMap(a => a.emissions);
+        const allEncaissements = code.assures.flatMap(a => a.encaissements);
+        const totalAncien = code.assures.reduce((sum, a) => sum + a.solde.ancien, 0);
+        const totalNouveau = code.assures.reduce((sum, a) => sum + a.solde.nouveau, 0);
+        const totalTotal = code.assures.reduce((sum, a) => sum + a.solde.total, 0);
+        
+        return {
+          emissions: allEmissions,
+          encaissements: allEncaissements,
+          solde: { ancien: totalAncien, nouveau: totalNouveau, total: totalTotal }
+        };
+      }
+    }
+    
+    // Données par défaut
+    return fakeData.defaultData;
+  };
+
+  const currentData = getCurrentData();
 
   return (
     <>
@@ -119,9 +294,6 @@ const FinanceDash = () => {
             display: flex;
             justify-content: flex-start;
           }
-          
-       
-          
           
           .btn-icon {
             font-weight: bold;
@@ -400,35 +572,56 @@ const FinanceDash = () => {
       </style>
 
       <div className="finance-dashboard">
-   
-        
         <div className="dashboard-card">
           <div className="filters-section">
             <div className="filters-grid">
               <div className="filter-group">
                 <label htmlFor="code">Code Intermédiaire</label>
-                <select name="code" id="code" className="form-select">
+                <select 
+                  name="code" 
+                  id="code" 
+                  className="form-select"
+                  value={selectedCode}
+                  onChange={handleCodeChange}
+                >
                   <option value="">-- Sélectionner --</option>
-                  <option value="12345">{formatNumber(12345)}</option>
-                  <option value="67890">{formatNumber(67890)}</option>
+                  {fakeData.codesIntermediaires.map(code => (
+                    <option key={code.id} value={code.id}>{formatNumber(code.name)}</option>
+                  ))}
                 </select>
               </div>
               
               <div className="filter-group">
                 <label htmlFor="assure">N° Assuré</label>
-                <select name="assure" id="assure" className="form-select">
+                <select 
+                  name="assure" 
+                  id="assure" 
+                  className="form-select"
+                  value={selectedAssure}
+                  onChange={handleAssureChange}
+                  disabled={!selectedCode}
+                >
                   <option value="">-- Sélectionner --</option>
-                  <option value="12345">{formatNumber(12345)}</option>
-                  <option value="67890">{formatNumber(67890)}</option>
+                  {filteredAssures.map(assure => (
+                    <option key={assure.id} value={assure.id}>{formatNumber(assure.name)}</option>
+                  ))}
                 </select>
               </div>
               
               <div className="filter-group">
                 <label htmlFor="police">N° Police</label>
-                <select name="police" id="police" className="form-select">
+                <select 
+                  name="police" 
+                  id="police" 
+                  className="form-select"
+                  value={selectedPolice}
+                  onChange={handlePoliceChange}
+                  disabled={!selectedAssure}
+                >
                   <option value="">-- Sélectionner --</option>
-                  <option value="12345">{formatNumber(12345)}</option>
-                  <option value="67890">{formatNumber(67890)}</option>
+                  {filteredPolices.map(police => (
+                    <option key={police} value={police}>{formatNumber(police)}</option>
+                  ))}
                 </select>
               </div>
               
@@ -441,8 +634,6 @@ const FinanceDash = () => {
                   name="debut-inventaire"
                 />
               </div>
-              
-           
             </div>
           </div>
           
@@ -450,7 +641,7 @@ const FinanceDash = () => {
             <div className="solde-card">
               <span className="solde-label">Solde Ancien</span>
               <span className="solde-arrow">→</span>
-              <span className="solde-amount">{formatNumber(20800000)} FCFA</span>
+              <span className="solde-amount">{formatNumber(currentData.solde.ancien)} FCFA</span>
             </div>
           </div>
           
@@ -469,24 +660,14 @@ const FinanceDash = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      <tr>
-                        <td>02-04-2020</td>
-                        <td>{formatNumber(67890)}</td>
-                        <td>{formatNumber(112233)}</td>
-                        <td>{formatNumber(1000)} FCFA</td>
-                      </tr>
-                      <tr>
-                        <td>03-04-2020</td>
-                        <td>{formatNumber(78445)}</td>
-                        <td>{formatNumber(7754565)}</td>
-                        <td>{formatNumber(1700)} FCFA</td>
-                      </tr>
-                      <tr>
-                        <td>08-12-2023</td>
-                        <td>{formatNumber(788665)}</td>
-                        <td>{formatNumber(784562)}</td>
-                        <td>{formatNumber(1900)} FCFA</td>
-                      </tr>
+                      {currentData.emissions.map((emission, index) => (
+                        <tr key={index}>
+                          <td>{emission.date}</td>
+                          <td>{formatNumber(emission.police)}</td>
+                          <td>{formatNumber(emission.avenant)}</td>
+                          <td>{formatNumber(emission.prime)} FCFA</td>
+                        </tr>
+                      ))}
                     </tbody>
                   </table>
                 </div>
@@ -507,24 +688,14 @@ const FinanceDash = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      <tr>
-                        <td>01/01/2023</td>
-                        <td>Paiement client</td>
-                        <td>Ref-04555</td>
-                        <td>{formatNumber(200)} FCFA</td>
-                      </tr>
-                      <tr>
-                        <td>02/01/2023</td>
-                        <td>Règlement facture</td>
-                        <td>Ref-04556</td>
-                        <td>{formatNumber(300)} FCFA</td>
-                      </tr>
-                      <tr>
-                        <td>03/01/2023</td>
-                        <td>Virement bancaire</td>
-                        <td>Ref-04557</td>
-                        <td>{formatNumber(150)} FCFA</td>
-                      </tr>
+                      {currentData.encaissements.map((encaissement, index) => (
+                        <tr key={index}>
+                          <td>{encaissement.date}</td>
+                          <td>{encaissement.nature}</td>
+                          <td>{encaissement.reference}</td>
+                          <td>{formatNumber(encaissement.montant)} FCFA</td>
+                        </tr>
+                      ))}
                     </tbody>
                   </table>
                 </div>
@@ -536,13 +707,13 @@ const FinanceDash = () => {
             <div className="solde-card">
               <span className="solde-label">Solde Nouveau</span>
               <span className="solde-arrow">→</span>
-              <span className="solde-amount">{formatNumber(24580000000)} FCFA</span>
+              <span className="solde-amount">{formatNumber(currentData.solde.nouveau)} FCFA</span>
             </div>
             
             <div className="solde-card total">
               <span className="solde-label">Total Solde</span>
               <span className="solde-arrow">→</span>
-              <span className="solde-amount">{formatNumber(58000000000)} FCFA</span>
+              <span className="solde-amount">{formatNumber(currentData.solde.total)} FCFA</span>
             </div>
           </div>
         </div>
