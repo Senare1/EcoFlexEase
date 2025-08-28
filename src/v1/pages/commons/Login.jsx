@@ -23,15 +23,23 @@ const Login = () => {
   const carouselItems = [
     {
       id: 1,
-      image: "images/vehicule_new.jpeg",
+      image: "images/carroussel_1.jpeg",
     },
     {
       id: 2,
-      image: "images/vehicule_assure.jpeg",
+      image: "images/carroussel_2.jpeg",
     },
     {
       id: 3,
-      image: "images/vehicule_non_renouvele.jpeg",
+      image: "images/carroussel_3.jpeg",
+    },
+    {
+      id: 4,
+      image: "images/carroussel_4.jpeg",
+    },
+    {
+      id: 5,
+      image: "images/carroussel_5.jpeg",
     }
   ];
 
