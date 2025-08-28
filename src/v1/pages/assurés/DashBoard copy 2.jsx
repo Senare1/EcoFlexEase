@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { Bar } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -11,8 +11,6 @@ import {
   Tooltip,
   Legend,
 } from "chart.js";
-import { useAuth } from "../../components/contexts/AuthContext";
-// import '@fortawesome/fontawesome-free/css/all.min.css'
 
 // Enregistrer les composants de Chart.js
 ChartJS.register(
@@ -29,12 +27,267 @@ ChartJS.register(
 const Dashboard = () => {
   const [selectedPolicy, setSelectedPolicy] = useState("");
   const [selectedIntermediary, setSelectedIntermediary] = useState("");
-  const { userInfo } = useAuth();
 
-  // Trouver la police sélectionnée pour afficher ses détails
-  const selectedPolicyData = userInfo?.polices?.find(
-    (policy) => policy.NUMEPOLI === selectedPolicy
-  );
+  // Mock des données utilisateur avec 3 polices et 3 intermédiaires par police
+  const userInfo = {
+    polices: [
+      { NUMEPOLI: "POL001", CODEINTE: "INT001", DATEECHE: "29/04/2026" },
+      { NUMEPOLI: "POL001", CODEINTE: "INT002", DATEECHE: "29/04/2026" },
+      { NUMEPOLI: "POL001", CODEINTE: "INT003", DATEECHE: "29/04/2026" },
+      { NUMEPOLI: "POL002", CODEINTE: "INT004", DATEECHE: "15/06/2026" },
+      { NUMEPOLI: "POL002", CODEINTE: "INT005", DATEECHE: "15/06/2026" },
+      { NUMEPOLI: "POL002", CODEINTE: "INT006", DATEECHE: "15/06/2026" },
+      { NUMEPOLI: "POL003", CODEINTE: "INT007", DATEECHE: "30/09/2026" },
+      { NUMEPOLI: "POL003", CODEINTE: "INT008", DATEECHE: "30/09/2026" },
+      { NUMEPOLI: "POL003", CODEINTE: "INT009", DATEECHE: "30/09/2026" }
+    ]
+  };
+
+  // Données simulées pour chaque police et intermédiaire
+  const policyData = {
+    // Police 1
+    POL001: {
+      intermediaries: {
+        INT001: {
+          echeance: "29/04/2026",
+          primeTotal: 750000,
+          primePaye: 500000,
+          sinistresRC: 19000456,
+          sinistresRCCours: 2,
+          sinistresDommages: 125000000,
+          dossiersDommages: 15,
+          arriere: 250000,
+          joursImpayes: 45,
+          parcEvolution: {
+            incorpores: [120, 190, 130, 170, 156, 165],
+            retires: [30, 45, 40, 35, 50, 42],
+            portefeuille: [90, 145, 90, 135, 106, 123]
+          },
+          sinistresEvolution: {
+            nouveaux: [120, 190, 130, 170, 156, 165],
+            clotures: [30, 45, 40, 35, 50, 42],
+            enCours: [90, 145, 90, 135, 106, 123]
+          }
+        },
+        INT002: {
+          echeance: "29/04/2026",
+          primeTotal: 650000,
+          primePaye: 450000,
+          sinistresRC: 18000456,
+          sinistresRCCours: 3,
+          sinistresDommages: 115000000,
+          dossiersDommages: 12,
+          arriere: 200000,
+          joursImpayes: 35,
+          parcEvolution: {
+            incorpores: [110, 180, 120, 160, 146, 155],
+            retires: [25, 40, 35, 30, 45, 37],
+            portefeuille: [85, 140, 85, 130, 101, 118]
+          },
+          sinistresEvolution: {
+            nouveaux: [110, 180, 120, 160, 146, 155],
+            clotures: [25, 40, 35, 30, 45, 37],
+            enCours: [85, 140, 85, 130, 101, 118]
+          }
+        },
+        INT003: {
+          echeance: "29/04/2026",
+          primeTotal: 800000,
+          primePaye: 550000,
+          sinistresRC: 20000456,
+          sinistresRCCours: 4,
+          sinistresDommages: 130000000,
+          dossiersDommages: 18,
+          arriere: 300000,
+          joursImpayes: 50,
+          parcEvolution: {
+            incorpores: [130, 200, 140, 180, 166, 175],
+            retires: [35, 50, 45, 40, 55, 47],
+            portefeuille: [95, 150, 95, 140, 111, 128]
+          },
+          sinistresEvolution: {
+            nouveaux: [130, 200, 140, 180, 166, 175],
+            clotures: [35, 50, 45, 40, 55, 47],
+            enCours: [95, 150, 95, 140, 111, 128]
+          }
+        }
+      }
+    },
+    // Police 2
+    POL002: {
+      intermediaries: {
+        INT004: {
+          echeance: "15/06/2026",
+          primeTotal: 850000,
+          primePaye: 600000,
+          sinistresRC: 21000456,
+          sinistresRCCours: 3,
+          sinistresDommages: 135000000,
+          dossiersDommages: 18,
+          arriere: 300000,
+          joursImpayes: 60,
+          parcEvolution: {
+            incorpores: [140, 210, 150, 190, 176, 185],
+            retires: [35, 50, 45, 40, 55, 48],
+            portefeuille: [105, 160, 105, 150, 121, 137]
+          },
+          sinistresEvolution: {
+            nouveaux: [140, 210, 150, 190, 176, 185],
+            clotures: [35, 50, 45, 40, 55, 48],
+            enCours: [105, 160, 105, 150, 121, 137]
+          }
+        },
+        INT005: {
+          echeance: "15/06/2026",
+          primeTotal: 750000,
+          primePaye: 550000,
+          sinistresRC: 20000456,
+          sinistresRCCours: 2,
+          sinistresDommages: 125000000,
+          dossiersDommages: 15,
+          arriere: 250000,
+          joursImpayes: 50,
+          parcEvolution: {
+            incorpores: [130, 200, 140, 180, 166, 175],
+            retires: [30, 45, 40, 35, 50, 43],
+            portefeuille: [100, 155, 100, 145, 116, 132]
+          },
+          sinistresEvolution: {
+            nouveaux: [130, 200, 140, 180, 166, 175],
+            clotures: [30, 45, 40, 35, 50, 43],
+            enCours: [100, 155, 100, 145, 116, 132]
+          }
+        },
+        INT006: {
+          echeance: "15/06/2026",
+          primeTotal: 950000,
+          primePaye: 650000,
+          sinistresRC: 22000456,
+          sinistresRCCours: 4,
+          sinistresDommages: 145000000,
+          dossiersDommages: 20,
+          arriere: 350000,
+          joursImpayes: 70,
+          parcEvolution: {
+            incorpores: [150, 220, 160, 200, 186, 195],
+            retires: [40, 55, 50, 45, 60, 53],
+            portefeuille: [110, 165, 110, 155, 126, 142]
+          },
+          sinistresEvolution: {
+            nouveaux: [150, 220, 160, 200, 186, 195],
+            clotures: [40, 55, 50, 45, 60, 53],
+            enCours: [110, 165, 110, 155, 126, 142]
+          }
+        }
+      }
+    },
+    // Police 3
+    POL003: {
+      intermediaries: {
+        INT007: {
+          echeance: "30/09/2026",
+          primeTotal: 950000,
+          primePaye: 800000,
+          sinistresRC: 23000456,
+          sinistresRCCours: 4,
+          sinistresDommages: 145000000,
+          dossiersDommages: 22,
+          arriere: 350000,
+          joursImpayes: 75,
+          parcEvolution: {
+            incorpores: [160, 230, 170, 210, 196, 205],
+            retires: [40, 55, 50, 45, 60, 52],
+            portefeuille: [120, 175, 120, 165, 136, 153]
+          },
+          sinistresEvolution: {
+            nouveaux: [160, 230, 170, 210, 196, 205],
+            clotures: [40, 55, 50, 45, 60, 52],
+            enCours: [120, 175, 120, 165, 136, 153]
+          }
+        },
+        INT008: {
+          echeance: "30/09/2026",
+          primeTotal: 850000,
+          primePaye: 700000,
+          sinistresRC: 22000456,
+          sinistresRCCours: 3,
+          sinistresDommages: 135000000,
+          dossiersDommages: 18,
+          arriere: 300000,
+          joursImpayes: 65,
+          parcEvolution: {
+            incorpores: [150, 220, 160, 200, 186, 195],
+            retires: [35, 50, 45, 40, 55, 47],
+            portefeuille: [115, 170, 115, 160, 131, 148]
+          },
+          sinistresEvolution: {
+            nouveaux: [150, 220, 160, 200, 186, 195],
+            clotures: [35, 50, 45, 40, 55, 47],
+            enCours: [115, 170, 115, 160, 131, 148]
+          }
+        },
+        INT009: {
+          echeance: "30/09/2026",
+          primeTotal: 1050000,
+          primePaye: 900000,
+          sinistresRC: 24000456,
+          sinistresRCCours: 5,
+          sinistresDommages: 155000000,
+          dossiersDommages: 25,
+          arriere: 400000,
+          joursImpayes: 85,
+          parcEvolution: {
+            incorpores: [170, 240, 180, 220, 206, 215],
+            retires: [45, 60, 55, 50, 65, 57],
+            portefeuille: [125, 180, 125, 170, 141, 158]
+          },
+          sinistresEvolution: {
+            nouveaux: [170, 240, 180, 220, 206, 215],
+            clotures: [45, 60, 55, 50, 65, 57],
+            enCours: [125, 180, 125, 170, 141, 158]
+          }
+        }
+      }
+    }
+  };
+
+  // Filtrer les intermédiaires en fonction de la police sélectionnée
+  const filteredIntermediaries = useMemo(() => {
+    if (!selectedPolicy) return [];
+    return userInfo.polices
+      .filter(policy => policy.NUMEPOLI === selectedPolicy)
+      .map(policy => policy.CODEINTE) || [];
+  }, [selectedPolicy]);
+
+  // Obtenir les données actuelles en fonction des sélections
+  const currentData = useMemo(() => {
+    if (!selectedPolicy || !selectedIntermediary) {
+      // Données par défaut si aucune sélection
+      return {
+        echeance: "29/04/2026",
+        primeTotal: 750000,
+        primePaye: 500000,
+        sinistresRC: 19000456,
+        sinistresRCCours: 2,
+        sinistresDommages: 125000000,
+        dossiersDommages: 15,
+        arriere: 250000,
+        joursImpayes: 45,
+        parcEvolution: {
+          incorpores: [120, 190, 130, 170, 156, 165],
+          retires: [30, 45, 40, 35, 50, 42],
+          portefeuille: [90, 145, 90, 135, 106, 123]
+        },
+        sinistresEvolution: {
+          nouveaux: [120, 190, 130, 170, 156, 165],
+          clotures: [30, 45, 40, 35, 50, 42],
+          enCours: [90, 145, 90, 135, 106, 123]
+        }
+      };
+    }
+    
+    return policyData[selectedPolicy]?.intermediaries[selectedIntermediary] || {};
+  }, [selectedPolicy, selectedIntermediary]);
 
   // Données pour l'évolution du parc (ajouts/retraits)
   const parcEvolutionData = {
@@ -53,7 +306,7 @@ const Dashboard = () => {
         backgroundColor: "#4CAF50",
         borderColor: "#388E3C",
         borderWidth: 1,
-        data: [120, 190, 130, 170, 156, 165],
+        data: currentData.parcEvolution?.incorpores || [120, 190, 130, 170, 156, 165],
       },
       {
         type: "bar",
@@ -61,7 +314,7 @@ const Dashboard = () => {
         backgroundColor: "#F44336",
         borderColor: "#D32F2F",
         borderWidth: 1,
-        data: [30, 45, 40, 35, 50, 42],
+        data: currentData.parcEvolution?.retires || [30, 45, 40, 35, 50, 42],
       },
       {
         type: "line",
@@ -71,7 +324,7 @@ const Dashboard = () => {
         borderWidth: 3,
         pointBackgroundColor: "#2196F3",
         pointRadius: 5,
-        data: [90, 145, 90, 135, 106, 123],
+        data: currentData.parcEvolution?.portefeuille || [90, 145, 90, 135, 106, 123],
         tension: 0.3,
         yAxisID: "y1",
       },
@@ -154,7 +407,7 @@ const Dashboard = () => {
         backgroundColor: "#FF9800",
         borderColor: "#F57C00",
         borderWidth: 1,
-        data: [120, 190, 130, 170, 156, 165],
+        data: currentData.sinistresEvolution?.nouveaux || [120, 190, 130, 170, 156, 165],
       },
       {
         type: "bar",
@@ -162,7 +415,7 @@ const Dashboard = () => {
         backgroundColor: "#9C27B0",
         borderColor: "#7B1FA2",
         borderWidth: 1,
-        data: [30, 45, 40, 35, 50, 42],
+        data: currentData.sinistresEvolution?.clotures || [30, 45, 40, 35, 50, 42],
       },
       {
         type: "line",
@@ -172,7 +425,7 @@ const Dashboard = () => {
         borderWidth: 3,
         pointBackgroundColor: "#2196F3",
         pointRadius: 5,
-        data: [90, 145, 90, 135, 106, 123],
+        data: currentData.sinistresEvolution?.enCours || [90, 145, 90, 135, 106, 123],
         tension: 0.3,
       },
     ],
@@ -248,14 +501,15 @@ const Dashboard = () => {
                     id="policySelect"
                     className="form-select form-select-sm config-select flex-grow-1"
                     value={selectedPolicy}
-                    onChange={(e) => setSelectedPolicy(e.target.value)}
+                    onChange={(e) => {
+                      setSelectedPolicy(e.target.value);
+                      setSelectedIntermediary(""); // Réinitialiser l'intermédiaire quand on change de police
+                    }}
                   >
-                    <option value="">Choisissez une polices</option>
-                    {userInfo?.polices?.map((policy) => (
-                      <option key={policy.NUMEPOLI} value={policy.NUMEPOLI}>
-                        {policy.NUMEPOLI}
-                      </option>
-                    ))}
+                    <option value="">Choisissez une police</option>
+                    <option value="POL001">POL001</option>
+                    <option value="POL002">POL002</option>
+                    <option value="POL003">POL003</option>
                   </select>
                 </div>
               </div>
@@ -277,11 +531,12 @@ const Dashboard = () => {
                     className="form-select form-select-sm config-select flex-grow-1"
                     value={selectedIntermediary}
                     onChange={(e) => setSelectedIntermediary(e.target.value)}
+                    disabled={!selectedPolicy}
                   >
                     <option value="">Choisissez un intermédiaire</option>
-                    {userInfo?.polices?.map((policy) => (
-                      <option key={policy.CODEINTE} value={policy.CODEINTE}>
-                        {policy.CODEINTE}
+                    {filteredIntermediaries.map((intermediary) => (
+                      <option key={intermediary} value={intermediary}>
+                        {intermediary}
                       </option>
                     ))}
                   </select>
@@ -304,7 +559,7 @@ const Dashboard = () => {
                 <div className="d-flex justify-content-between mb-2">
                   <span className="fw-medium small">Date limite :</span>
                   <span className="text-end small">
-                    {selectedPolicyData?.DATEECHE || "29/04/2026"}
+                    {currentData.echeance || "29/04/2026"}
                   </span>
                 </div>
                 <div className="d-flex justify-content-between mt-3 p-2 bg-light rounded">
@@ -325,11 +580,11 @@ const Dashboard = () => {
               <div className="card-body">
                 <div className="d-flex justify-content-between mb-2">
                   <span className="fw-medium small">Montant :</span>
-                  <span className="text-end small">750 000</span>
+                  <span className="text-end small">{currentData.primeTotal?.toLocaleString() || "750 000"}</span>
                 </div>
                 <div className="d-flex justify-content-between mt-3 p-2 bg-light rounded">
                   <span className="fw-medium small">Payé :</span>
-                  <span className="text-success fw-bold small">500 000</span>
+                  <span className="text-success fw-bold small">{currentData.primePaye?.toLocaleString() || "500 000"}</span>
                 </div>
               </div>
             </div>
@@ -345,11 +600,11 @@ const Dashboard = () => {
               <div className="card-body">
                 <div className="d-flex justify-content-between mb-2">
                   <span className="fw-medium small">Montant :</span>
-                  <span className="text-end small">19 000 456</span>
+                  <span className="text-end small">{currentData.sinistresRC?.toLocaleString() || "19 000 456"}</span>
                 </div>
                 <div className="d-flex justify-content-between mt-3 p-2 bg-light rounded">
                   <span className="fw-medium small">En cours :</span>
-                  <span className="text-danger fw-bold small">2</span>
+                  <span className="text-danger fw-bold small">{currentData.sinistresRCCours || 2}</span>
                 </div>
               </div>
             </div>
@@ -365,11 +620,11 @@ const Dashboard = () => {
               <div className="card-body">
                 <div className="d-flex justify-content-between mb-2">
                   <span className="fw-medium small">Montant :</span>
-                  <span className="text-end small">125 000 000</span>
+                  <span className="text-end small">{currentData.sinistresDommages?.toLocaleString() || "125 000 000"}</span>
                 </div>
                 <div className="d-flex justify-content-between mt-3 p-2 bg-light rounded">
                   <span className="fw-medium small">Dossiers :</span>
-                  <span className="text-info fw-bold small">15</span>
+                  <span className="text-info fw-bold small">{currentData.dossiersDommages || 15}</span>
                 </div>
               </div>
             </div>
@@ -385,11 +640,11 @@ const Dashboard = () => {
               <div className="card-body">
                 <div className="d-flex justify-content-between mb-2">
                   <span className="fw-medium small">Montant dû :</span>
-                  <span className="text-end small">250 000</span>
+                  <span className="text-end small">{currentData.arriere?.toLocaleString() || "250 000"}</span>
                 </div>
                 <div className="d-flex justify-content-between mt-3 p-2 bg-light rounded">
                   <span className="fw-medium small">Jours impayés :</span>
-                  <span className="text-danger fw-bold small">45</span>
+                  <span className="text-danger fw-bold small">{currentData.joursImpayes || 45}</span>
                 </div>
               </div>
             </div>
