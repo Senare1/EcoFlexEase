@@ -4,7 +4,7 @@ import VehicleBrandModelSelector from '../../../components/ui/VehicleBrandModelS
 import DocumentVehiculeFixed from '../../../components/ui/DocumentVehicule';
 import { FaCamera, FaFileAlt, FaFileContract, FaIdCard, FaIdCardAlt, FaPassport } from 'react-icons/fa';
 import { initialBrands, initialModels } from '../../../../constant';
-import useStore from '../stores/useStore';
+import useStore from '../../../stores/useStore';
 import useGenres from '../../../components/hooks/useGenres';
 
 const NewVehicule = ({ targetButton }) => {

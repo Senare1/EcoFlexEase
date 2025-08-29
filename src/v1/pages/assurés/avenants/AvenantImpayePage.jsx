@@ -9,7 +9,7 @@ import Select from 'react-select';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { vehiculeNonRenouveleColumns } from '../../../../constant';
-import useStore from '../stores/useStore';
+import useStore from '../../../stores/useStore';
 
 const AvenantImpayePage = () => {
   const [selectedVehicule, setSelectedVehicule] = useState({element:"dd"});

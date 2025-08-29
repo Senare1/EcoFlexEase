@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import api from "../../../services/api";
+import api from "../services/api";
 
 // Configuration
 const API_TIMEOUT = 10000; // 10 secondes

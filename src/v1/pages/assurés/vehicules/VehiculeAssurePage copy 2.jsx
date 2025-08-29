@@ -6,7 +6,7 @@ import ShowModal from '../../../components/layout/ShowModal';
 import AccordionAndSearchBar from '../../../components/layout/AccordionAndSearchBar';
 import Wrapper from '../../../components/layout/Wrapper';
 import Select from 'react-select';
-import useStore from '../stores/useStore';
+import useStore from '../../../stores/useStore';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';

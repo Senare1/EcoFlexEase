@@ -8,7 +8,7 @@ import Wrapper from '../../../components/layout/Wrapper';
 import Select from 'react-select';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import useStore from '../stores/useStore';
+import useStore from '../../../stores/useStore';
 import { AvenantsImpayeColumns, branches, SinistreEnCoursColumns } from '../../../../constant';
 import { useAuth } from '../../../components/contexts/AuthContext';
 import AvenantParVehicule from '../vehicules/AvenantParVehicule';
@@ -203,7 +203,7 @@ const transformedData = useMemo(() => {
   }, []);
 
   const customActionButtons = [{
-    icon: 'fas fa-eye text-info',
+    icon: 'bi bi-eye-fill text-info',
     title: 'Voir véhicule',
     modalId: 'showSinistreModal',
     onClick: handleRowClick,

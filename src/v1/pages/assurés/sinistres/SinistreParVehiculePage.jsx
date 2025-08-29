@@ -8,11 +8,12 @@ import Wrapper from '../../../components/layout/Wrapper';
 import Select from 'react-select';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import useStore from '../stores/useStore';
+import useStore from '../../../stores/useStore';
 import { AvenantsImpayeColumns, branches, SinistreParVehiculeColumns } from '../../../../constant';
 import { useAuth } from '../../../components/contexts/AuthContext';
 import AvenantParVehicule from '../vehicules/AvenantParVehicule';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
+import { genererVehicules } from '../../../utils/mocks';
 
 const SinistreParVehiculePage = () => {
   const [selectedElement, setSelectedElement] = useState({element:"dd"});
@@ -123,7 +124,7 @@ const SinistreParVehiculePage = () => {
   }, [setFilters]);
 
   const filteredData = useMemo(() => {
-    let data = sinistreParVehicule  ;
+    let data = genererVehicules(100)  ;
     if (searchTerm.trim()) {
       const searchTermCop = searchTerm.toLowerCase();
       data = data.filter(item =>
@@ -306,9 +307,9 @@ const SinistreParVehiculePage = () => {
         </AccordionAndSearchBar>
 
         {loading && <LoadingSpinner fullPage={false} />}
-        {error && <div className="alert alert-danger">{error}</div>}
+        {/* {error && <div className="alert alert-danger">{error}</div>}
 
-        {!loading && !error && (
+        {!loading && !error && ( */}
           <>
             <DataTableBody
               columns={columns}
@@ -327,7 +328,7 @@ const SinistreParVehiculePage = () => {
               />
             )}
           </>
-         )}
+         {/* )} */}
       </div>
 
       <ShowModal

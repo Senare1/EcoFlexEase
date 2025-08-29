@@ -1,8 +1,8 @@
 import { create } from "zustand";
-import api from "../../../services/api";
+import api from "../services/api";
 
 // Configuration
-const API_TIMEOUT = 10000; // Si jamais tu veux le garder pour axios < v1
+const API_TIMEOUT = 10000;
 const DEFAULT_PAGINATION = {
   currentPage: 1,
   totalPages: 1,
@@ -37,20 +37,19 @@ const initialState = {
   filters: {},
   pagination: { ...DEFAULT_PAGINATION },
 
-  // Nouveau : loading par clé
   loadingByKey: {}
 };
 
 const useStore = create((set, get) => ({
   ...initialState,
 
-  // Helper pour gérer loading
+  // Helper loading
   _setLoading: (key, value) =>
     set((state) => ({
       loadingByKey: { ...state.loadingByKey, [key]: value }
     })),
 
-  // Méthode helper pour extraire les données de réponse standardisées
+  // Extraction des données API
   _extractApiData: (data, isPaginated = false) => {
     if (!data?.success) {
       throw new Error(data?.message || "Réponse API invalide");
@@ -58,10 +57,9 @@ const useStore = create((set, get) => ({
 
     if (isPaginated) {
       return {
-        content: data.data?.content || data.data?.data || data.data || [],
-        number: data.data?.number || 0,
-        totalPages: data.data?.totalPages || 1,
-        totalElements: data.data?.totalElements || data.data?.totalRow || 0,
+        content: data.data?.data || [],
+        totalPages: data.data?.totalPage || 1,
+        totalElements: data.data?.totalRow || 0,
         size: data.data?.size || DEFAULT_PAGINATION.itemsPerPage
       };
     }
@@ -69,9 +67,9 @@ const useStore = create((set, get) => ({
     return data.data || null;
   },
 
-  // Méthode générique pour les requêtes paginées
+  // Méthode générique pour pagination
   _fetchPaginatedData: async (endpoint, stateKey, params = {}) => {
-    // Annuler la requête précédente pour cette clé
+    // Annuler la requête précédente
     if (abortControllers.has(stateKey)) {
       abortControllers.get(stateKey)?.abort();
     }
@@ -86,7 +84,7 @@ const useStore = create((set, get) => ({
       const { pagination, filters } = get();
       const requestParams = {
         page: params.page || pagination.currentPage,
-        size: params.size || pagination.itemsPerPage,
+        limit: params.size || pagination.itemsPerPage, // ✅ CORRECTION : "limit"
         ...filters,
         ...params.filters
       };
@@ -101,10 +99,10 @@ const useStore = create((set, get) => ({
       set({
         [stateKey]: responseData.content,
         pagination: {
-          currentPage: responseData.number + 1,
+          currentPage: requestParams.page,
           totalPages: responseData.totalPages,
           totalItems: responseData.totalElements,
-          itemsPerPage: responseData.size
+          itemsPerPage: requestParams.limit
         }
       });
 
@@ -129,20 +127,16 @@ const useStore = create((set, get) => ({
     }
   },
 
+  // Requête simple (non paginée)
   _fetchElementData: async (endpoint, stateKey, params = {}) => {
     get()._setLoading(stateKey, true);
     set({ error: null });
 
     try {
-      const { data } = await api.get(endpoint, {
-        params
-      });
-
+      const { data } = await api.get(endpoint, { params });
       const responseData = get()._extractApiData(data, false);
 
-      set({
-        [stateKey]: responseData
-      });
+      set({ [stateKey]: responseData });
       get()._setLoading(stateKey, false);
       return responseData;
     } catch (error) {
@@ -158,6 +152,7 @@ const useStore = create((set, get) => ({
     }
   },
 
+  // Création
   _createInstance: async (endpoint, body) => {
     set({ error: null });
     get()._setLoading(endpoint, true);

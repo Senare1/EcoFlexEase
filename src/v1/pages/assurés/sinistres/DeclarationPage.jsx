@@ -7,7 +7,7 @@ import AccordionAndSearchBar from '../../../components/layout/AccordionAndSearch
 import Wrapper from '../../../components/layout/Wrapper';
 import Select from 'react-select';
 import 'react-datepicker/dist/react-datepicker.css';
-import useStore from '../stores/useStore';
+import useStore from '../../../stores/useStore';
 import { AvenantsImpayeColumns, branches, DeclarationPageColumns } from '../../../../constant';
 import AvenantParVehicule from '../vehicules/AvenantParVehicule';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';

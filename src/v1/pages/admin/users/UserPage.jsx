@@ -9,7 +9,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 import { AvenantsImpayeColumns, userColumns } from '../../../../constant';
 import { useAuth } from '../../../components/contexts/AuthContext';
-import useStore from '../../assurés/stores/useStore';
+import useStore from '../../../stores/useStore';
 import AvenantParVehicule from '../../assurés/vehicules/AvenantParVehicule';
 import CreateUserModal from '../../../components/modals/CreateUserModal';
 import { genererUsers } from '../../../utils/mocks';

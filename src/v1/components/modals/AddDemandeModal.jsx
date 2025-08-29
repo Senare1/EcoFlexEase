@@ -3,7 +3,7 @@ import Select from "react-select";
 import Swal from "sweetalert2";
 import { useAuth } from "../contexts/AuthContext";
 import MultipleSelectData from "../layout/MultipleSelectData";
-import useStore from "../../pages/assurés/stores/useStore";
+import useStore from "../../stores/useStore";
 import showSuccessToast from "../ui/showSuccessToast";
 import './../../../assets/css/demande.css'
 

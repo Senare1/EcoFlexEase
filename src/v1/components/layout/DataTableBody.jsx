@@ -107,8 +107,8 @@ const DataTableBody = ({
               ))}
 
               {(hasDropdown || hasButtons) && (
-                <td className="text-center actions-cell" style={{
-                  minWidth:"150px"
+                <td className="text-center actions-cell space-nowrap" style={{
+                  minWidth: (hasButtons && hasDropdown) ? "150px" : ""
                 }}>
                   <RowActions
                     row={row}

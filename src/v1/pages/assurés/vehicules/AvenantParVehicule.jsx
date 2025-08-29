@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import GenericModal from '../../../components/layout/GenericModal';
-import useDetailDataStore from '../stores/useDetailDataStore';
+import useDetailDataStore from '../../../stores/useDetailDataStore';
 import { AvenantsImpayeColumns } from '../../../../constant';
 import Pagination from '../../../components/layout/Pagination';
 import DataTableBody from '../../../components/layout/DataTableBody';

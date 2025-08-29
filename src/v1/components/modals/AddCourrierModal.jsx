@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import Swal from "sweetalert2";
 import showSuccessToast from "../ui/showSuccessToast";
-import useStore from "../../pages/assurés/stores/useStore";
+import useStore from "../../stores/useStore";
 
 const AddCourrierModal = ({ targetButton }) => {
   const { userInfo } = useAuth();

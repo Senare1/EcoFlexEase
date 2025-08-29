@@ -4,7 +4,7 @@ import jsPDF from "jspdf";
 import MultipleUploadFile from "../ui/MultiUploadFile";
 import { getCurrentDate, getCurrentDateTime } from "../../utils/dates";
 import showSuccessToast from "../ui/showSuccessToast";
-import useStore from "../../pages/assurés/stores/useStore";
+import useStore from "../../stores/useStore";
 import Swal from "sweetalert2";
 
 const AddDeclarationModal = ({ targetButton }) => {

@@ -8,7 +8,7 @@ import Wrapper from '../../../components/layout/Wrapper';
 import Select from 'react-select';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import useStore from '../stores/useStore';
+import useStore from '../../../stores/useStore';
 import { AvenantsImpayeColumns, branches, SinistreParConducteurColumns } from '../../../../constant';
 import { useAuth } from '../../../components/contexts/AuthContext';
 import AvenantParVehicule from '../vehicules/AvenantParVehicule';

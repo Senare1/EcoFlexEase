@@ -8,7 +8,7 @@ import Wrapper from '../../../components/layout/Wrapper';
 import 'react-datepicker/dist/react-datepicker.css';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 import { userColumns } from '../../../../constant';
-import useStore from '../../assurés/stores/useStore';
+import useStore from '../../../stores/useStore';
 import CreateUserModal from '../../../components/modals/CreateUserModal';
 import { genererUsers } from '../../../utils/mocks';
 

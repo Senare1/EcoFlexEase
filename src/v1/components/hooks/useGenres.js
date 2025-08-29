@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react'
-import useStore from '../../pages/assurés/stores/useStore';
+import useStore from '../../stores/useStore';
 
 const useGenres = () => {
     const { genreVehicules } = useStore();
