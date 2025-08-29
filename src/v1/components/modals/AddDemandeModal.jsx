@@ -1,6 +1,5 @@
 import React, { useMemo, useState, useCallback } from "react";
 import Select from "react-select";
-// import '../../../assets/css/demande.css';
 import Swal from "sweetalert2";
 import { useAuth } from "../contexts/AuthContext";
 import MultipleSelectData from "../layout/MultipleSelectData";

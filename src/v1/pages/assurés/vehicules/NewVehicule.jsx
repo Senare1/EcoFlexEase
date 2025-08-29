@@ -4,7 +4,8 @@ import VehicleBrandModelSelector from '../../../components/ui/VehicleBrandModelS
 import DocumentVehiculeFixed from '../../../components/ui/DocumentVehicule';
 import { FaCamera, FaFileAlt, FaFileContract, FaIdCard, FaIdCardAlt, FaPassport } from 'react-icons/fa';
 import { initialBrands, initialModels } from '../../../../constant';
-import useVehiculeStore from '../stores/useVehiculeStore';
+import useStore from '../stores/useStore';
+import useGenres from '../../../components/hooks/useGenres';
 
 const NewVehicule = ({ targetButton }) => {
   const [formData, setFormData] = useState({
@@ -26,7 +27,9 @@ const NewVehicule = ({ targetButton }) => {
     imageVehicule: null,
   });
 
-  const { createVehicule, genreVehicules, fetchGenreVehicules } = useVehiculeStore();
+  const { createVehicule, fetchGenreVehicules } = useStore();
+
+  const genres = useGenres();
 
   useEffect(() => {
     fetchGenreVehicules();
@@ -113,19 +116,6 @@ const NewVehicule = ({ targetButton }) => {
                 <legend className="float-none w-auto px-3 text-primary fw-bold">
                   Informations du véhicule
                 </legend>
-
-                {/* <div className="alert alert-info d-flex align-items-center justify-content-between">
-                  <span>Saisir manuellement ou scanner la carte grise</span>
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-primary"
-                    onClick={() => console.log('Scanning...')}
-                  >
-                    <i className="bi bi-camera me-2"></i>
-                    Scanner
-                  </button>
-                </div> */}
-
                 <div className="row g-3 mb-4">
                   <div className="col-md-6">
                     <label className="form-label">Immatriculation</label>
@@ -222,20 +212,16 @@ const NewVehicule = ({ targetButton }) => {
                 <div className="row g-3 mb-4 my-1">
                   <div className="col-md-6">
                     <label className="form-label">Genre de véhicule</label>
-                    <Select
-                      options={genreVehicules?.map(genre => ({
-                        value: genre.CODGENAU,
-                        label: `${genre.CODGENAU} - ${genre.LIBGENAU}`
-                      }))}
-                      value={genreVehicules?.find(genre => genre.CODGENAU === formData.genre)}
-                      onChange={(option) => handleSelectChange('genre', option)}
-                      placeholder="Sélectionner..."
-                      styles={customSelectStyles}
-                      isClearable
-                      noOptionsMessage={() => "Aucun résultat"}
-                      className='react-select-container'
-
-                    />
+ <Select
+      options={genres}
+      value={genres.find(option => option.value === formData.genre)}
+      onChange={(option) => handleSelectChange('genre', option?.value)}
+      placeholder="Sélectionner..."
+      styles={customSelectStyles}
+      isClearable
+      noOptionsMessage={() => "Aucun résultat"}
+      className='react-select-container'
+    />
                   </div>
 
                   <div className="col-md-6">

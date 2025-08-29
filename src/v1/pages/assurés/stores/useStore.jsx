@@ -2,7 +2,7 @@ import { create } from "zustand";
 import api from "../../../services/api";
 
 // Configuration
-const API_TIMEOUT = 10000; // 10 secondes
+const API_TIMEOUT = 10000; // Si jamais tu veux le garder pour axios < v1
 const DEFAULT_PAGINATION = {
   currentPage: 1,
   totalPages: 1,
@@ -13,34 +13,47 @@ const DEFAULT_PAGINATION = {
 // Stocker les contrôleurs pour annulation
 const abortControllers = new Map();
 
-const useStore = create((set, get) => ({
-  // État initial
+const initialState = {
   vehicules: [],
   vehiculeNonAssures: [],
   vehiculeAssures: [],
   vehiculeNonRenouveles: [],
   genreVehicules: [],
 
-  sinistres: [], // Ajout de l'état manquant
+  sinistres: [],
   sinistreEnCours: [],
-  sinistreParVehicule: [], // Ajout de l'état manquant
+  sinistreParVehicule: [],
   sinistreParConducteur: [],
 
   vehiculeIncorporable: [],
-  vehiucleRetirable: [],
+  vehiculeRetirable: [],
   vehiculeRenouvellable: [],
 
-  vehiculesByPolice : [],
+  vehiculesByPolice: [],
+  users: [],
+  resources: [],
 
-  loading: false,
   error: null,
   filters: {},
   pagination: { ...DEFAULT_PAGINATION },
 
+  // Nouveau : loading par clé
+  loadingByKey: {}
+};
+
+const useStore = create((set, get) => ({
+  ...initialState,
+
+  // Helper pour gérer loading
+  _setLoading: (key, value) =>
+    set((state) => ({
+      loadingByKey: { ...state.loadingByKey, [key]: value }
+    })),
+
   // Méthode helper pour extraire les données de réponse standardisées
   _extractApiData: (data, isPaginated = false) => {
     if (!data?.success) {
-      throw new Error(data?.message || 'Réponse API invalide');
+      throw new Error(data?.message || "Réponse API invalide");
     }
 
     if (isPaginated) {
@@ -52,7 +65,7 @@ const useStore = create((set, get) => ({
         size: data.data?.size || DEFAULT_PAGINATION.itemsPerPage
       };
     }
-    
+
     return data.data || null;
   },
 
@@ -66,8 +79,9 @@ const useStore = create((set, get) => ({
     const controller = new AbortController();
     abortControllers.set(stateKey, controller);
 
-    set({ loading: true, error: null });
-    
+    get()._setLoading(stateKey, true);
+    set({ error: null });
+
     try {
       const { pagination, filters } = get();
       const requestParams = {
@@ -79,8 +93,7 @@ const useStore = create((set, get) => ({
 
       const { data } = await api.get(endpoint, {
         params: requestParams,
-        signal: controller.signal,
-        timeout: API_TIMEOUT
+        signal: controller.signal
       });
 
       const responseData = get()._extractApiData(data, true);
@@ -92,172 +105,150 @@ const useStore = create((set, get) => ({
           totalPages: responseData.totalPages,
           totalItems: responseData.totalElements,
           itemsPerPage: responseData.size
-        },
-        loading: false
+        }
       });
 
+      get()._setLoading(stateKey, false);
       abortControllers.delete(stateKey);
       return true;
     } catch (error) {
-      if (error.name === 'CanceledError' || error.name === 'AbortError') {
-        // Requête annulée volontairement, on ne montre pas d'erreur
+      if (error.name === "CanceledError" || error.name === "AbortError") {
         return false;
       }
 
       console.error(`Erreur sur ${endpoint}:`, error);
       set({
-        error: error.response?.data?.message || error.message || 'Erreur lors de la récupération des données',
-        loading: false
+        error:
+          error.response?.data?.message ||
+          error.message ||
+          "Erreur lors de la récupération des données"
       });
+      get()._setLoading(stateKey, false);
       abortControllers.delete(stateKey);
       return false;
     }
   },
 
   _fetchElementData: async (endpoint, stateKey, params = {}) => {
-    set({ loading: true, error: null });
+    get()._setLoading(stateKey, true);
+    set({ error: null });
+
     try {
-      const { data } = await api.get(endpoint, { 
-        params,
-        timeout: API_TIMEOUT 
+      const { data } = await api.get(endpoint, {
+        params
       });
-      
+
       const responseData = get()._extractApiData(data, false);
-      
+
       set({
-        [stateKey]: responseData,
-        loading: false
+        [stateKey]: responseData
       });
+      get()._setLoading(stateKey, false);
       return responseData;
     } catch (error) {
       console.error(`Erreur sur ${endpoint}:`, error);
       set({
-        error: error.response?.data?.message || error.message || 'Erreur lors de la récupération des données',
-        loading: false
+        error:
+          error.response?.data?.message ||
+          error.message ||
+          "Erreur lors de la récupération des données"
       });
+      get()._setLoading(stateKey, false);
       return null;
     }
   },
 
   _createInstance: async (endpoint, body) => {
-    set({ loading: true, error: null });
+    set({ error: null });
+    get()._setLoading(endpoint, true);
+
     try {
-      const { data } = await api.post(endpoint, body, {
-        timeout: API_TIMEOUT
-      });
-      
+      const { data } = await api.post(endpoint, body);
+
       if (data?.success) {
-        set({ loading: false });
+        get()._setLoading(endpoint, false);
         return data.data || data.message;
       }
-      throw new Error(data?.message || 'Échec de la création');
+      throw new Error(data?.message || "Échec de la création");
     } catch (error) {
       console.error(`Erreur sur ${endpoint}:`, error);
       set({
-        error: error.response?.data?.message || error.message || 'Erreur lors de la création',
-        loading: false
+        error:
+          error.response?.data?.message ||
+          error.message ||
+          "Erreur lors de la création"
       });
+      get()._setLoading(endpoint, false);
       return null;
     }
   },
 
-  // Méthodes spécifiques CORRIGÉES
-  fetchVehicules: async (params = {}) => {
-    return get()._fetchPaginatedData('vehicule/list-all-vehicules', 'vehicules', params);
-  },
+  // Méthodes spécifiques
+  fetchVehicules: (params = {}) =>
+    get()._fetchPaginatedData("vehicule/list-all-vehicules", "vehicules", params),
 
-  fetchVehiculeAssures: async (params = {}) => {
-    return get()._fetchPaginatedData('vehicule/renewed', 'vehiculeAssures', params);
-  },
+  fetchVehiculeAssures: (params = {}) =>
+    get()._fetchPaginatedData("vehicule/renewed", "vehiculeAssures", params),
 
-  fetchVehiculeNonAssures: async (params = {}) => {
-    return get()._fetchPaginatedData('vehicule/echues', 'vehiculeNonAssures', params);
-  },
+  fetchVehiculeNonAssures: (params = {}) =>
+    get()._fetchPaginatedData("vehicule/echues", "vehiculeNonAssures", params),
 
-  fetchVehiculeNonRenouveles: async (params = {}) => {
-    return get()._fetchPaginatedData('vehicule/echues', 'vehiculeNonRenouveles', params);
-  },
+  fetchVehiculeNonRenouveles: (params = {}) =>
+    get()._fetchPaginatedData("vehicule/echues", "vehiculeNonRenouveles", params),
 
-  fetchSinistres: async (params = {}) => {
-    return get()._fetchPaginatedData('sinistre/list-all-sinistres', 'sinistres', params);
-  },
+  fetchSinistres: (params = {}) =>
+    get()._fetchPaginatedData("sinistre/list-all-sinistres", "sinistres", params),
 
-  fetchSinistreEnCours: async (params = {}) => {
-    return get()._fetchPaginatedData('sinistre/list-all-sinistres', 'sinistreEnCours', params);
-  },
+  fetchSinistreEnCours: (params = {}) =>
+    get()._fetchPaginatedData("sinistre/list-all-sinistres", "sinistreEnCours", params),
 
-  fetchSinistreParConducteur: async (params = {}) => { // CORRIGÉ: "Conducteur"
-    return get()._fetchPaginatedData('sinistre/list-all-sinistres', 'sinistreParConducteur', params);
-  },
+  fetchSinistreParConducteur: (params = {}) =>
+    get()._fetchPaginatedData("sinistre/list-all-sinistres", "sinistreParConducteur", params),
 
-  fetchSinistreParVehicule: async (params = {}) => {
-    return get()._fetchPaginatedData('sinistre/list-all-sinistres', 'sinistreParVehicule', params);
-  },
+  fetchSinistreParVehicule: (params = {}) =>
+    get()._fetchPaginatedData("sinistre/list-all-sinistres", "sinistreParVehicule", params),
 
-  fetchGenreVehicules: async () => {
-    return get()._fetchElementData('vehicule/genres', 'genreVehicules');
-  },
+  fetchGenreVehicules: () =>
+    get()._fetchElementData("vehicule/genres", "genreVehicules"),
 
-  fetchVehiculesIncorporable: async () => {
-    return get()._fetchPaginatedData('vehicule/list-all-vehicules', 'vehiculeIncorporable');
-  },
+  fetchVehiculesIncorporable: (params = {}) =>
+    get()._fetchPaginatedData("vehicule/list-all-vehicules", "vehiculeIncorporable", params),
 
-  fetchVehiculesRetirable: async () => {
-    return get()._fetchPaginatedData('vehicule/list-all-vehicules', 'vehiculeRetirable');
-  },
+  fetchVehiculesRetirable: (params = {}) =>
+    get()._fetchPaginatedData("vehicule/list-all-vehicules", "vehiculeRetirable", params),
 
-  fetchVehiculesRenouvellable: async () => {
-    return get()._fetchPaginatedData('vehicule/list-all-vehicules', 'vehiculeRenouvellable');
-  },
+  fetchVehiculesRenouvellable: (params = {}) =>
+    get()._fetchPaginatedData("vehicule/list-all-vehicules", "vehiculeRenouvellable", params),
 
-  fetchVehiculesByPolice: async (numPolice="") => {
-    return get()._fetchPaginatedData('vehicule/list-all-vehicules', 'vehiculesByPolice',numPolice);
-  },
+  fetchVehiculesByPolice: (numPolice = "") =>
+    get()._fetchPaginatedData("vehicule/list-all-vehicules", "vehiculesByPolice", {
+      filters: { numPolice }
+    }),
 
+  fetchResources: () =>
+    get()._fetchPaginatedData("auth/list-all-ressources", "resources"),
 
-  /**
-   * 
-   * @param {*} id 
-   * @returns {Promise<Object|null>} Détails du véhicule ou null en cas d'erreur
-   * Cette méthode récupère les détails d'un véhicule spécifique par les paramètres fournis.
-   */
-  fetchVehicule: async (params) => {
-    return get()._fetchElementData(`vehicule/get-vehicule-data/${params}`, 'vehicule');
-  },
+  fetchUsers: () =>
+    get()._fetchPaginatedData("user/list-all-users", "users"),
 
-  /**
-   * 
-   * @param {*} params 
-   * @returns {Promise<Object|null} Détail du sinistre ou null en cas d'erreur
-   * Cette méthode récupère les détails d'un véhicule spécifique par les paramètres fournis.
-   */
-  fetchSinistre: async (params) => {
-    return get()._fetchElementData(`sinistre/get-sinistre-data/${params}`, 'sinistre');
-  },
+  fetchVehicule: (id) =>
+    get()._fetchElementData(`vehicule/get-vehicule-data/${id}`, "vehicule"),
 
-  // Méthodes de création
-  /**
-   * 
-   * @param {*} body 
-   * @returns {}
-   */
-  createVehicule: async (body) => {
-    return get()._createInstance('vehicule/create-new-vehicule', body);
-  },
-  
-  createDeclaration: async (body) => {
-    return get()._createInstance('sinistre/create-new-sinistre', body);
-  },
+  fetchSinistre: (id) =>
+    get()._fetchElementData(`sinistre/get-sinistre-data/${id}`, "sinistre"),
 
-  createCourrier: async (body) => {
-    return get()._createInstance('transmission/create-new-courrier', body);
-  },
+  createVehicule: (body) =>
+    get()._createInstance("vehicule/create-new-vehicule", body),
 
-  createDemande: async (body) => {
-    return get()._createInstance('avenant/create-new-avenant', body);
-  },
+  createDeclaration: (body) =>
+    get()._createInstance("sinistre/create-new-sinistre", body),
 
-  // Méthode pour annuler une requête spécifique
+  createCourrier: (body) =>
+    get()._createInstance("transmission/create-new-courrier", body),
+
+  createDemande: (body) =>
+    get()._createInstance("avenant/create-new-avenant", body),
+
   cancelRequest: (stateKey) => {
     if (abortControllers.has(stateKey)) {
       abortControllers.get(stateKey)?.abort();
@@ -265,45 +256,24 @@ const useStore = create((set, get) => ({
     }
   },
 
-    // Gestion des filtres et pagination
   setFilters: (newFilters) => {
     const updatedFilters = { ...get().filters, ...newFilters };
-    set({ 
+    set({
       filters: updatedFilters,
       pagination: { ...get().pagination, currentPage: 1 }
     });
   },
 
   setPagination: (updates) => {
-    set({ 
+    set({
       pagination: { ...get().pagination, ...updates }
     });
   },
 
-  // Réinitialisation
   reset: () => {
-    // Annuler toutes les requêtes en cours
-    abortControllers.forEach(controller => controller.abort());
+    abortControllers.forEach((c) => c.abort());
     abortControllers.clear();
-    
-    set({ 
-      vehicules: [],
-      vehiculeNonAssures: [],
-      vehiculeAssures: [],
-      vehiculeNonRenouveles: [],
-      genreVehicules: [],
-      sinistres: [],
-      sinistreEnCours: [],
-      sinistreParVehicules: [],
-      sinistreParConducteurs: [],
-      vehiculeIncorporable: [],
-      vehiculeRenouvellable: [],
-      vehiucleRetirable: [],
-      loading: false,
-      error: null,
-      filters: {},
-      pagination: { ...DEFAULT_PAGINATION }
-    });
+    set(initialState);
   }
 }));
 

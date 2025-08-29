@@ -20,7 +20,7 @@ const Home = () => {
       icon: "bi-collection-fill",
       color: "success",
       description: "Gérez les ressources de l'application",
-      url: "/admins/ressources",
+      url: "/admins/resources",
     },
     {
       title: "Logs",

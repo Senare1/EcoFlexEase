@@ -6,10 +6,10 @@ import ShowModal from '../../../components/layout/ShowModal';
 import AccordionAndSearchBar from '../../../components/layout/AccordionAndSearchBar';
 import Wrapper from '../../../components/layout/Wrapper';
 import Select from 'react-select';
-import useVehiculeStore from '../stores/useVehiculeStore';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { vehiculeNonRenouveleColumns } from '../../../../constant';
+import useStore from '../stores/useStore';
 
 const AvenantImpayePage = () => {
   const [selectedVehicule, setSelectedVehicule] = useState({element:"dd"});
@@ -64,7 +64,7 @@ const AvenantImpayePage = () => {
     fetchVehiculeNonRenouveles,
     setPagination,
     setFilters
-  } = useVehiculeStore();
+  } = useStore();
 
   useEffect(() => {
     fetchVehiculeNonRenouveles({

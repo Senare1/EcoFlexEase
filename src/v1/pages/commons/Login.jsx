@@ -19,39 +19,32 @@ const Login = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [authError, setAuthError] = useState(null);
 
-  // Données pour le carrousel
+  // Carrousel
   const carouselItems = [
-    {
-      id: 1,
-      image: "images/carroussel_1.jpeg",
-    },
-    {
-      id: 2,
-      image: "images/carroussel_2.jpeg",
-    },
-    {
-      id: 3,
-      image: "images/carroussel_3.jpeg",
-    },
-    {
-      id: 4,
-      image: "images/carroussel_4.jpeg",
-    },
-    {
-      id: 5,
-      image: "images/carroussel_5.jpeg",
-    }
+    { id: 1, image: "images/carroussel_1.jpeg" },
+    { id: 2, image: "images/carroussel_2.jpeg" },
+    { id: 3, image: "images/carroussel_3.jpeg" },
+    { id: 4, image: "images/carroussel_4.jpeg" },
+    { id: 5, image: "images/carroussel_5.jpeg" }
   ];
 
-  //Animation texte défilant
-  const [currentTextIndex, setCurrentTextIndex] = useState(0);
+  // Texte animé
   const texts = [
-    "Découvrez une expérience utilisateur exceptionnelle",
-    "Accédez à toutes vos données en toute sécurité",
-    "Rejoignez notre communauté de professionnels"
+    "Bienvenue sur notre plateforme de gestion",
+    "Simplifiez vos opérations en toute sérénité",
+    "Vos données sont sécurisées et accessibles"
   ];
+  const [currentTextIndex, setCurrentTextIndex] = useState(0);
 
-  //Validation des champs
+  // Animation texte
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTextIndex((prevIndex) => (prevIndex + 1) % texts.length);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, [texts.length]);
+
+  // Validation
   const validate = useCallback(() => {
     const newErrors = {};
     if (!formData.username) newErrors.username = 'Identifiant requis';
@@ -60,15 +53,14 @@ const Login = () => {
     return Object.keys(newErrors).length === 0;
   }, [formData]);
 
- // Gestion des changements de formulaire
+  // HandleChange
   const handleChange = useCallback((e) => {
     const { name, value, type, checked } = e.target;
     setFormData(prev => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value
     }));
-    
-   // Effacer l'erreur quand on modifie le champ
+
     if (errors[name]) {
       setErrors(prev => {
         const newErrors = { ...prev };
@@ -78,35 +70,31 @@ const Login = () => {
     }
   }, [errors]);
 
-  //Soumission du formulaire
+  // Submit
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate() || isSubmitting) return;
 
     setIsSubmitting(true);
     try {
-     const redirectPath = await login({
+      const redirectPath = await login({
         email: formData.username,
         password: formData.password
       });
+      navigate(redirectPath);
 
-        // Utilisez navigate pour la redirection
-        navigate(redirectPath);
-      
-     // Gestion du "Se souvenir de moi" avec des cookies sécurisés
       if (formData.remember) {
         document.cookie = `rememberedUsername=${encodeURIComponent(formData.username)}; Secure; SameSite=Strict; max-age=${30 * 24 * 60 * 60}`;
       }
-      
-     // Redirection gérée par le contexte Auth
     } catch (error) {
       console.error('Login error:', error);
+      setAuthError("Identifiants incorrects. Veuillez réessayer.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  ///Remplir l'identifiant si "Se souvenir de moi" était coché
+  // Auto-fill si remember
   useEffect(() => {
     const rememberedUsername = document.cookie
       .split('; ')
@@ -122,88 +110,61 @@ const Login = () => {
     }
   }, []);
 
-  //Animation texte défilant
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentTextIndex((prevIndex) => (prevIndex + 1) % texts.length);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [texts.length]);
-
   return (
     <div className="container-fluid vh-100">
       <div className="row h-100">
-        {/* Partie gauche - Description avec Carrousel */}
-        <div className="col-lg-6 d-none d-lg-flex login-left-section p-5">
-          <div className="w-100 d-flex flex-column justify-content-center">
-            <h1 className="display-4 fw-bold mb-4 text-white">
+        
+        {/* Partie gauche */}
+        <div className="col-lg-6 d-none d-lg-flex flex-column justify-content-between login-left-section px-4 py-2 text-white">
+          
+          {/* Texte animé */}
+          <div className='text-center'>
+            <h1 className="display-5 fw-bold mb-3">
               Bienvenue sur <span className="text-primary">GesFlo</span>
             </h1>
+            <p key={currentTextIndex} className="h4 animate-text">
+              {texts[currentTextIndex]}
+            </p>
+          </div>
 
-            <div className="mb-4" style={{ height: '80px' }}>
-              <p className="h4 text-white animate-text">
-                {texts[currentTextIndex]}
+          {/* Carrousel */}
+          <div id="loginCarousel" className="carousel slide flex-grow-1 mt-2" data-bs-ride="carousel">
+            <div className="carousel-inner h-100">
+              {carouselItems.map((item, index) => (
+                <div key={item.id} className={`carousel-item h-100 ${index === 0 ? "active" : ""}`}>
+                  <img
+                    src={item.image}
+                    alt={`Illustration ${index + 1}`}
+                    className="d-bloc w-100 h-100"
+                    style={{ objectFit: 'contain' }}
+                  />
+                </div>
+              ))}
+            </div>
+            <button className="carousel-control-prev" type="button" data-bs-target="#loginCarousel" data-bs-slide="prev">
+              <span className="carousel-control-prev-icon"></span>
+            </button>
+            <button className="carousel-control-next" type="button" data-bs-target="#loginCarousel" data-bs-slide="next">
+              <span className="carousel-control-next-icon"></span>
+            </button>
+          </div>
+
+          {/* Bloc sécurité */}
+          <div className="d-flex align-items-center gap-3">
+            <div className="bg-primary rounded-circle p-3">
+              <i className="bi bi-shield-lock fs-3 text-white"></i>
+            </div>
+            <div>
+              <h5 className="mb-1">Sécurité renforcée</h5>
+              <p className="mb-0 small text-light">
+                Protection avancée de vos données.
               </p>
-            </div>
-
-            {/* Carrousel Bootstrap */}
-            <div id="loginCarousel" className="carousel slide mb-5" data-bs-ride="carousel">
-              {/* Indicateurs */}
-              <div className="carousel-indicators">
-                {carouselItems.map((item, index) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    data-bs-target="#loginCarousel"
-                    data-bs-slide-to={index}
-                    className={index === 0 ? "active" : ""}
-                    aria-current={index === 0 ? "true" : "false"}
-                    aria-label={`Slide ${index + 1}`}
-                  ></button>
-                ))}
-              </div>
-              
-              {/* Contenu du carrousel */}
-              <div className="carousel-inner rounded shadow-lg">
-                {carouselItems.map((item, index) => (
-                  <div key={item.id} className={`carousel-item ${index === 0 ? "active" : ""}`}>
-                    <img
-                      src={item.image}
-                      alt="Logo illustratif"
-                      className="d-block w-100"
-                      style={{ height: '350px', objectFit: 'cover' }}
-                    />
-                    <div className="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-3">
-                    </div>
-                  </div>
-                ))}
-              </div>
-              
-              {/* Contrôles de navigation */}
-              <button className="carousel-control-prev" type="button" data-bs-target="#loginCarousel" data-bs-slide="prev">
-                <span className="carousel-control-prev-icon bg-success" aria-hidden="true"></span>
-                <span className="visually-hidden">Précédent</span>
-              </button>
-              <button className="carousel-control-next" type="button" data-bs-target="#loginCarousel" data-bs-slide="next">
-                <span className="carousel-control-next-icon bg-success" aria-hidden="true"></span>
-                <span className="visually-hidden">Suivant</span>
-              </button>
-            </div>
-
-            <div className="d-flex gap-3">
-              <div className="bg-primary rounded-circle p-3">
-                <i className="bi bi-shield-lock fs-2 text-white"></i>
-              </div>
-              <div className="text-white">
-                <h5>Sécurité renforcée</h5>
-                <p className="mb-0">Protection avancée de vos données</p>
-              </div>
             </div>
           </div>
         </div>
 
-        {/* Partie droite - Formulaire */}
-        <div className="col-lg-6 d-flex align-items-center justify-content-center p-4">
+        {/* Partie droite (formulaire) */}
+       <div className="col-lg-6 d-flex align-items-center justify-content-center p-4">
           <div className="w-100" style={{ maxWidth: '450px' }}>
             <div className="text-center mb-5">
               <img

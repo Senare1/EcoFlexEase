@@ -20,7 +20,7 @@ const AddCourrierModal = ({ targetButton }) => {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
-  const [activeForm, setActiveForm] = useState("pvconstat");
+  const [activeForm, setActiveForm] = useState("devisfactture");
 
   // Options pour la liste déroulante
   const formTypeOptions = [
@@ -33,7 +33,7 @@ const AddCourrierModal = ({ targetButton }) => {
 
   const natureBeneficiaireOptions = [
     { value: "", label: "Sélectionner..." },
-    { value: "clients", label: "Clients" },
+    { value: "client", label: "Client" },
     { value: "tiers", label: "Tiers" },
   ];
 
@@ -58,6 +58,23 @@ const AddCourrierModal = ({ targetButton }) => {
     "S6-Declaration de sinistre auto (corporel)"
   ];
 
+  const devisObjetOptions = [
+    "S3-Devis ou facture pro forma (materiel auto RC)",
+    "S3-Devis ou facture pro forma (materiel auto Dommage)",
+    "S3-Devis ou facture pro forma (corporel)"
+  ]
+
+  const nonAccordObjetOptions = [
+    "S5-Non accord de reglement (corporel) auto",
+    "S5-Non accord de reglement (materiel) auto"
+  ]
+
+  const accordObjetOptions = [
+    "S1-Accord de reglement (corporel) auto",
+    "S1-Accord de reglement (materiel) auto",
+    "S1-Accord de reglement pour bon de prise en charge"
+  ]
+
   // Gestionnaire de changement générique
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -65,7 +82,7 @@ const AddCourrierModal = ({ targetButton }) => {
       ...prevState,
       [name]: value,
     }));
-    
+
     // Effacer l'erreur du champ modifié
     if (errors[name]) {
       setErrors(prev => ({ ...prev, [name]: "" }));
@@ -77,7 +94,7 @@ const AddCourrierModal = ({ targetButton }) => {
       ...prevState,
       pieceJointe: e.target.files[0],
     }));
-    
+
     if (errors.pieceJointe) {
       setErrors(prev => ({ ...prev, pieceJointe: "" }));
     }
@@ -98,7 +115,7 @@ const AddCourrierModal = ({ targetButton }) => {
   // Fonction de validation spécifique à chaque type de formulaire
   const validateForm = useCallback(() => {
     const newErrors = {};
-    
+
     // Validation commune à tous les formulaires
     if (!formData.ncourrier?.trim()) newErrors.ncourrier = "Le numéro de courrier est requis";
     if (!formData.nsinistre?.trim()) newErrors.nsinistre = "Le numéro de sinistre est requis";
@@ -111,7 +128,7 @@ const AddCourrierModal = ({ targetButton }) => {
         if (!formData.referencePiece?.trim()) newErrors.referencePiece = "La référence de la pièce est obligatoire";
         if (!formData.typeSinistre?.trim()) newErrors.typeSinistre = "Le type de sinistre est requis";
         break;
-        
+
       case "accordsreglement":
       case "nonaccordsreglement":
       case "devisfactture":
@@ -120,14 +137,14 @@ const AddCourrierModal = ({ targetButton }) => {
           newErrors.montantAccord = "Un montant valide est requis";
         }
         break;
-        
+
       case "autre":
         if (!formData.natureBeneficiaire?.trim()) newErrors.natureBeneficiaire = "La nature du bénéficiaire est requise";
         if (!formData.montantAccord || parseFloat(formData.montantAccord) <= 0) {
           newErrors.montantAccord = "Un montant valide est requis";
         }
         break;
-        
+
       default:
         break;
     }
@@ -174,7 +191,7 @@ const AddCourrierModal = ({ targetButton }) => {
 
     try {
       const response = await createCourrier(formData);
-      
+
       if (response?.success) {
         showSuccessToast({
           title: 'Courrier soumis avec succès!',
@@ -201,7 +218,7 @@ const AddCourrierModal = ({ targetButton }) => {
 
   // Rendu conditionnel des formulaires
   const renderForm = () => {
-    const commonInputClass = (fieldName) => 
+    const commonInputClass = (fieldName) =>
       `form-control ${errors[fieldName] ? 'is-invalid' : ''}`;
 
     switch (activeForm) {
@@ -218,6 +235,7 @@ const AddCourrierModal = ({ targetButton }) => {
                 value={formData.ncourrier}
                 onChange={handleChange}
                 required
+                disabled
               />
               {errors.ncourrier && <div className="invalid-feedback">{errors.ncourrier}</div>}
             </div>
@@ -259,7 +277,7 @@ const AddCourrierModal = ({ targetButton }) => {
                 value={formData.emetteur}
                 onChange={handleChange}
                 required
-                readOnly
+                disabled
               />
               {errors.emetteur && <div className="invalid-feedback">{errors.emetteur}</div>}
             </div>
@@ -290,9 +308,10 @@ const AddCourrierModal = ({ targetButton }) => {
               <input
                 type="text"
                 className={commonInputClass('objet')}
+                placeholder="Objet auto selectionné après type sinistre"
                 name="objet"
                 value={formData.objet}
-                readOnly
+                disabled
               />
               {errors.objet && <div className="invalid-feedback">{errors.objet}</div>}
             </div>
@@ -312,9 +331,7 @@ const AddCourrierModal = ({ targetButton }) => {
         );
 
       case "accordsreglement":
-      case "nonaccordsreglement":
-      case "devisfactture":
-        return (
+           return (
           <div className="row g-3">
             <div className="col-md-6">
               <label className="form-label">Numéro courrier <span className="text-danger">*</span></label>
@@ -326,6 +343,7 @@ const AddCourrierModal = ({ targetButton }) => {
                 value={formData.ncourrier}
                 onChange={handleChange}
                 required
+                disabled
               />
               {errors.ncourrier && <div className="invalid-feedback">{errors.ncourrier}</div>}
             </div>
@@ -368,10 +386,11 @@ const AddCourrierModal = ({ targetButton }) => {
                 type="text"
                 className={commonInputClass('emetteur')}
                 name="emetteur"
+                placeholder="Exemple SONABEL"
                 value={formData.emetteur}
                 onChange={handleChange}
                 required
-                readOnly
+                disabled
               />
               {errors.emetteur && <div className="invalid-feedback">{errors.emetteur}</div>}
             </div>
@@ -386,7 +405,7 @@ const AddCourrierModal = ({ targetButton }) => {
                 required
               >
                 <option value="">--Sélectionner--</option>
-                {pvObejetOptions.map((option, index) => (
+                {accordObjetOptions.map((option, index) => (
                   <option key={index} value={option}>
                     {option}
                   </option>
@@ -405,7 +424,230 @@ const AddCourrierModal = ({ targetButton }) => {
                 value={formData.montantAccord}
                 onChange={handleChange}
                 min="0"
-                step="0.01"
+                required
+              />
+              {errors.montantAccord && <div className="invalid-feedback">{errors.montantAccord}</div>}
+            </div>
+
+            <div className="col-12">
+              <label className="form-label">Pièce jointe <span className="text-danger">*</span></label>
+              <input
+                type="file"
+                className={commonInputClass('pieceJointe')}
+                name="pieceJointe"
+                onChange={handleFileChange}
+                required
+              />
+              {errors.pieceJointe && <div className="invalid-feedback">{errors.pieceJointe}</div>}
+            </div>
+          </div>
+        );
+      case "nonaccordsreglement":
+           return (
+          <div className="row g-3">
+            <div className="col-md-6">
+              <label className="form-label">Numéro courrier <span className="text-danger">*</span></label>
+              <input
+                type="text"
+                className={commonInputClass('ncourrier')}
+                name="ncourrier"
+                placeholder="Exemple : N-125-256"
+                value={formData.ncourrier}
+                onChange={handleChange}
+                required
+                disabled
+              />
+              {errors.ncourrier && <div className="invalid-feedback">{errors.ncourrier}</div>}
+            </div>
+
+            <div className="col-md-6">
+              <label className="form-label">Numéro sinistre <span className="text-danger">*</span></label>
+              <input
+                type="text"
+                className={commonInputClass('nsinistre')}
+                name="nsinistre"
+                placeholder="Exemple : 0001-255"
+                value={formData.nsinistre}
+                onChange={handleChange}
+                required
+              />
+              {errors.nsinistre && <div className="invalid-feedback">{errors.nsinistre}</div>}
+            </div>
+
+            <div className="col-md-6">
+              <label className="form-label">Nature du bénéficiaire <span className="text-danger">*</span></label>
+              <select
+                className={commonInputClass('natureBeneficiaire')}
+                name="natureBeneficiaire"
+                value={formData.natureBeneficiaire}
+                onChange={handleChange}
+                required
+              >
+                {natureBeneficiaireOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              {errors.natureBeneficiaire && <div className="invalid-feedback">{errors.natureBeneficiaire}</div>}
+            </div>
+
+            <div className="col-md-6">
+              <label className="form-label">Émetteur <span className="text-danger">*</span></label>
+              <input
+                type="text"
+                className={commonInputClass('emetteur')}
+                name="emetteur"
+                placeholder="Exemple SONABEL"
+                value={formData.emetteur}
+                onChange={handleChange}
+                required
+                disabled
+              />
+              {errors.emetteur && <div className="invalid-feedback">{errors.emetteur}</div>}
+            </div>
+
+            <div className="col-md-6">
+              <label className="form-label">Objet <span className="text-danger">*</span></label>
+              <select
+                className={commonInputClass('objet')}
+                name="objet"
+                value={formData.objet}
+                onChange={handleChange}
+                required
+              >
+                <option value="">--Sélectionner--</option>
+                {nonAccordObjetOptions.map((option, index) => (
+                  <option key={index} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+              {errors.objet && <div className="invalid-feedback">{errors.objet}</div>}
+            </div>
+
+            <div className="col-md-6">
+              <label className="form-label">Montant <span className="text-danger">*</span></label>
+              <input
+                type="number"
+                className={commonInputClass('montantAccord')}
+                name="montantAccord"
+                placeholder="Exemple : 250000"
+                value={formData.montantAccord}
+                onChange={handleChange}
+                min="0"
+                required
+              />
+              {errors.montantAccord && <div className="invalid-feedback">{errors.montantAccord}</div>}
+            </div>
+
+            <div className="col-12">
+              <label className="form-label">Pièce jointe <span className="text-danger">*</span></label>
+              <input
+                type="file"
+                className={commonInputClass('pieceJointe')}
+                name="pieceJointe"
+                onChange={handleFileChange}
+                required
+              />
+              {errors.pieceJointe && <div className="invalid-feedback">{errors.pieceJointe}</div>}
+            </div>
+          </div>
+        );
+      case "devisfactture":
+        return (
+          <div className="row g-3">
+            <div className="col-md-6">
+              <label className="form-label">Numéro courrier <span className="text-danger">*</span></label>
+              <input
+                type="text"
+                className={commonInputClass('ncourrier')}
+                name="ncourrier"
+                placeholder="Exemple : N-125-256"
+                value={formData.ncourrier}
+                onChange={handleChange}
+                required
+                disabled
+              />
+              {errors.ncourrier && <div className="invalid-feedback">{errors.ncourrier}</div>}
+            </div>
+
+            <div className="col-md-6">
+              <label className="form-label">Numéro sinistre <span className="text-danger">*</span></label>
+              <input
+                type="text"
+                className={commonInputClass('nsinistre')}
+                name="nsinistre"
+                placeholder="Exemple : 0001-255"
+                value={formData.nsinistre}
+                onChange={handleChange}
+                required
+              />
+              {errors.nsinistre && <div className="invalid-feedback">{errors.nsinistre}</div>}
+            </div>
+
+            <div className="col-md-6">
+              <label className="form-label">Nature du bénéficiaire <span className="text-danger">*</span></label>
+              <select
+                className={commonInputClass('natureBeneficiaire')}
+                name="natureBeneficiaire"
+                value={formData.natureBeneficiaire}
+                onChange={handleChange}
+                required
+              >
+                {natureBeneficiaireOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              {errors.natureBeneficiaire && <div className="invalid-feedback">{errors.natureBeneficiaire}</div>}
+            </div>
+
+            <div className="col-md-6">
+              <label className="form-label">Émetteur <span className="text-danger">*</span></label>
+              <input
+                type="text"
+                className={commonInputClass('emetteur')}
+                name="emetteur"
+                placeholder="Exemple SONABEL"
+                value={formData.emetteur}
+                onChange={handleChange}
+                required
+                disabled
+              />
+              {errors.emetteur && <div className="invalid-feedback">{errors.emetteur}</div>}
+            </div>
+
+            <div className="col-md-6">
+              <label className="form-label">Objet <span className="text-danger">*</span></label>
+              <select
+                className={commonInputClass('objet')}
+                name="objet"
+                value={formData.objet}
+                onChange={handleChange}
+                required
+              >
+                <option value="">--Sélectionner--</option>
+                {devisObjetOptions.map((option, index) => (
+                  <option key={index} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+              {errors.objet && <div className="invalid-feedback">{errors.objet}</div>}
+            </div>
+
+            <div className="col-md-6">
+              <label className="form-label">Montant <span className="text-danger">*</span></label>
+              <input
+                type="number"
+                className={commonInputClass('montantAccord')}
+                name="montantAccord"
+                placeholder="Exemple : 250000"
+                value={formData.montantAccord}
+                onChange={handleChange}
+                min="0"
                 required
               />
               {errors.montantAccord && <div className="invalid-feedback">{errors.montantAccord}</div>}
@@ -438,6 +680,7 @@ const AddCourrierModal = ({ targetButton }) => {
                 value={formData.ncourrier}
                 onChange={handleChange}
                 required
+                disabled
               />
               {errors.ncourrier && <div className="invalid-feedback">{errors.ncourrier}</div>}
             </div>
@@ -480,10 +723,11 @@ const AddCourrierModal = ({ targetButton }) => {
                 type="text"
                 className={commonInputClass('emetteur')}
                 name="emetteur"
+                placeholder="Exemple SONABEL"
                 value={formData.emetteur}
                 onChange={handleChange}
                 required
-                readOnly
+                disabled
               />
               {errors.emetteur && <div className="invalid-feedback">{errors.emetteur}</div>}
             </div>
@@ -511,7 +755,6 @@ const AddCourrierModal = ({ targetButton }) => {
                 value={formData.montantAccord}
                 onChange={handleChange}
                 min="0"
-                step="0.01"
                 required
               />
               {errors.montantAccord && <div className="invalid-feedback">{errors.montantAccord}</div>}
@@ -540,7 +783,7 @@ const AddCourrierModal = ({ targetButton }) => {
     <div
       className="modal fade"
       id={targetButton}
-      tabIndex="-1"
+      tabIndex={-1}
       aria-labelledby={`${targetButton}ModalLabel`}
       aria-hidden="true"
     >
@@ -594,8 +837,8 @@ const AddCourrierModal = ({ targetButton }) => {
                 <i className="bi bi-arrow-left me-2"></i>
                 Annuler
               </button>
-              <button 
-                type="submit" 
+              <button
+                type="submit"
                 className="btn btn-primary"
                 disabled={isSubmitting}
               >

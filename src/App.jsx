@@ -54,11 +54,8 @@ const App = () => {
           {/* Routes pour admin */}
           <Route path='/admins' element={<LayoutPage routes={adminRoutes}/>}>
             <Route path='home' element={<AdminHome />} />
-            <Route path='home'>
-              <Route path="dashboard" element={<Dashboard />} />  
-            </Route>
             <Route path='users' element={<UserPage />} />
-            <Route path='ressources' element={<ResourcePage />} />
+            <Route path='resources' element={<ResourcePage />} />
             <Route path='logs' element={<LogPage />} />
             
           </Route>

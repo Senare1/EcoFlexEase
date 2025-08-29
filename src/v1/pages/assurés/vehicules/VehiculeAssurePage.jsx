@@ -13,11 +13,15 @@ import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 import { AvenantsImpayeColumns, branches, vehiculeAssureColumns } from '../../../../constant';
 import AvenantParVehicule from './AvenantParVehicule';
 import { useAuth } from '../../../components/contexts/AuthContext';
+import useExtractData from '../../../components/hooks/useExtractData';
 
 const VehiculeAssurePage = () => {
   const [selectedVehicule, setSelectedVehicule] = useState({element:"dd"});
   const [searchTerm, setSearchTerm] = useState('');
   const [filtersForSelect, setFiltersForSelect] = useState({
+    codeAssure: null,
+    codeIntermediaire: null,
+    numeroPolice: null,
     numAvenant: null,
   });
   const [dateRange, setDateRange] = useState({
@@ -116,14 +120,56 @@ const VehiculeAssurePage = () => {
   const handleAssureChange = useCallback((selectedOption) => {
     setFiltersForSelect(prev => ({
       ...prev,
-      numImma: selectedOption,
+      codeAssure: selectedOption,
     }));
-    setFilters({ numImma: selectedOption?.value });
+    setFilters({ codeAssure: selectedOption?.value });
     setPagination({ currentPage: 1 });
   }, [setFilters]);
 
+  const handlePoliceChange = useCallback((selectedOption) => {
+    setFiltersForSelect(prev => ({
+      ...prev,
+      numeroPolice: selectedOption,
+    }));
+    setFilters({ numeroPolice: selectedOption?.value });
+    setPagination({ currentPage: 1 });
+  }, [setFilters]);
+
+  const handleIntermediaireChange = useCallback((selectedOption) => {
+    setFiltersForSelect(prev => ({
+      ...prev,
+      codeIntermediaire: selectedOption,
+    }));
+    setFilters({ codeIntermediaire: selectedOption?.value });
+    setPagination({ currentPage: 1 });
+  }, [setFilters,setPagination]);
+
+  const transformedData = useMemo(() => {
+    return vehiculeAssures.map(vehicule => ({
+      // Données de base
+      NUMEIMMA: vehicule?.NUMEIMMA,
+      MARQVEHI: vehicule?.MARQVEHI,
+      numvehicule: vehicule?.NUMEAVEN,
+      TYPEVEHI: vehicule.TYPEVEHI,
+      TYPEMOTE: vehicule.TYPEMOTE,
+      NUMECHAS: vehicule.NUMECHAS,
+      NUMEPOLI: vehicule.NUMEPOLI,
+      NUMEMOTE: vehicule.NUMEMOTE,
+      PUISVEHI: vehicule.PUISVEHI,
+      GENRE: vehicule.GENRE?.LIBGENAU,
+      USAGE: vehicule.USAGE?.LIBUSAAU,
+      DATE_MEC: new Date(vehicule.DATE_MEC || '').toLocaleDateString('fr-FR') ?? "-",
+      DATEENTR: new Date(vehicule.DATEENTR || '').toLocaleDateString('fr-FR'),
+      DATECHAV: new Date(vehicule.DATECHAV || '').toLocaleDateString('fr-FR'),
+      DATEACQ: new Date(vehicule.DATEACQ || '').toLocaleDateString('fr-FR'),
+      primettc: `${vehicule.MONACCAV} ${vehicule.CODEDEVI}`,
+      // Conservez l'objet original pour les détails
+      _original: vehicule
+    }));
+  }, [vehiculeAssures]);
+
   const filteredData = useMemo(() => {
-    let data = vehiculeAssures;
+    let data = transformedData;
     if (searchTerm.trim()) {
       const searchTermCop = searchTerm.toLowerCase();
       data = data.filter(item =>
@@ -158,7 +204,7 @@ const VehiculeAssurePage = () => {
     })
 
     return data;
-  }, [ searchTerm, filtersForSelect, elementKeys]);
+  }, [ searchTerm, filtersForSelect, elementKeys,transformedData]);
 
   useEffect(() => {
     const totalPages = Math.max(1, Math.ceil(filteredData.length / pagination.itemsPerPage));
@@ -179,7 +225,7 @@ const VehiculeAssurePage = () => {
   }, []);
 
   const customActionButtons = [{
-    icon: 'fas fa-eye text-info',
+    icon: 'bi bi-eye-fill text-secondary',
     title: 'Voir véhicule',
     modalId: 'showVehiculeNonRenouveleModal',
     onClick: handleRowClick,
@@ -206,7 +252,7 @@ const VehiculeAssurePage = () => {
      setModalInfo( prev => ({
       ...prev,
       title: action.label,
-      detailUrl: action.value === 'avenant' ? 'vehicule/list-all-vehicules' : 'garantie/list-all-garanties',
+      detailUrl: action.value === 'avenant' ? 'avenant/list-all-avenants' : 'garantie/list-all-garanties',
       elementKeys: action.value === 'avenant' ? AvenantsImpayeColumns.elementKeys : [],
       elementColumns: action.value === 'avenant' ? AvenantsImpayeColumns.columns : [],
       element: row
@@ -216,6 +262,8 @@ const VehiculeAssurePage = () => {
   }
 
   const {userInfo} = useAuth();
+
+  const {policies,intermediaries,assures} = useExtractData(userInfo)
 
   return (
     <Wrapper>
@@ -237,10 +285,8 @@ const VehiculeAssurePage = () => {
             <div className="col-12 col-md-6 col-lg-3 py-1">
               <label className="control-label">Assuré</label>
               <Select
-                options={userInfo?.codes.map(str => ({
-                  value: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`,
-                  label: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}` }))
-                }
+                options={assures}
+                defaultValue={assures[0]}
                 placeholder="-- Sélectionner --"
                 value={filtersForSelect.numImma}
                 isClearable
@@ -252,14 +298,12 @@ const VehiculeAssurePage = () => {
             <div className="col-12 col-md-6 col-lg-3 py-1">
               <label className="control-label">Intermédiaire</label>
               <Select
-                options={userInfo?.codes.map(str => ({
-                  value: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`,
-                  label: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}` }))
-                }
+                options={intermediaries}
+                defaultValue={intermediaries[0]}
                 placeholder="-- Sélectionner --"
-                value={filtersForSelect.numImma}
+                value={filtersForSelect.codeIntermediaire}
                 isClearable
-                onChange={handleAssureChange}
+                onChange={handleIntermediaireChange}
                 classNamePrefix="react-select"
                 noOptionsMessage={() => 'Aucune option disponible'}
               />
@@ -267,11 +311,12 @@ const VehiculeAssurePage = () => {
             <div className="col-12 col-md-6 col-lg-3 py-1">
               <label className="control-label">Police</label>
               <Select
-                options={numPoliceOptions}
+                options={policies}
                 placeholder="-- Sélectionner --"
-                value={filtersForSelect.numImma}
+                defaultValue={policies[0]}
+                value={filtersForSelect.numeroPolice}
                 isClearable
-                onChange={handleAssureChange}
+                onChange={handlePoliceChange}
                 classNamePrefix="react-select"
                 noOptionsMessage={() => 'Aucune option disponible'}
               />
@@ -362,7 +407,7 @@ const VehiculeAssurePage = () => {
         id="avenantWarrantyModal"
         title={modalInfo.title || 'Avenant par véhicule'} 
         element={selectedVehicule}
-        detailUrl={modalInfo.detailUrl || 'vehicule/list-all-vehicules'}
+        detailUrl={modalInfo.detailUrl || 'avenant/list-all-avenants'}
       />
 
     </Wrapper>

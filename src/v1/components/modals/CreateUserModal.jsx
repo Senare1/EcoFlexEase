@@ -12,7 +12,7 @@ const CreateUserModal = () => {
     codeassure: ""
   });
   const [ressources, setRessources] = useState([]);
-  
+
   // Chargement des ressources
   useEffect(() => {
     const fetchResources = async () => {
@@ -34,7 +34,7 @@ const CreateUserModal = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    
+
     try {
       const response = await api.post('/user/create-new-user', formData);
       if (response.data.success) {
@@ -52,29 +52,37 @@ const CreateUserModal = () => {
   };
 
   return (
-    <div className="modal fade" id="exampleModal" tabIndex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-      <div className="modal-dialog modal-lg" role="document">
+    <div className="modal fade"
+      id="addUserModal"
+      tabIndex={-1}
+      aria-labelledby="addUserModalLabel"
+      aria-hidden="true"
+    >
+      <div className="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div className="modal-content">
-          <div className="modal-header">
-            <h5 className="modal-title" id="exampleModalLabel">Enregistrer un nouvel utilisateur</h5>
-            <button type="button" className="close" data-dismiss="modal" aria-label="Close">
-              <span aria-hidden="true">&times;</span>
-            </button>
+          <div className="modal-header bg-primary text-white">
+            <h5 className="modal-title fs-5 fw-bold" id="addUserModalLabel">Enregistrer un nouvel utilisateur</h5>
+            <button
+              type="button"
+              className="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
           </div>
-          <form onSubmit={handleSubmit}>
-            <div className="modal-body">
+          <div className="modal-body">
+            <form onSubmit={handleSubmit} id="formGlobal">
               <div className="row">
                 <div className="col-12 col-lg-6">
                   <div className="form-group">
                     <label htmlFor="unom" className="col-form-label">Nom de l'utilisateur</label>
-                    <input 
-                      type="text" 
-                      placeholder='Entrer le nom ici' 
-                      className="form-control" 
-                      id="unom" 
+                    <input
+                      type="text"
+                      placeholder='Entrer le nom ici'
+                      className="form-control"
+                      id="unom"
                       name="unom"
                       value={formData.unom}
-                      onChange={(e) => setFormData(prev => ({...prev, unom: e.target.value}))} 
+                      onChange={(e) => setFormData(prev => ({ ...prev, unom: e.target.value }))}
                       required
                     />
                   </div>
@@ -82,14 +90,14 @@ const CreateUserModal = () => {
                 <div className="col-12 col-lg-6">
                   <div className="form-group">
                     <label htmlFor="uprenom" className="col-form-label">Prénom de l'utilisateur</label>
-                    <input 
-                      type="text" 
-                      placeholder='Entrer le prénom ici' 
-                      className="form-control" 
-                      id="uprenom" 
+                    <input
+                      type="text"
+                      placeholder='Entrer le prénom ici'
+                      className="form-control"
+                      id="uprenom"
                       name="uprenom"
                       value={formData.uprenom}
-                      onChange={(e) => setFormData(prev => ({...prev, uprenom: e.target.value}))} 
+                      onChange={(e) => setFormData(prev => ({ ...prev, uprenom: e.target.value }))}
                       required
                     />
                   </div>
@@ -99,15 +107,15 @@ const CreateUserModal = () => {
                 <div className="col-12 col-lg-6">
                   <div className="form-group">
                     <label htmlFor="email" className="col-form-label">Email de l'utilisateur</label>
-                    <input 
-                      type='email' 
+                    <input
+                      type='email'
                       placeholder="Entrer l'email ici"
-                      className="form-control" 
-                      id="email" 
+                      className="form-control"
+                      id="email"
                       name="email"
                       autoComplete={false}
                       value={formData.email}
-                      onChange={(e) => setFormData(prev => ({...prev, email: e.target.value}))}
+                      onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
                       required
                     />
                   </div>
@@ -115,29 +123,29 @@ const CreateUserModal = () => {
                 <div className="col-12 col-lg-6">
                   <div className="form-group">
                     <label htmlFor="phone" className="col-form-label">Téléphone de l'utilisateur</label>
-                    <input 
-                      type="tel" 
-                      placeholder='Entrer le téléphone ici' 
-                      className="form-control" 
-                      id="phone" 
+                    <input
+                      type="tel"
+                      placeholder='Entrer le téléphone ici'
+                      className="form-control"
+                      id="phone"
                       name="phone"
                       value={formData.phone}
-                      onChange={(e) => setFormData(prev => ({...prev, phone: e.target.value}))}
+                      onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
                     />
                   </div>
                 </div>
                 <div className="col-12 col-lg-6">
                   <div className="form-group">
                     <label htmlFor="codeassure" className="col-form-label">Code assuré</label>
-                    <input 
-                      type="codeassure" 
-                      placeholder='Entrer le code assuré' 
-                      className="form-control" 
-                      id="codeassure" 
+                    <input
+                      type="codeassure"
+                      placeholder='Entrer le code assuré'
+                      className="form-control"
+                      id="codeassure"
                       name="codeassure"
                       autoComplete={false}
                       value={formData.codeassure}
-                      onChange={(e) => setFormData(prev => ({...prev, codeassure: e.target.value}))}
+                      onChange={(e) => setFormData(prev => ({ ...prev, codeassure: e.target.value }))}
                       required
                     />
                   </div>
@@ -145,44 +153,52 @@ const CreateUserModal = () => {
                 <div className="col-12 col-lg-6">
                   <div className="form-group">
                     <label htmlFor="ressourceId" className="col-form-label">Ressource de l'utilisateur</label>
-                    <select 
-                      className="form-control" 
-                      id="ressourceId" 
+                    <select
+                      className="form-control"
+                      id="ressourceId"
                       name="ressourceId"
                       value={formData.ressourceId}
-                      onChange={(e) => setFormData(prev => ({...prev, ressourceId: e.target.value}))}
+                      onChange={(e) => setFormData(prev => ({ ...prev, ressourceId: e.target.value }))}
                       required
-                      >
+                    >
                       <option value="">Sélectionnez la ressource</option>
-                      {ressources.length > 0 ? 
+                      {ressources.length > 0 ?
                         ressources.map((ressource) => (
                           <option key={ressource.idressource} value={ressource.idressource}>
                             {ressource.nomressource}
                           </option>
-                        )) : 
+                        )) :
                         <option disabled>Aucune ressource disponible</option>
                       }
                     </select>
                   </div>
                 </div>
               </div>
-            </div>
-            <div className="modal-footer">
-              <button type="button" className="btn btn-secondary" data-dismiss="modal">Fermer</button>
-              <button 
-                type="submit" 
-                className="btn btn-primary"
-                disabled={loading}
-              >
-                {loading ? (
-                  <>
-                    <span className="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true" />
-                    Traitement...
-                  </>
-                ) : "Soumettre"}
-              </button>
-            </div>
-          </form>
+            </form>
+          </div>
+          <div className="modal-footer">
+            <button 
+              type="button" 
+              className="btn btn-outline-secondary" 
+              data-bs-dismiss="modal"
+            >
+              <i className="bi bi-arrow-left me-2"></i>
+              Fermer
+            </button>
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={loading}
+            >
+              <i className="bi bi-check-circle me-2"></i>
+              {loading ? (
+                <>
+                  <span className="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true" />
+                  Traitement...
+                </>
+              ) : "Soumettre"}
+            </button>
+          </div>
         </div>
       </div>
     </div>

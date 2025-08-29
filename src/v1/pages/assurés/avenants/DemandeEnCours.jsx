@@ -14,6 +14,9 @@ import { AvenantsImpayeColumns, branches, vehiculeAssureColumns } from '../../..
 import { useAuth } from '../../../components/contexts/AuthContext';
 import AvenantParVehicule from '../vehicules/AvenantParVehicule';
 import AddDemandeModal from '../../../components/modals/AddDemandeModal';
+import AddDemandeRetirableModal from '../../../components/modals/AddDemandeRetirableModal';
+import AddDemandeIncorporableModal from '../../../components/modals/AddDemandeIncorporableModal';
+import AddDemandeRenouvelable from '../../../components/modals/AddDemandeRenouvelable';
 
 const DemandeEnCours = ({selectedNature}) => {
   const [selectedVehicule, setSelectedVehicule] = useState({element:"dd"});
@@ -330,11 +333,23 @@ const DemandeEnCours = ({selectedNature}) => {
         detailUrl={modalInfo.detailUrl || 'vehicule/list-all-vehicules'}
       />
 
-      <AddDemandeModal
+      {selectedNature === "incorporation" ? 
+        <AddDemandeIncorporableModal
         targetButton="addDemandeVehiculeNonRenouveleModal"
         selectedNature={selectedNature}
       />
-
+      :(
+      selectedNature === "retrait" ? 
+      <AddDemandeRetirableModal
+        targetButton="addDemandeVehiculeNonRenouveleModal"
+        selectedNature={selectedNature}
+      /> :
+        <AddDemandeRenouvelable
+        targetButton="addDemandeVehiculeNonRenouveleModal"
+        selectedNature={selectedNature}
+      />
+    )
+      }
     </Wrapper>
   );
 };

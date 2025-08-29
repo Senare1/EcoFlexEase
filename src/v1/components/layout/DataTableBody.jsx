@@ -1,19 +1,51 @@
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import LoadingSpinner from '../ui/LoadingSpinner';
+import RowActions from './RowActions';
 
 const DataTableBody = ({
   columns = [],
-  rows = [],
   elementKeys = [],
+  rows = [],
   actionOptions = [],
   onActionSelect = () => {},
   customActionButtons = [],
   loading = false,
   emptyMessage = "Aucune donnée disponible",
 }) => {
+  const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
+
   const hasDropdown = actionOptions.length > 0;
   const hasButtons = customActionButtons.length > 0;
-  const hasBoth = hasDropdown && hasButtons;
+
+  // Tri des données en fonction du sortConfig
+  const sortedRows = useMemo(() => {
+    if (!sortConfig.key) return rows;
+
+    return [...rows].sort((a, b) => {
+      const aVal = a[sortConfig.key] ?? "";
+      const bVal = b[sortConfig.key] ?? "";
+
+      if (typeof aVal === "number" && typeof bVal === "number") {
+        return sortConfig.direction === "asc" ? aVal - bVal : bVal - aVal;
+      }
+
+      return sortConfig.direction === "asc"
+        ? String(aVal).localeCompare(String(bVal))
+        : String(bVal).localeCompare(String(aVal));
+    });
+  }, [rows, sortConfig]);
+
+  // Gestion du clic sur une colonne
+  const handleSort = (key) => {
+    if (sortConfig.key === key) {
+      setSortConfig({
+        key,
+        direction: sortConfig.direction === "asc" ? "desc" : "asc",
+      });
+    } else {
+      setSortConfig({ key, direction: "asc" });
+    }
+  };
 
   if (loading) {
     return (
@@ -37,17 +69,37 @@ const DataTableBody = ({
       <table className="table table-bordered table-hover text-nowrap">
         <thead>
           <tr>
-            {columns.map((col, i) => (
-              <th key={i} className="text-center bg-light">{col}</th>
-            ))}
+            {columns.map((col, i) => {
+              const key = elementKeys[i];
+              const isSorted = sortConfig.key === key;
+              const sortIcon = isSorted
+                ? sortConfig.direction === "asc"
+                  ? "bi bi-caret-up-fill"
+                  : "bi bi-caret-down-fill"
+                : "bi bi-arrow-down-up";
+
+              return (
+                <th
+                  key={i}
+                  className="text-center bg-light sortable"
+                  onClick={() => handleSort(key)}
+                  style={{ cursor: "pointer", userSelect: "none" }}
+                >
+                  <span className="d-flex align-items-center justify-content-center gap-2">
+                    {col}
+                    <i className={sortIcon}></i>
+                  </span>
+                </th>
+              );
+            })}
             {(hasDropdown || hasButtons) && (
               <th className="text-center bg-light">Actions</th>
             )}
           </tr>
         </thead>
         <tbody>
-          {rows.map((row, i) => (
-            <tr key={i}>
+          {sortedRows.map((row, i) => (
+            <tr key={row.id || i}>
               {elementKeys.map((key, j) => (
                 <td key={j}>
                   {row[key] ?? <span className="text-muted">--</span>}
@@ -55,58 +107,15 @@ const DataTableBody = ({
               ))}
 
               {(hasDropdown || hasButtons) && (
-                <td className="text-center" style={hasBoth ? { minWidth: '150px' } : {}}>
-                  <div className="d-flex align-items-center justify-content-center gap-2 flex-wrap">
-                    {customActionButtons.map((btn, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        className={`btn btn-sm border-0 ${btn.className || 'btn-outline-secondary'}`}
-                        title={btn.title}
-                        data-bs-toggle={btn.modalId ? 'modal' : undefined}
-                        data-bs-target={btn.modalId ? `#${btn.modalId}` : undefined}
-                        onClick={() => btn.onClick(row)}
-                        disabled={loading}
-                      >
-                        <i className="bi bi-eye-fill"></i>
-                      </button>
-                    ))}
-
-                    {hasDropdown && (
-                      <div className="dropdown">
-                        <button
-                          className="btn border-0 btn-sm btn-outline-secondary"
-                          type="button"
-                          id={`dropdownMenuButton-${i}`}
-                          data-bs-toggle="dropdown"
-                          aria-expanded="false"
-                          title="Plus d'actions"
-                          disabled={loading}
-                        >
-                          <i className="bi bi-three-dots"></i>
-                        </button>
-                        <ul className="dropdown-menu dropdown-menu-end" aria-labelledby={`dropdownMenuButton-${i}`}>
-                          {actionOptions.map((opt, idx) => (
-                            <li key={idx}>
-                              <button
-                                key={idx}
-                                type="button"
-                                className={`dropdown-item border-0 ${opt.className || 'btn-outline-secondary'}`}
-                                title={opt.title}
-                                data-bs-toggle={opt.modalId ? 'modal' : undefined}
-                                data-bs-target={opt.modalId ? `#${opt.modalId}` : undefined}
-                                onClick={() => !loading && onActionSelect(row, opt)}
-                                disabled={loading}
-                              >
-                                {opt.icon && <i className={`${opt.icon} me-2`}></i>}
-                                {opt.label}                              
-                            </button>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
+                <td className="text-center actions-cell" style={{
+                  minWidth:"150px"
+                }}>
+                  <RowActions
+                    row={row}
+                    customButtons={customActionButtons}
+                    dropdownOptions={actionOptions}
+                    onActionSelect={onActionSelect}
+                  />
                 </td>
               )}
             </tr>

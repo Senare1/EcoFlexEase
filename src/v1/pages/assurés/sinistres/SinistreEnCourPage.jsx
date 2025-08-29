@@ -122,8 +122,32 @@ const SinistreEnCourPage = () => {
     setPagination({ currentPage: 1 });
   }, [setFilters]);
 
+
+const transformedData = useMemo(() => {
+  return sinistreEnCours.map(sinistre => ({
+    // Données de base
+    NUMESINI: sinistre.NUMESINI,
+    NUMEIMMA: sinistre.NUMEIMMA,
+    NOM_COND: sinistre.NOM_COND,
+    numsinistre: sinistre.NUMEAVEN,
+    TYPEVEHI: sinistre.TYPEVEHI, // Vous pourriez mapper ça à un libellé
+    NUMECHAS: sinistre.NUMECHAS, // Vous pourriez mapper ça à un libellé
+    NUMEMOTE: sinistre.NUMEMOTE, // Vous pourriez mapper ça à un libellé
+    TOTAL_REG: sinistre.TOTAL_REG, // Vous pourriez mapper ça à un libellé
+    PA: sinistre.PA, // Vous pourriez mapper ça à un libellé
+    DATEDECL: new Date(sinistre.DATEDECL || '').toLocaleDateString('fr-FR'),
+    DATESURV: new Date(sinistre.DATESURV || '').toLocaleDateString('fr-FR'),
+    datechav: new Date(sinistre.DATECHAV || '').toLocaleDateString('fr-FR'),
+    dateemission: new Date(sinistre.DATEEMISSION || '').toLocaleDateString('fr-FR'),
+    primettc: `${sinistre.MONACCAV} ${sinistre.CODEDEVI}`,
+    statutquittance: sinistre.statutquittance || 'Inconnu',
+    // Conservez l'objet original pour les détails
+    _original: sinistre
+  }));
+}, [sinistreEnCours]);
+
   const filteredData = useMemo(() => {
-    let data = sinistreEnCours;
+    let data = transformedData;
     if (searchTerm.trim()) {
       const searchTermCop = searchTerm.toLowerCase();
       data = data.filter(item =>
@@ -158,7 +182,7 @@ const SinistreEnCourPage = () => {
     })
 
     return data;
-  }, [ searchTerm, filtersForSelect, elementKeys]);
+  }, [ searchTerm, filtersForSelect, elementKeys,transformedData]);
 
   useEffect(() => {
     const totalPages = Math.max(1, Math.ceil(filteredData.length / pagination.itemsPerPage));

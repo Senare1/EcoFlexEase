@@ -1,10 +1,11 @@
-/* Fichier Login.css */
+/* Section gauche */
 .login-left-section {
   background: linear-gradient(135deg, #1e3a8a, #3b82f6);
   position: relative;
   overflow: hidden;
 }
 
+/* Effet radial animé */
 .login-left-section::before {
   content: '';
   position: absolute;
@@ -12,8 +13,9 @@
   left: -50%;
   width: 200%;
   height: 200%;
-  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
   animation: pulse 15s infinite linear;
+  z-index: 0;
 }
 
 @keyframes pulse {
@@ -21,23 +23,29 @@
   100% { transform: rotate(360deg); }
 }
 
+/* Texte animé */
 .animate-text {
-  animation: fadeInOut 1s ease-in-out;
+  display: inline-block;
+  animation: fadeSlide 1s ease-in-out;
 }
 
-@keyframes fadeInOut {
-  0% { opacity: 0; transform: translateY(10px); }
-  20% { opacity: 1; transform: translateY(0); }
-  80% { opacity: 1; transform: translateY(0); }
-  100% { opacity: 0; transform: translateY(-10px); }
+@keyframes fadeSlide {
+  0% { opacity: 0; transform: translateY(20px); }
+  50% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 1; }
 }
 
-/* Responsive design */
+/* Carrousel */
+.carousel-inner img {
+  max-height: 70vh;
+  object-fit: contain;
+}
+
+/* Responsive */
 @media (max-width: 992px) {
   .login-left-section {
     display: none !important;
   }
-  
   .login-form-container {
     padding: 2rem !important;
   }

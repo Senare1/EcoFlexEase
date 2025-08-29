@@ -13,6 +13,7 @@ import AvenantParVehicule from '../vehicules/AvenantParVehicule';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 import AddCourrierModal from '../../../components/modals/AddCourrierModal';
 import { useAuth } from '../../../components/contexts/AuthContext';
+import useExtractData from '../../../components/hooks/useExtractData';
 
 const TransmissionCourrierPage = () => {
   const [selectedElement, setSelectedElement] = useState({element:"dd"});
@@ -54,14 +55,12 @@ const TransmissionCourrierPage = () => {
     });
   }, [fetchVehiculeNonRenouveles, pagination.currentPage, pagination.itemsPerPage]);
 
-  const { numPoliceOptions, numNumAvenantOptions, numStatutQuittanceOptions, numTypeAvenantOptions } = useMemo(() => {
-    const uniqueNumPolices = [...new Set(userInfo?.polices?.map(a => a.NUMEPOLI))];
+  const {  numNumAvenantOptions, numStatutQuittanceOptions } = useMemo(() => {
     const uniqueTypeAvenants = [...new Set(vehiculeNonRenouveles.map(a => a.CODTYPAV))];
     const uniqueNumAvenants = [...new Set(vehiculeNonRenouveles.map(a => a.NUMEAVEN))];
     const uniqueStatutQuittances = [...new Set(vehiculeNonRenouveles.map(a => a.REFEAVEN))];
 
     return {
-      numPoliceOptions: uniqueNumPolices.map(num => ({ value: num, label: num })),
       numTypeAvenantOptions: uniqueTypeAvenants.map(num => ({ value: num, label: num })),
       numNumAvenantOptions: uniqueNumAvenants.map(num => ({ value: num, label: num })),
       numStatutQuittanceOptions: uniqueStatutQuittances.map(num => ({ value: num, label: num })),
@@ -78,7 +77,7 @@ const TransmissionCourrierPage = () => {
     if (!searchValue.trim()) {
       setPagination({ currentPage: 1 });
     }
-  }, []);
+  }, [setPagination]);
 
 
   const handleNumAvenantChange = useCallback((selectedOption) => {
@@ -88,7 +87,7 @@ const TransmissionCourrierPage = () => {
     }));
     setFilters({ numAvenant: selectedOption?.value });
     setPagination({ currentPage: 1 });
-  }, [setFilters]);
+  }, [setFilters,setPagination]);
 
   const handleTypeAvenantChange = useCallback((selectedOption) => {
     setFiltersForSelect(prev => ({
@@ -97,7 +96,7 @@ const TransmissionCourrierPage = () => {
     }));
     setFilters({ typeAvenant: selectedOption?.value });
     setPagination({ currentPage: 1 });
-  }, [setFilters]);
+  }, [setFilters,setPagination]);
 
   const handleStatutQuittanceChange = useCallback((selectedOption) => {
     setFiltersForSelect(prev => ({
@@ -106,7 +105,7 @@ const TransmissionCourrierPage = () => {
     }));
     setFilters({ statutQuittance: selectedOption?.value });
     setPagination({ currentPage: 1 });
-  }, [setFilters]);
+  }, [setFilters,setPagination]);
 
   const handleAssureChange = useCallback((selectedOption) => {
     setFiltersForSelect(prev => ({
@@ -115,7 +114,7 @@ const TransmissionCourrierPage = () => {
     }));
     setFilters({ numAvenant: selectedOption?.value });
     setPagination({ currentPage: 1 });
-  }, [setFilters]);
+  }, [setFilters,setPagination]);
 
 
   const filteredData = useMemo(() => {
@@ -154,7 +153,7 @@ const TransmissionCourrierPage = () => {
     })
 
     return data;
-  }, [ searchTerm, filtersForSelect, elementKeys]);
+  }, [ searchTerm, filtersForSelect, elementKeys,vehiculeNonRenouveles]);
 
   useEffect(() => {
     const totalPages = Math.max(1, Math.ceil(filteredData.length / pagination.itemsPerPage));
@@ -192,6 +191,7 @@ const TransmissionCourrierPage = () => {
     setSelectedElement(row);
   }
 
+ const {policies,intermediaries,assures} = useExtractData(userInfo)
 
   return (
     <Wrapper>
@@ -213,11 +213,7 @@ const TransmissionCourrierPage = () => {
             <div className="col-12 col-md-6 col-lg-3 py-1">
               <label className="control-label">Assuré</label>
               <Select
-                options={userInfo.codes.map(str => ({
-                  value: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`,
-                  label: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`
-                }))
-                }
+                options={assures}
                 placeholder="-- Sélectionner --"
                 value={filtersForSelect.numImma}
                 isClearable
@@ -229,11 +225,7 @@ const TransmissionCourrierPage = () => {
             <div className="col-12 col-md-6 col-lg-3 py-1">
               <label className="control-label">Intermédiaire</label>
               <Select
-                options={userInfo.codes.map(str => ({
-                  value: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`,
-                  label: `${str} - ${userInfo.user.Assure.prenomassure} ${userInfo.user.Assure.nomassure}`
-                }))
-                }
+                options={intermediaries}
                 placeholder="-- Sélectionner --"
                 value={filtersForSelect.numImma}
                 isClearable
@@ -245,7 +237,7 @@ const TransmissionCourrierPage = () => {
             <div className="col-12 col-md-6 col-lg-3 py-1">
               <label className="control-label">Police</label>
               <Select
-                options={numPoliceOptions}
+                options={policies}
                 placeholder="-- Sélectionner --"
                 value={filtersForSelect.numImma}
                 isClearable

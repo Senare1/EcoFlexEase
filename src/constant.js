@@ -2,7 +2,7 @@
 // This file contains constants related to vehicles, including columns and element keys for different vehicle types.
 const vehiculeAssureColumns = {
     columns : ['IMMATRICULATION', "MARQUE", "TYPE VEHICULE", "P.A.", "DATE ENTREE", "1ère MEC", 'GENRE', 'USAGE', 'TYPE MOTEUR', "N° MOTEUR", "N° CHASSIS"],
-    elementKeys : ['NUMEIMMA', 'MARQVEHI', 'TYPEVEHI', 'PUISVEHI', 'DATEENTR', 'DATE_MEC', "CODGENAU", 'CODUSAAU', 'TYPEMOTE', 'NUMEMOTE', 'NUMECHAS'],
+    elementKeys : ['NUMEIMMA', 'MARQVEHI', 'TYPEVEHI', 'PUISVEHI', 'DATEENTR', 'DATE_MEC', "GENRE", 'USAGE', 'TYPEMOTE', 'NUMEMOTE', 'NUMECHAS'],
     // hidden columns and keys
     hiddenColumns : ['CODE INTERMEDIAIRE', 'INTERMEDIAIRE', 'N° POLICE', 'NOM ASSURE', 'Code RISQUE'],
     hiddenElementKeys : ['CODEINTE', 'INTERMEDIAIRE', 'NUMEPOLI', 'nomassure', 'CODERISQ']
@@ -136,6 +136,15 @@ const branches = [
   // { value: 'Multirisque Professionnelle', label: 'Multirisque Professionnelle' }
 ];
 
+const userColumns = {
+  columns:["Nom","Prenom","Ressource","Email","Code Assuré","Telephone"],
+  elementKeys:["unom","uprenom","ressourceId","email","codeassure","phone"],
+};
+const ressourceColumns = {
+  columns:["Code ressource","Nom","Ressource","Description","Crée le","Mis à jour le"],
+  elementKeys:["rcode","nomressource","descriptionressource","createdAt","updatedAt"],
+};
+
 // Exporting all constants as a default object
 export  {
   vehiculeAssureColumns,
@@ -150,5 +159,7 @@ export  {
   DeclarationPageColumns,
   initialBrands,
   initialModels,
-  branches
+  branches,
+  userColumns,
+  ressourceColumns
 }

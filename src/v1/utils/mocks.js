@@ -38,4 +38,46 @@ function genererVehicules(n) {
   return result;
 }
 
-export {genererVehicules};
+const genererUsers = (n) => {
+  const noms = ["SAKANDE", "KABRE", "KABORE", "NIKIEMA", "OUEDRAOGO"];
+  const prenoms = ["MOUSSA", "SALIF", "MIKAEL", "FIDEL", "RABI"];
+  const domaines = ["gmail.com", "yahoo.fr", "hotmail.com", "outlook.com"];
+  const ressourceIds = ["ASSURE", "INTERMEDIAIRE", "COURTIER"];
+  
+  const result = [];
+  
+  // Fonctions utilitaires
+  const getRandomElement = (array) => array[Math.floor(Math.random() * array.length)];
+  const genererEmail = (prenom, nom) => {
+    const prefixe = `${prenom.toLowerCase()}.${nom.toLowerCase()}`;
+    const domaine = getRandomElement(domaines);
+    return `${prefixe}@${domaine}`;
+  };
+  const genererTelephone = () => {
+    const prefixe = "77" + Math.floor(Math.random() * 10);
+    const suffixe = Math.random().toString().substring(2, 9);
+    return `${prefixe}${suffixe}`.substring(0, 9);
+  };
+  const genererCodeAssure = () => {
+    return "ASS" + Math.random().toString(36).substring(2, 10).toUpperCase();
+  };
+
+  for (let i = 0; i < n; i++) {
+    const nom = getRandomElement(noms);
+    const prenom = getRandomElement(prenoms);
+    
+    result.push({
+      unom: nom,
+      uprenom: prenom,
+      ressourceId: getRandomElement(ressourceIds),
+      email: genererEmail(prenom, nom),
+      phone: genererTelephone(),
+      codeassure: genererCodeAssure(),
+      id: i + 1 // Ajout d'un identifiant unique
+    });
+  }
+
+  return result;
+};
+
+export {genererVehicules,genererUsers};

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import GenericModal from '../../../components/layout/GenericModal';
 import useDetailDataStore from '../stores/useDetailDataStore';
-import { AvenantsImpayeColumns, vehiculeNonRenouveleColumns } from '../../../../constant';
+import { AvenantsImpayeColumns } from '../../../../constant';
 import Pagination from '../../../components/layout/Pagination';
 import DataTableBody from '../../../components/layout/DataTableBody';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
@@ -94,9 +94,9 @@ const AvenantParVehicule = ({
                 {!loading && !error && (
                 <>
                     <DataTableBody
-                        columns={vehiculeNonRenouveleColumns.columns}
+                        columns={AvenantsImpayeColumns.columns}
                         rows={currentItems}
-                        elementKeys={vehiculeNonRenouveleColumns.elementKeys}
+                        elementKeys={AvenantsImpayeColumns.elementKeys}
                     />
                     {filteredData.length > 0 && (
                         <Pagination
