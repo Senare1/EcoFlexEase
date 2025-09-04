@@ -6,28 +6,41 @@ const ImageCard = ({ image_url, id, label, onSelect }) => {
   };
 
   return (
-    <div className="col-3 card border m-1" style={{maxWidth:"15rem"}} onClick={handleClick}>
-      <label htmlFor={id}>
-          <div className="card-img-top">
-            {image_url ? (
-              <img
-              className='img-fluid m-1'
-                src={`http://127.0.0.1:8000/storage/${image_url}`}
-                alt={label}
-                style={{ width: '12rem', height: '12rem' ,cursor:"pointer"}}
-              />
-            ) : (
-              <i
-                className="fas fa-image mx-1"
-                style={{ fontSize: '11rem', color: 'gray' }}
-              ></i>
-            )}
-          </div>
-          <div className="card-footer text-center" style={{cursor:"pointer"}}>
-            <p>{label}</p>
-          </div>
-      </label>
+    <div className="col-md-3 col-sm-6" key={id} onClick={handleClick}>
+    <div className="card" >
+        <div className="card-body text-center p-1">
+            <label htmlFor={id} className="d-block cursor-pointer">
+                <div className="image-container" style={{
+                    height: "100px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: "#f8f9fa",
+                    borderRadius: "5px",
+                    overflow: "hidden",
+                }}>
+                    {image_url ? (
+                        <img
+                            src={image_url}
+                            alt={label}
+                            className="img-fluid"
+                            style={{
+                                maxHeight: "100%",
+                                maxWidth: "100%",
+                                objectFit: "contain"
+                            }}
+                        />
+                    ) : (
+                        <i className="fas fa-image" style={{ fontSize: "3rem", color: "#6c757d" }}></i>
+                    )}
+                </div>
+                <div className="btn btn-sm btn-outline-primary w-100">
+                    {label}
+                </div>
+            </label>
+        </div>
     </div>
+</div>
   );
 };
 

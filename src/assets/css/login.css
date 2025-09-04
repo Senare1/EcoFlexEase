@@ -1,0 +1,188 @@
+/* LoginDesign.css */
+
+.login-container {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+  
+  .background-image {
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    z-index: -1;
+  }
+  
+  .left-image {
+    left: 0;
+    background-image: url('http://localhost:3000/images/table_16.jpg'); /* Remplacez par votre image */
+    animation: slideInLeft 1.5s ease-out forwards;
+  }
+  
+  .right-image {
+    right: 0;
+    background-image: url('http://localhost:3000/images/chaise_4.jpg'); /* Remplacez par votre image */
+    animation: slideInRight 1.5s ease-out forwards;
+  }
+  
+  .background-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: -1;
+  }
+  
+  .login-content {
+    width: 100%;
+    max-width: 1200px;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem;
+    z-index: 1;
+  }
+  
+  .animated-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    color: white;
+  }
+  
+  .flexease-title {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+  
+  .flexease-title .letter {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeInUp 0.5s ease-out forwards;
+  }
+  
+  .flexease-title .letter:nth-child(1) { animation-delay: 0.1s; }
+  .flexease-title .letter:nth-child(2) { animation-delay: 0.2s; }
+  .flexease-title .letter:nth-child(3) { animation-delay: 0.3s; }
+  .flexease-title .letter:nth-child(4) { animation-delay: 0.4s; }
+  .flexease-title .letter:nth-child(5) { animation-delay: 0.5s; }
+  .flexease-title .letter:nth-child(6) { animation-delay: 0.6s; }
+  .flexease-title .letter:nth-child(7) { animation-delay: 0.7s; }
+  .flexease-title .letter:nth-child(8) { animation-delay: 0.8s; }
+  
+  .sliding-text-container {
+    height: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    font-size: 1.5rem;
+  }
+  
+  .sliding-text {
+    position: absolute;
+    width: 100%;
+    left: 0;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.5s ease-in-out;
+  }
+  
+  .sliding-text.active {
+    opacity: 1;
+    transform: translateY(0);
+  }
+    
+  
+  .loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 1s ease-in-out infinite;
+  }
+  
+  .error-message {
+    color: #e74c3c;
+    text-align: center;
+    margin-top: 1rem;
+  }
+  
+  /* Animations */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  @keyframes slideInLeft {
+    from {
+      transform: translateX(-100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+  
+  @keyframes slideInRight {
+    from {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+  
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  
+  /* Responsive */
+  @media (max-width: 768px) {
+    .background-image {
+      width: 100%;
+    }
+    
+    .right-image {
+      display: none;
+    }
+    
+    .flexease-title {
+      font-size: 2.5rem;
+    }
+    
+    .sliding-text-container {
+      font-size: 1.2rem;
+    }
+  }

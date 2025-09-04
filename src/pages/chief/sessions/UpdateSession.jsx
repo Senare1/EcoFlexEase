@@ -1,173 +1,211 @@
-import React, { useEffect, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import Swal from 'sweetalert2';
+import useSessionStore from './SessionStore';
 import api from '../../../services/api';
-import SuccessToast from '../../../components/ui/SuccessToast';
+import ModaleBody from '../../../components/modals/ModaleBody';
+import showSuccessToast from '../../../components/ui/ui/showSuccessToast';
 
-const UpdateSession = () => {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const [start_date, setStartDate] = useState("");
-  const [end_date, setEndDate] = useState("");
-  const [goals, setGoals] = useState("");
-  const [name, setName] = useState("");
-  const [error, setError] = useState("");
-  const [showToast, setShowToast] = useState(false);
-  const [msg, setMsg] = useState("");
-  const [loading, setLoading] = useState(true);
+const UpdateSession = ({ isOpen, onClose, inventory_session }) => {
+  const { fetchResources } = useSessionStore();
 
-  // Récupérer l'ID du state
-  const id = location.state?.id;
+  const [formData, setFormData] = useState({
+    name: '',
+    start_date: '',
+    end_date: '',
+    goals: ''
+  });
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!id) {
-      setError("ID de la session introuvable. Veuillez réessayer.");
-      setLoading(false);
-      return navigate("/chief/all_sessions"); // Redirection si l'ID est manquant
+    if (inventory_session) {
+      setFormData({
+        name: inventory_session.name || '',
+        start_date: inventory_session.start_date ? formatDateTimeForInput(inventory_session.start_date) : '',
+        end_date: inventory_session.end_date ? formatDateTimeForInput(inventory_session.end_date) : '',
+        goals: inventory_session.goals || ''
+      });
     }
+  }, [inventory_session]);
 
-    const fetchSessionDetails = async () => {
-      try {
-        const response = await api.get(`/inventory_sessions/${id}`);
-        if (response.data.status) {
-          const session = response.data.inventory_session;
-          setStartDate(session.start_date || "");
-          setGoals(session.goals || "");
-          setEndDate(session.end_date);
-          setName(session.name || "")
-        } else {
-          setError("Impossible de récupérer les informations de la session.");
-        }
-      } catch (error) {
-        setError("Une erreur est survenue. Veuillez réessayer.");
-      } finally {
-        setLoading(false);
-      }
+  useEffect(() => {
+    const handleEscape = (e) => {
+      if (e.key === 'Escape') onClose();
     };
 
-    fetchSessionDetails();
-  }, [id, navigate]);
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+      document.addEventListener('keydown', handleEscape);
+    }
+
+    return () => {
+      document.body.style.overflow = 'unset';
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [isOpen, onClose]);
+
+  const formatDateTimeForInput = (dateString) => {
+    const date = new Date(dateString);
+    const isoString = date.toISOString();
+    return isoString.substring(0, 16); // Format YYYY-MM-DDTHH:MM
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
+    setError('');
 
-    if (end_date && (end_date <= start_date)) {
-      setError("La date de fin de la session doit être postérieure à la date de début.");
+    if (!formData.name.trim()) {
+      setError("Le nom de la session est requis.");
       return;
     }
-    setLoading(true);
+
+    if (!formData.start_date) {
+      setError("La date d'ouverture est requise.");
+      return;
+    }
 
     try {
-      const response = await api.put(`/inventory_sessions/${id}`, { name,start_date,end_date, goals });
-      if (response.data.status) {
-        setShowToast(true);
-        setMsg(response.data.message);
-        setTimeout(() => {
-          navigate("/chief/all_sessions");
-        }, 2000);
+      setIsSubmitting(true);
+      const formDataToSend = new FormData();
+      
+      Object.entries(formData).forEach(([key, value]) => {
+        if (value) formDataToSend.append(key, value);
+      });
+
+      if (inventory_session) {
+        formDataToSend.append('_method', 'PUT');
+        const response = await api.post(`/inventory_sessions/${inventory_session.id}`, formDataToSend, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
+        showSuccessToast({title:response.data.message || "Session mise à jour avec succès"});
       }
+
+      await fetchResources();
+      onClose();
     } catch (error) {
-      if (error.response) {
-        setError(error.response.data.message || "Une erreur est survenue. Veuillez réessayer.");
-      } else {
-        setError("Une erreur est survenue. Veuillez réessayer.");
+      console.error("Erreur :", error);
+      const errorMessage = error.response?.data?.message || 
+                         error.response?.data?.error || 
+                         "Une erreur est survenue lors de la mise à jour.";
+      setError(errorMessage);
+      
+      // Optionnel: afficher une alerte SweetAlert pour les erreurs graves
+      if (!error.response) {
+        Swal.fire('Erreur', 'Problème de connexion au serveur', 'error');
       }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  if (loading) {
-    return <p>Chargement des données...</p>;
-  }
+  if (!isOpen) return null;
 
   return (
-    <section className="content">
-      <div className="container-fluid">
-        <div className="row my-4">
-          {showToast && (
-            <SuccessToast
-              icon="success"
-              title={msg}
-              position="top-right"
-              timer={2000}
-              onClose={() => setShowToast(false)}
-            />
-          )}
+    <ModaleBody onClose={onClose}>
+      <div className="card mt-1">
+        <div className="card-header card-primary bg-primary">
+          <h5 className="card-title text-white">Mise à jour d'une session</h5>
         </div>
-        <div className="row mt-3">
-          <div className="col">
-            <div className="card card-primary">
-              <div className="card-header">
-                <h3 className="card-title">Mise à jour d'une session</h3>
+        <div className="card-body">
+          <form onSubmit={handleSubmit}>
+            <div className="row my-2">
+              <div className="col-md-6 mb-3">
+                <label htmlFor="name" className="form-label">
+                  Nom de la session <span className="text-danger fw-bold">*</span>
+                </label>
+                <input
+                  name="name"
+                  className="form-control"
+                  value={formData.name}
+                  onChange={handleChange}
+                  placeholder="Nom de la session"
+                  required
+                />
               </div>
-              <form action="" method="post" onSubmit={handleSubmit}>
-                <div className="card-body">
-
-                <div className="row mx-auto my-2">
-                    <div className="col form-group">
-                        <label htmlFor="name">Nom de la session </label>
-                        <input
-                            type="text"
-                            name="name"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            className="form-control"
-                            id="name"
-                            placeholder="Entrez ici le nom de la session"
-                        />
-                    </div>
-                </div>
-
-                <div className="row mx-auto my-2">
-                  <div className="col mx-3 form-group">
-                    <label htmlFor="start_date">Date d'ouverture de la session </label>
-                    <input
-                      type="text"
-                      name="start_date"
-                      value={start_date}
-                      onChange={(e) => setStartDate(e.target.value)}
-                      className="form-control"
-                      id="start_date"
-                      placeholder="Entrez ici la date d'ouverture"
-                    />
-                  </div>
-                  <div className="col mx-3 form-group">
-                    <label htmlFor="end_date">Date de clôture de la session </label>
-                    <input
-                      type="text"
-                      name="end_date"
-                      value={end_date}
-                      onChange={(e) => setEndDate(e.target.value)}
-                      className="form-control"
-                      id="end_date"
-                      placeholder="Entrez ici la date de clôture"
-                    />
-                  </div>
-                  </div>
-                  <div className="col mx-3 form-group">
-                    <label htmlFor="goals">Mission pour cette session</label>
-                    <textarea
-                      name="goals"
-                      className="form-control"
-                      id="goals"
-                      placeholder="Entrez les missions ici"
-                      value={goals}
-                      onChange={(e) => setGoals(e.target.value)}
-                    ></textarea>
-                  </div>
-                </div>
-                <div className="card-footer">
-                  <button type="submit" className="btn btn-success">
-                    Mettre à jour
-                  </button>
-                </div>
-                {error && <p style={{ color: "red" }}>{error}</p>}
-              </form>
+              <div className="col-md-6 mb-3">
+                <label htmlFor="start_date" className="form-label">
+                  Date d'ouverture <span className="text-danger fw-bold">*</span>
+                </label>
+                <input
+                  type="datetime-local"
+                  name="start_date"
+                  className="form-control"
+                  value={formData.start_date}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
             </div>
-          </div>
+            <div className="row">
+              <div className="col-md-6 mb-3">
+                <label htmlFor="end_date" className="form-label">
+                  Date de clôture
+                </label>
+                <input
+                  type="datetime-local"
+                  name="end_date"
+                  className="form-control"
+                  value={formData.end_date}
+                  onChange={handleChange}
+                />
+              </div>
+              <div className="col-md-6 mb-3">
+                <label htmlFor="goals" className="form-label">
+                  Missions
+                </label>
+                <textarea
+                  name="goals"
+                  rows={1}
+                  className="form-control"
+                  value={formData.goals}
+                  onChange={handleChange}
+                  placeholder="Mission de la session"
+                />
+              </div>
+            </div>
+            
+            {error && (
+              <div className="alert alert-danger mt-3">
+                <i className="fas fa-exclamation-circle me-2"></i>
+                {error}
+              </div>
+            )}
+            
+            <div className="card-footer d-flex justify-content-end bg-transparent pt-3 px-0">
+              <button 
+                type="button" 
+                className="btn btn-secondary mx-2" 
+                onClick={onClose}
+                disabled={isSubmitting}
+              >
+                Fermer
+              </button>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <>
+                    <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                    En cours...
+                  </>
+                ) : (
+                  "Mettre à jour"
+                )}
+              </button>
+            </div>
+          </form>
         </div>
       </div>
-    </section>
+    </ModaleBody>
   );
 };
 
-export default UpdateSession
+export default UpdateSession;

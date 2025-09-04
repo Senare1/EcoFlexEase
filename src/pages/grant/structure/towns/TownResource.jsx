@@ -2,10 +2,10 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import withReactContent from "sweetalert2-react-content";
 import Swal from "sweetalert2";
-import { Tab, TabList, TabPanel, Tabs } from "react-tabs";
-import api from "../../../../services/api";
-import RemoveItem from "../../../../components/ui/RemoveItem";
 import useTownStore from "./TownStore";
+import ShowTown from "./ShowTown";
+import RemoveItem from "../../../../components/ui/RemoveItem";
+import api from "../../../../services/api";
 
 const truncateText = (text, maxLength) => {
     return text.length > maxLength ? text.slice(0, maxLength) + "..." : text;
@@ -16,8 +16,6 @@ const MySwal = withReactContent(Swal);
 const TownResource = () => {
   const {
     resources,
-    sub_resources,
-    selected,
     fetchResources,
     createResource,
     updateResource,
@@ -28,19 +26,17 @@ const TownResource = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
   const [resetWidth,setResetWidth] = useState('150px');
-  const columns=["Date d'enregistrement", "Nom", "Code postale","Pays"];
-  const elementKeys=["created_at", "name", "post_code","country"]
+  const columns=["Date d'enregistrement", "Dernière mise à jour","Nom de la ville", "Code postale de la ville","Pays de la ville"];
+  const elementKeys=["created_at", "updated_at","name", "post_code","country"]
 
-  const [countries, setCountries] = useState([]);  
-  useEffect(() => {
-    const fetchOptions = async () => {
-      const response = await api.get(`/countries`);
-      if (response.data.status) {
-        setCountries(response.data.countries);
-      }
-    };
-    fetchOptions();
-  }, []);
+  //Definition des états pour gérer la modale Show
+  const [isShowModal, setIsShowModal] = useState(false);
+  const [town, setTown] = useState(null);
+
+  const handleShowTown = (town) => {
+    setTown(town);
+    setIsShowModal(true);
+  };
 
   const filteredData = resources.filter((item) =>
     elementKeys.some((key) =>
@@ -54,31 +50,39 @@ const TownResource = () => {
 
   const paginate = (pageNumber) => setCurrentPage(pageNumber);
 
-  const [formData, setFormData] = useState({ name: "", postCode: "" ,country: ''});
+ useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      await fetchResources();
+      setLoading(false);
+    };
+    fetchData();
+  }, [fetchResources]);
 
-  useEffect(() => {
-    fetchResources();
-    setLoading(false)
-  }, []);
-
-  useEffect(() => {
-    if (selected) {
-      setFormData({ name: selected.name, postCode: selected.postCode ,country:selected.country});
-    } else {
-      setFormData({ name: "", postCode: "" ,country: ""});
-    }
-  }, [selected]);
 
   const handleDelete = async (id) => {
-    const confirmed = await RemoveItem("affiliates", id);
+    const confirmed = await RemoveItem("towns", id);
     if (confirmed) {
       fetchResources()
     }
   };
 
+
+  const [countries, setCountries] = useState([]);  
+  useEffect(() => {
+    const fetchOptions = async () => {
+      const response = await api.get(`/countries`);
+      if (response.data.status) {
+        setCountries(response.data.countries);
+      }
+    };
+    fetchOptions();
+  }, []);
+
+
   const openFormModal = (resource = null) => {
     MySwal.fire({
-      title: resource ? "Modifier la ville" : <p className="text-gray text-info" style={{color:"gray",fontWeight:"normal"}}>Ajouter une nouvelle catégorie</p>,
+      title: resource ? "Modifier la ville" : <p className="text-gray text-info" style={{color:"gray",fontWeight:"normal"}}>Ajouter une nouvelle ville</p>,
       html: (
         <div className="row container-fluid">
           <input
@@ -138,51 +142,6 @@ const TownResource = () => {
     });
   };
 
-  const openShowModal = (resource,label="Détails de la ville") => {
-    MySwal.fire({
-      title:  <p className="text-gray" style={{color:"gray",fontWeight:"normal"}}>{label}</p>,
-      html: (
-        <div className="row container-fluid">
-          <Tabs>
-              <TabList>
-                  <Tab>Catéristiques de la ville</Tab>
-                  <Tab>Agences</Tab>
-              </TabList>
-              <TabPanel>
-                <div className="row">
-                  <div className="col border border-2 rounded-3">
-                    <span className="text-gray m-0">Date d'enregistrement</span>
-                    <p className="mr-1">{resource.created_at || "Non défini"}</p>
-                    <span className="text-gray m-0">Dernière mise à jour</span>
-                    <p className="mr-1">{resource.updated_at || "Non défini"}</p>
-                    <span className="text-gray m-0">Nom</span>
-                    <p className="mr-1">{resource.name || "Non défini"}</p>
-                  </div>
-                  <div className="col m-1 border border-2 rounded-3">
-                    <span className="text-gray m-0">Pays</span>
-                    <p className="">{resource.country || "Non défini"}</p>
-                  </div>
-                </div>
-              </TabPanel>
-              <TabPanel>
-                <div className="row">
-                  {sub_resources?.length >0 ? sub_resources.map(
-                    ((sub_resource) => (<div>
-                      <div className="col card" key={sub_resource.id}>
-                        <label className="card-title" htmlFor={sub_resource.name}>Nom sous-catégorie</label>
-                        <p className="card-content">{sub_resource.name}</p>
-                      </div>
-                    </div>))
-                  ):<p className="text-danger">Aucune sous-catégorie disponible.</p>}
-                </div>
-              </TabPanel>
-          </Tabs>
-        </div>
-      ),
-      showCloseButton: true,
-    });
-  };
-
   return (
     < >
       <section className="content">
@@ -191,7 +150,7 @@ const TownResource = () => {
                 <div className="card table-responsive">
                 <div className="card-header row align-items-center">
                     <div className="col-lg-11 col-md-10 col-sm-9">
-                    <h3 className="card-title">Toutes les catégories</h3>
+                    <h3 className="card-title">Toutes les villes</h3>
                     </div>
                     <div className="col-lg-1 col-md-2 col-sm-3 text-end">
                     <Link
@@ -228,7 +187,7 @@ const TownResource = () => {
                             />
                         </div>
                         <table
-                            className={`table table-bordered table-hover text-nowrap mx-auto`}>
+                            className={`table table-bordered table-hover table-responsive text-nowrap mx-auto`}>
                         <thead>
                             <tr>
                             <th className="text-center bg-secondary bg-opacity-50">Actions</th>
@@ -244,19 +203,22 @@ const TownResource = () => {
                             <td className="text-center">
                               <button
                                 onClick={() => openFormModal(row)}
-                                className="btn btn-secondary mx-2"
+                                className="btn btn-sm btn-secondary mx-2"
+                                title="Modifier"
                               >
                                 <i className="fa-regular fa-pen-to-square" style={{fontSize:"1rem"}}></i>
                               </button>
                               <button
-                                onClick={() => openShowModal(row)}
-                                className="btn btn-primary mx-2" 
+                                onClick={() => handleShowTown(row)}
+                                className="btn btn-sm btn-primary mx-2" 
+                                title="Détails"
                               >
                                 <i className="fa-regular fa-eye" style={{fontSize:"1rem"}}></i>
                               </button>
                               <button
                                 onClick={() => handleDelete(row.id)}
-                                className="btn btn-danger mx-2"
+                                className="btn btn-sm btn-danger mx-2"
+                                title="Supprimer"
                               >
                                 <i className="fas fa-trash" style={{fontSize:"1rem"}}></i>
                               </button>
@@ -302,6 +264,7 @@ const TownResource = () => {
             </div>
         </div>
         </section>
+        <ShowTown isOpen={isShowModal} onClose={() => setIsShowModal(false)} town={town} />
     </>
   );
 };

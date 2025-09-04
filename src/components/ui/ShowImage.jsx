@@ -2,7 +2,7 @@ import React from "react";
 
 const ShowImage = ({ image_url, onClose }) => {
   return (
-    <div className="modal fade show d-block" tabIndex="-1" role="dialog">
+    <div className="modal fade show d-block" tabIndex="-1" role="dialog" style={{overflow:'scroll'}}>
       <div className="modal-dialog modal-dialog-centered" role="document">
         <div className="modal-content">
           <div className="modal-header">
@@ -14,9 +14,9 @@ const ShowImage = ({ image_url, onClose }) => {
           <div className="modal-body text-center">
             {image_url ? <img
               className="border-success border-2 rounded img-fluid"
-              src={`http://127.0.0.1:8000/storage/${image_url}`}
+              src={image_url}
               alt="Aperçu"
-              style={{minHeight:"250px",maxHeight:"400px"}}
+              style={{minHeight:"250px",maxHeight:"800px"}}
             /> : <p className="mx-auto text-danger">Image non définie</p>}
           </div>
           <div className="modal-footer">

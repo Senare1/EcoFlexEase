@@ -1,131 +1,168 @@
 import React, { useEffect, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom';
+import ReactDOM from 'react-dom';
+import '../../../assets/css/modal_animation.css';
+import { Tab, TabList, TabPanel, Tabs } from 'react-tabs';
+import 'react-tabs/style/react-tabs.css';
+import ListAllElement from '../../../components/ui/ListAllElement';
 import api from '../../../services/api';
-import { TabList, Tabs ,Tab, TabPanel} from 'react-tabs';
-import ListAllLabel from '../../../components/ui/ListAllLabel';
+import { OVERLAY_STYLES ,MODAL_STYLES,CLOSE_BUTTON_STYLES} from '../../../components/constants/constants';
+import { Link } from 'react-router-dom';
 import ListAllImage from '../../../components/ui/ListAllImage';
 
+const ShowInventory = ({isOpen,onClose,inventory}) => {
+    const [inventories, setInventories] = useState([]);
 
-const keyLabelOptions = [
-  {key:"material_status",label:"Statut du matériel	"},
-  {key:"material_state",label:"Etat du matériel	"},
-  {key:"material_label",label:"Etiquête du matériel	"},
-  {key:"material_description",label:"Description sommaire du matériel	"},
-  {key:"inventory_date",label:"Date de réalisation	"},
-  {key:"material_model",label:"Nature du matériel	"},
-  {key:"observation",label:"Observation sur le matériel	"},
-  {key:"material_acquiry_date",label:"Date d'acquisition du matériel"},
-  {key:"material_acquiry_value",label:"Valeur d'acquisition du matériel"},
-  {key:"code_immobilisation",label:"Code immobilisation du matériel	"},
-  {key:"material_localisation",label:"Localisation du matériel	"},
-  {key:"inventor",label:"Inventoriste	"},
-  {key:"chief",label:"Chef d'inventaire	"},
-  {key:"occupantType",label:"Type de l'occupant"},
-  {key:"occupant",label:"Occupant"},
-  {key:"material_designation_name",label:"Nom de désignation du matériel"},
-  {key:"start_date_session",label:"Date de début de la session	"},
-  {key:"end_date_session",label:"Date de fin de la session	"},
-]
+    const [isShowModal, setIsShowModal] = useState(false);
 
-const keyLabelMaterialOptions = [
-  {key:"created_at",label:"Date de d'enregistrement	"},
-  {key:"status",label:"Statut du matériel	"},
-  {key:"state",label:"Etat du matériel	"},
-  {key:"materialModel",label:"Modèle du matériel	"},
-  {key:"acquiry_date",label:"Date d'acquisition"},
-  {key:"acquiry_value",label:"Valeur d'acquisition"},
-  {key:"code_immobilisation",label:"Code immobilisation"},
-  {key:"localisation",label:"Localisation"},
-  {key:"designation_name",label:"Nom de désignation"},
-]
+    //Gestion de l'affichage de la modal
+    useEffect(() => {
+        const handleEscape = (e) => {
+            if (e.key === 'Escape') onClose();
+        };
 
-const ShowInventory = () => {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const [inventory, setInventory] = useState(null);
-  const [material, setMaterial] = useState(null);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
-  const inventoryId = location.state?.id;
-
-  useEffect(() => {
-    if (!inventoryId) {
-      setError("ID de l'inventaire introuvable. Veuillez réessayer.");
-      setLoading(false);
-      setTimeout(() => navigate("/chief/all_inventories"), 1000);
-    }
-  }, [inventoryId, navigate]);
-  
-
-  useEffect(() => {
-    if (!inventoryId) {
-    setError("ID de l'inventaire introuvable. Veuillez réessayer.");
-    setLoading(false);
-    return navigate("/chief/all_inventories");
-    }
-
-    const fetchInventoryDetails = async () => {
-    try {
-        const response = await api.get(`/inventories/${inventoryId}`);
-        if (response.data.status) {
-        setInventory(response.data.inventory);
-        setMaterial(response.data.material);
-        
-        } else {
-        setError("Impossible de récupérer les informations de l'inventaire.");
+        if (isOpen) {
+            document.body.style.overflow = 'hidden';
+            document.addEventListener('keydown', handleEscape);
         }
-    } catch (error) {
-        setError("Une erreur est survenue. Veuillez réessayer.");
-    } finally {
-        setLoading(false);
-    }
-    };
 
-    fetchInventoryDetails();
-  }, [inventoryId, navigate]);
+        return () => {
+            document.body.style.overflow = 'unset';
+            document.removeEventListener('keydown', handleEscape);
+        };
+    }, [isOpen, onClose]);
 
-if (loading) {
-    return <p>Chargement des données...</p>;
-}
+    if (!isOpen || !inventory)  return null;
 
-if (error) {
-    return <p style={{ color: "red" }}>{error}</p>;
-}
+    //Image à afficher
 
-  return (
+  return ReactDOM.createPortal(
     <>
-      <Tabs>
-        <TabList>
-          <Tab>Caractéristiques d'un inventaire</Tab>
-          <Tab>Gallerie inventaire</Tab>
-          <Tab>Caractéristiques du matériel</Tab>
-          <Tab>Gallerie matériel</Tab>
-        </TabList>
-        <TabPanel>
-          <ListAllLabel element={inventory} keyLabelOptions={keyLabelOptions}/>
-        </TabPanel>
-        <TabPanel>
-          <ListAllImage 
-            image_down={inventory.material_image_down} 
-            image_top={inventory.material_image_top}
-            image_left={inventory.material_image_left}
-            image_right={inventory.material_image_right}
-          />
-        </TabPanel>
-        <TabPanel>
-          <ListAllLabel element={material} keyLabelOptions={keyLabelMaterialOptions}/>
-        </TabPanel>
-        <TabPanel>
-          <ListAllImage 
-            image_down={material.image_down} 
-            image_top={material.image_top}
-            image_left={material.image_left}
-            image_right={material.image_right}
-          />
-        </TabPanel>
-      </Tabs>
-    </>
-  )
+    <div 
+        style={OVERLAY_STYLES} 
+        onClick={onClose}
+        role="dialog"
+        className="custom_modal-overlay"
+    />
+    <div style={MODAL_STYLES} role="dialog" aria-modal="true" className="custom_modal-modal">
+        <button 
+            style={CLOSE_BUTTON_STYLES}
+            onClick={onClose}
+            aria-label="Fermer la modal"
+            onMouseOver={(e) => e.currentTarget.style.transform = "scale(1.1)"}
+            onMouseOut={(e) => e.currentTarget.style.transform = "scale(1)"}
+        >
+            <span id='close_button' style={{ fontWeight: "bolder", fontSize: "2rem", color: "gray" }}>×</span>
+        </button>
+
+        <div className="card mt-1">
+            <div className="card-header row align-items-center card-primary bg-primary">
+            <div className="col-lg-11 col-md-10 col-sm-9">
+                <h5 className="card-title">Détails de l'inventaire</h5>
+                </div>
+            </div>
+            <div className="card-body">
+                <Tabs>
+                    <TabList>
+                        <Tab className="btn btn-info mr-1">Caractéristiques</Tab>
+                        <Tab className="btn btn-secondary mr-1">Gallérie</Tab>
+                        <Tab className="btn btn-primary mr-1">Matériel</Tab>
+                    </TabList>
+                    <TabPanel>
+                    <div className="row">
+                          <div className="d-flex justify-content-center">
+                              <div className="col-4 card border m-1" style={{maxWidth:"20rem"}}>
+                                  <span className="">Etat lors de l'inventaire</span>
+                                  <div className='ml-1 text-gray'>{inventory.material_state}</div>
+                              </div>
+                              <div className="col-4 card border m-1" style={{maxWidth:"20rem"}}>
+                                  <span className="">Statut lors de l'inventaire</span>
+                                  <div className='ml-1 text-gray'>{inventory.material_status}</div>
+                              </div>
+                              <div className="col-4 card border m-1" style={{maxWidth:"20rem"}}>
+                                  <span className="">Description du matériel</span>
+                                  <div className='ml-1 text-gray'>{inventory.material_description}</div>
+                              </div>
+                          </div>
+                          <div className="d-flex justify-content-center">
+                              <div className="col-4 card border m-1" style={{maxWidth:"20rem"}}>
+                                  <span className="">Nature de l'occupant</span>
+                                  <div className='ml-1 text-gray'>{inventory.occupantType}</div>
+                              </div>
+                              <div className="col-4 card border m-1" style={{maxWidth:"20rem"}}>
+                                  <span className="">Nom de l'occupant</span>
+                                  <div className='ml-1 text-gray'>{inventory.occupant}</div>
+                              </div>
+                              <div className="col-4 card border m-1" style={{maxWidth:"20rem"}}>
+                                  <span className="">Inventoriste</span>
+                                  <div className='ml-1 text-gray'>{inventory.inventor}</div>
+                              </div>
+                          </div>
+                          <div className="col card border ml-2 mr-4">
+                              <span className="">Localisation du matériel</span>
+                              <div className='ml-1 text-success'>{inventory.material_localisation}</div>
+                          </div>
+                      </div>
+                    </TabPanel>
+
+                    <TabPanel>
+                        <ListAllImage 
+                            image_down={inventory.image_down} 
+                            image_top={inventory.image_top}
+                            image_left={inventory.image_left}
+                            image_right={inventory.image_right}
+                        />
+                    </TabPanel>
+                    <TabPanel>
+                    <div className="col">
+                          <div className="row">
+                              <div className="d-flex justify-content-center">
+                                  <div className="col-4 card border m-1" style={{maxWidth:"20rem"}}>
+                                      <span className="">Etat lors d'enregistrement</span>
+                                      <div className='ml-1 text-gray'>{inventory.material_state}</div>
+                                  </div>
+                                  <div className="col-4 card border m-1" style={{maxWidth:"20rem"}}>
+                                      <span className="">Code d'immobilisation</span>
+                                      <div className='ml-1 text-gray'>{inventory.code_immobilisation}</div>
+                                  </div>
+                                  <div className="col-4 card border m-1" style={{maxWidth:"20rem"}}>
+                                      <span className="">Valeur d'acquisition</span>
+                                      <div className='ml-1 text-gray'>{inventory.material_acquiry_value}</div>
+                                  </div>
+                              </div>
+                              <div className="d-flex justify-content-center">
+                                  <div className="col-4 card border m-1" style={{maxWidth:"20rem"}}>
+                                      <span className="">Date d'acquisition</span>
+                                      <div className='ml-1 text-gray'>{inventory.material_acquiry_date}</div>
+                                  </div>
+                                  <div className="col-4 card border m-1" style={{maxWidth:"20rem"}}>
+                                      <span className="">Nom de désignation</span>
+                                      <div className='ml-1 text-gray'>{inventory.material_designation_name}</div>
+                                  </div>
+                                  <div className="col-4 card border m-1" style={{maxWidth:"20rem"}}>
+                                      <span className="">Modèle du matériel</span>
+                                      <div className='ml-1 text-gray'>{inventory.material_model}</div>
+                                  </div>
+                              </div>
+                              <div className="col card border ml-2 mr-4">
+                                  <span className="">Localisation du matériel</span>
+                                  <div className='ml-1 text-success'>{inventory.material_localisation}</div>
+                              </div>
+                          </div>
+                            </div>
+                    </TabPanel>
+
+                </Tabs>
+            </div>
+            <div className="card-footer">
+                <div className="d-flex justify-content-end">
+                    <button className="btn btn-secondary mx-1" onClick={onClose}>Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    </>,
+    document.getElementById('portal')
+);
 }
 
-export default ShowInventory
+export default ShowInventory;

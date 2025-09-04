@@ -9,6 +9,7 @@ import useInventoryStore from "./InventoryStore";
 import InventoryForm from "./InventoryForm";
 import { Html5QrcodeScanner } from "html5-qrcode";
 import ListAllMaterial from "../../../components/ui/ListAllMaterial";
+import FindMaterialModal from "./FindMaterialModal";
 
 const WithQrCode = ({openQrCode}) => {
   const [scanResult, setScanResult] = useState(null);
@@ -45,7 +46,7 @@ const WithQrCode = ({openQrCode}) => {
     </div>
 };
 
-const WithoutQrCode = ({ returnMaterials, returnSelectedMaterial }) => {
+const WithoutQrCode = ({ returnMaterials }) => {
   const [agencyOptions, setAgencyOptions] = useState([]);
   const [partitionOptions, setPartitionOptions] = useState([]);
   const [officeOptions, setOfficeOptions] = useState([]);
@@ -57,38 +58,6 @@ const WithoutQrCode = ({ returnMaterials, returnSelectedMaterial }) => {
   const [office, setOffice] = useState("");
   const [employee, setEmployee] = useState("");
   const [materials, setMaterials] = useState([]);
-  const [material, setMaterial] = useState("");
-  const [searchItem, setSearchItem] = useState("");
-  const [openfForm, setOpenForm] = useState(true)
-
-
-  // Pagination
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 5; // Nombre d'éléments par page
-
-  // Filtrer les matériels affichés selon la recherche
-  const filteredMaterials = materials.filter(material =>
-    material?.localisation.toLowerCase().includes(searchItem.toLowerCase())
-  );
-
-  // Calculer les index pour la pagination
-  const indexOfLastItem = currentPage * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentMaterials = filteredMaterials.slice(indexOfFirstItem, indexOfLastItem);
-
-  // Changer de page
-  const paginate = (pageNumber) => setCurrentPage(pageNumber);
-
-  const handleMaterial = (e) => {
-    const selected = e.target.value;
-    setMaterial(selected);
-    if (returnSelectedMaterial) {
-      returnSelectedMaterial(selected);
-    }
-    setTimeout(() => {
-      setOpenForm(false);
-    }, 200);
-  };
 
   useEffect(() => {
     if (!materials) return;
@@ -249,25 +218,6 @@ const WithoutQrCode = ({ returnMaterials, returnSelectedMaterial }) => {
               )) : <option disabled>Aucun employé disponible</option>}
           </select>
         </p>
-        <p>
-          <label htmlFor="material">Matériel</label>
-          <select
-            name="material"
-            value={material}
-            onChange={handleMaterial}
-            id="material"
-            className="form-control"
-          >
-            <option value="" disabled>Choisissez un matériel</option>
-            {materials.length > 0 ? (
-              materials.map((mat) => (
-                <option key={mat.id} value={mat.id}>{mat.name}</option>
-              ))
-            ) : (
-              <option disabled>Aucun matériel disponible</option>
-            )}
-          </select>
-        </p>
       </div>
   );
 };
@@ -359,6 +309,7 @@ const InventoryResource = () => {
   const [code_immobilisation, setCodeImmobilisation] = useState('')
   const [materials, setMaterials] = useState([])
   const [selectedMaterial, setSelectedMaterial] = useState(null);
+  const [showFindMaterialModal,setShowFindMaterialModal] = useState(false)
 
   const handleMaterialsUpdate = (updatedMaterials) => {
     setMaterials(updatedMaterials);
@@ -366,7 +317,7 @@ const InventoryResource = () => {
 
   const handleMaterialSelect = (material) => {
     setSelectedMaterial(material);
-    console.log("Selected Material:", material); // Debugging or further processing
+    console.log("Selected Material:", material); 
   };
 
   const filteredData = resources.filter((item) =>
@@ -534,7 +485,7 @@ const InventoryResource = () => {
                 </div>
                 <div className="col-lg-1 col-md-2 col-sm-3 text-end">
                   <Link
-                    onClick={() => openFormModal()}
+                    onClick={() => setShowFindMaterialModal(true)}
                     className="btn btn-primary"
                     style={{ borderRadius: "50%" }}
                   >
@@ -640,6 +591,10 @@ const InventoryResource = () => {
           </div>
         </div>
       </section>
+      <FindMaterialModal
+       isOpen={showFindMaterialModal}
+       onClose={() => setShowFindMaterialModal(true)} 
+      />
     </>
   );
 };

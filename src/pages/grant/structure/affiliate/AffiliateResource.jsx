@@ -2,10 +2,11 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import withReactContent from "sweetalert2-react-content";
 import Swal from "sweetalert2";
-import { Tab, TabList, TabPanel, Tabs } from "react-tabs";
-import api from "../../../../services/api";
-import RemoveItem from "../../../../components/ui/RemoveItem";
 import useAffiliateStore from "./AffiliateStore";
+import ShowAffiliate from "./ShowAffiliate";
+import RemoveItem from "../../../../components/ui/RemoveItem";
+import api from "../../../../services/api";
+import CUAffiliate from "./CUAffiliate";
 
 const truncateText = (text, maxLength) => {
     return text.length > maxLength ? text.slice(0, maxLength) + "..." : text;
@@ -16,12 +17,10 @@ const MySwal = withReactContent(Swal);
 const AffiliateResource = () => {
   const {
     resources,
-    sub_resources,
     selected,
     fetchResources,
     createResource,
     updateResource,
-    clearSelection,
   } = useAffiliateStore();
 
   const [loading, setLoading] = useState(true);
@@ -29,19 +28,17 @@ const AffiliateResource = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
   const [resetWidth,setResetWidth] = useState('150px');
-  const columns=["Date d'enregistrement", "Nom", "Email","Pays"];
-  const elementKeys=["created_at", "name", "email","country"]
+  const columns=["Date d'enregistrement","Dernière mise à jour", "Nom de la filiale", "Email de la filiale","Pays de la filiale"];
+  const elementKeys=["created_at", "updated_at","name", "email","country"]
 
-  const [countries, setCountries] = useState([]);  
-  useEffect(() => {
-    const fetchOptions = async () => {
-      const response = await api.get(`/countries`);
-      if (response.data.status) {
-        setCountries(response.data.countries);
-      }
-    };
-    fetchOptions();
-  }, []);
+  //Definition des états pour gérer la modale Show
+  const [isShowModal, setIsShowModal] = useState(false);
+  const [affiliate, setAffiliate] = useState(null);
+
+  const handleShowAffiliate = (affiliate) => {
+    setAffiliate(affiliate);
+    setIsShowModal(true);
+  };
 
   const filteredData = resources.filter((item) =>
     elementKeys.some((key) =>
@@ -54,19 +51,34 @@ const AffiliateResource = () => {
   const currentItems = filteredData.slice(indexOfFirstItem, indexOfLastItem);
 
   const paginate = (pageNumber) => setCurrentPage(pageNumber);
+  const [country,setCountry] = useState(null)
+  const [formData, setFormData] = useState({ name: "", description: "" });
 
-  const [formData, setFormData] = useState({ name: "", email: "" ,country: ''});
-
+  const [countries, setCountries] = useState([]);  
   useEffect(() => {
-    fetchResources();
-    setLoading(false)
+    const fetchOptions = async () => {
+      const response = await api.get(`/countries`);
+      if (response.data.status) {
+        setCountries(response.data.countries);
+      }
+    };
+    fetchOptions();
   }, []);
+
+ useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      await fetchResources();
+      setLoading(false);
+    };
+    fetchData();
+  }, [fetchResources]);
 
   useEffect(() => {
     if (selected) {
-      setFormData({ name: selected.name, email: selected.email ,country:selected.country});
+      setFormData({ name: selected.name, description: selected.description });
     } else {
-      setFormData({ name: "", email: "" ,country: ""});
+      setFormData({ name: "", description: "" });
     }
   }, [selected]);
 
@@ -77,122 +89,12 @@ const AffiliateResource = () => {
     }
   };
 
-  const openFormModal = (resource = null) => {
-    MySwal.fire({
-      title: resource ? "Modifier la filiale" : <p className="text-gray text-info" style={{color:"gray",fontWeight:"normal"}}>Ajouter une nouvelle catégorie</p>,
-      html: (
-        <div className="row container-fluid">
-          <input
-            id="swal-name"
-            className="form-control my-2"
-            defaultValue={resource?.name || ""}
-            placeholder="Nom de la filiale"
-          />
-          <input
-            id="swal-email"
-            className="form-control my-2"
-            defaultValue={resource?.email || ""}
-            placeholder="Email de la filiale"
-          />
-          <select
-            id="swal-country"
-            className="form-control"
-            defaultValue={resource?.country_id || "default"}
-            >
-          <option value="default" disabled>Sélectionner le pays</option>
-          {countries.length > 0 ? (
-            countries.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.name}
-              </option>
-            ))
-          ) : (
-            <option disabled>Aucune donnée disponible</option>
-          )}
-        </select>
-        </div>
-      ),
-      showCancelButton: true,
-      confirmButtonText: resource ? "Mettre à jour":"Ajouter",
-      preConfirm: () => {
-        const name = document.getElementById("swal-name").value;
-        const email = document.getElementById("swal-email").value;
-        const country = document.getElementById("swal-country").value;
-        if (country === "default") {
-          Swal.showValidationMessage("Veuillez sélectionner un pays !");
-          return false;
-        }
-        console.log(name,email,country)
-        return { name, email, country_id:country };
-      },
-    }).then(async (result) => {
-        if (result.isConfirmed) {
-          console.log(result.value)
-            if (resource) {
-              console.log(resource)
-              await updateResource(resource.id, result.value);
-            } else {
-              console.log(resource)
-              await createResource(result.value);
-            }
-          }
-    });
-  };
+  const [isCUMModal, setIsCUMModal] = useState(false);
 
-  const openShowModal = (resource,label="Détails de la filiale") => {
-    MySwal.fire({
-      title:  <p className="text-gray" style={{color:"gray",fontWeight:"normal"}}>{label}</p>,
-      html: (
-        <div className="row container-fluid">
-          <Tabs>
-              <TabList>
-                  <Tab>Catéristiques de la filiale</Tab>
-                  <Tab>Agences</Tab>
-              </TabList>
-              <TabPanel>
-                <div className="row">
-                  <div className="col border border-2 rounded-3">
-                    <span className="text-gray m-0">Date d'enregistrement</span>
-                    <p className="mr-1">{resource.created_at || "Non défini"}</p>
-                    <span className="text-gray m-0">Dernière mise à jour</span>
-                    <p className="mr-1">{resource.updated_at || "Non défini"}</p>
-                    <span className="text-gray m-0">Nom</span>
-                    <p className="mr-1">{resource.name || "Non défini"}</p>
-                  </div>
-                  <div className="col m-1 border border-2 rounded-3">
-                    <span className="text-gray m-0">Pays</span>
-                    <p className="">{resource.country || "Non défini"}</p>
-                  </div>
-                </div>
-              </TabPanel>
-              <TabPanel>
-                <div className="row">
-                  {sub_resources?.length >0 ? sub_resources.map(
-                    ((sub_resource) => (<div>
-                      <div className="col card" key={sub_resource.id}>
-                        <label className="card-title" htmlFor={sub_resource.name}>Nom sous-catégorie</label>
-                        <p className="card-content">{sub_resource.name}</p>
-                      </div>
-                    </div>))
-                  ):<p className="text-danger">Aucune sous-catégorie disponible.</p>}
-                </div>
-              </TabPanel>
-          </Tabs>
-        </div>
-      ),
-      showCloseButton: true,
-    });
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (selected) {
-      await updateResource(selected.id, formData);
-    } else {
-      await createResource(formData);
-    }
-    clearSelection();
-  };
+  const handleCUModale = (affiliate =null) => {
+    setAffiliate(affiliate);
+    setIsCUMModal(true);
+  }
 
   return (
     < >
@@ -206,7 +108,7 @@ const AffiliateResource = () => {
                     </div>
                     <div className="col-lg-1 col-md-2 col-sm-3 text-end">
                     <Link
-                        onClick={()=>openFormModal()}
+                        onClick={()=>handleCUModale()}
                         className="btn btn-primary"
                         style={{ borderRadius: "50%" }}
                     >
@@ -239,7 +141,7 @@ const AffiliateResource = () => {
                             />
                         </div>
                         <table
-                            className={`table table-bordered table-hover text-nowrap mx-auto`}>
+                            className={`table table-bordered table-hover text-nowrap mx-auto table-responsive`}>
                         <thead>
                             <tr>
                             <th className="text-center bg-secondary bg-opacity-50">Actions</th>
@@ -254,20 +156,23 @@ const AffiliateResource = () => {
                             <tr key={row.id}>
                             <td className="text-center">
                               <button
-                                onClick={() => openFormModal(row)}
-                                className="btn btn-secondary mx-2"
+                                onClick={() => handleCUModale(row)}
+                                className="btn btn-sm btn-secondary mx-2"
+                                title="Modifier"
                               >
                                 <i className="fa-regular fa-pen-to-square" style={{fontSize:"1rem"}}></i>
                               </button>
                               <button
-                                onClick={() => openShowModal(row)}
-                                className="btn btn-primary mx-2" 
+                                onClick={() => handleShowAffiliate(row)}
+                                className="btn btn-sm btn-primary mx-2" 
+                                title="Détails"
                               >
                                 <i className="fa-regular fa-eye" style={{fontSize:"1rem"}}></i>
                               </button>
                               <button
                                 onClick={() => handleDelete(row.id)}
-                                className="btn btn-danger mx-2"
+                                className="btn btn-sm btn-danger mx-2"
+                                title="Supprimer"
                               >
                                 <i className="fas fa-trash" style={{fontSize:"1rem"}}></i>
                               </button>
@@ -313,6 +218,8 @@ const AffiliateResource = () => {
             </div>
         </div>
         </section>
+        <ShowAffiliate isOpen={isShowModal} onClose={() => setIsShowModal(false)} affiliate={affiliate} />
+        <CUAffiliate isOpen={isCUMModal} onClose={()=>setIsCUMModal(false)} affiliate={affiliate}/>
     </>
   );
 };

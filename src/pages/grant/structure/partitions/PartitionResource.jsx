@@ -2,10 +2,10 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import withReactContent from "sweetalert2-react-content";
 import Swal from "sweetalert2";
-import { Tab, TabList, TabPanel, Tabs } from "react-tabs";
-import api from "../../../../services/api";
 import RemoveItem from "../../../../components/ui/RemoveItem";
+import ShowPartition from "./ShowPartition";
 import usePartitionStore from "./PartitionStore";
+import api from "../../../../services/api";
 
 const truncateText = (text, maxLength) => {
     return text.length > maxLength ? text.slice(0, maxLength) + "..." : text;
@@ -13,10 +13,9 @@ const truncateText = (text, maxLength) => {
 
 const MySwal = withReactContent(Swal);
 
-const PartitionResource = () => {
+const AgencyResource = () => {
   const {
     resources,
-    sub_resources,
     selected,
     fetchResources,
     createResource,
@@ -28,8 +27,47 @@ const PartitionResource = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
   const [resetWidth,setResetWidth] = useState('150px');
-  const columns=["Date d'enregistrement", "Nom", "Desciption","Département","Agence"];
-  const elementKeys=["created_at", "name", "description","department","agency"]
+  const columns=["Date d'enregistrement", "Dernière mise à jour","Nom", "Desciption","Département","Agence"];
+  const elementKeys=["created_at","updated_at", "name", "description","department","agency"]
+
+  //Definition des états pour gérer la modale Show
+  const [isShowModal, setIsShowModal] = useState(false);
+  const [partition, setPartition] = useState(null);
+
+  const handleShowPartition = (partition) => {
+    setPartition(partition);
+    setIsShowModal(true);
+  };
+
+  const filteredData = resources.filter((item) =>
+    elementKeys.some((key) =>
+      item[key]?.toString().toLowerCase().includes(searchTerm.toLowerCase())
+    )
+  );
+
+  const indexOfLastItem = currentPage * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentItems = filteredData.slice(indexOfFirstItem, indexOfLastItem);
+
+  const paginate = (pageNumber) => setCurrentPage(pageNumber);
+
+
+ useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      await fetchResources();
+      setLoading(false);
+    };
+    fetchData();
+  }, [fetchResources]);
+
+  const handleDelete = async (id) => {
+    const confirmed = await RemoveItem("partitions", id);
+    if (confirmed) {
+      fetchResources()
+    }
+  };
+
 
   const [departments, setDepartments] = useState([]);  
   const [agencies, setAgencies] = useState([]);  
@@ -44,40 +82,6 @@ const PartitionResource = () => {
     };
     fetchOptions();
   }, []);
-
-  const filteredData = resources.filter((item) =>
-    elementKeys.some((key) =>
-      item[key]?.toString().toLowerCase().includes(searchTerm.toLowerCase())
-    )
-  );
-
-  const indexOfLastItem = currentPage * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = filteredData.slice(indexOfFirstItem, indexOfLastItem);
-
-  const paginate = (pageNumber) => setCurrentPage(pageNumber);
-
-  const [formData, setFormData] = useState({ name: "", description: "" ,agency: '',department:""});
-
-  useEffect(() => {
-    fetchResources();
-    setLoading(false)
-  }, []);
-
-  useEffect(() => {
-    if (selected) {
-      setFormData({ name: selected.name, description: selected.description ,department:selected.department,agency:selected.agency});
-    } else {
-      setFormData({ name: "", description: "" ,department: "",agency:""});
-    }
-  }, [selected]);
-
-  const handleDelete = async (id) => {
-    const confirmed = await RemoveItem("agencies", id);
-    if (confirmed) {
-      fetchResources()
-    }
-  };
 
   const openFormModal = (resource = null) => {
     MySwal.fire({
@@ -154,55 +158,6 @@ const PartitionResource = () => {
     });
   };
 
-  const openShowModal = (resource,label="Détails de l'agence") => {
-    MySwal.fire({
-      title:  <p className="text-gray" style={{color:"gray",fontWeight:"normal"}}>{label}</p>,
-      html: (
-        <div className="row container-fluid">
-          <Tabs>
-              <TabList>
-                  <Tab>Catéristiques de l'agence</Tab>
-                  <Tab>Agences</Tab>
-              </TabList>
-              <TabPanel>
-                <div className="row">
-                  <div className="col border border-2 rounded-3">
-                    <span className="text-gray m-0">Date d'enregistrement</span>
-                    <p className="mr-1">{resource.created_at || "Non défini"}</p>
-                    <span className="text-gray m-0">Dernière mise à jour</span>
-                    <p className="mr-1">{resource.updated_at || "Non défini"}</p>
-                    <span className="text-gray m-0">Nom</span>
-                    <p className="mr-1">{resource.name || "Non défini"}</p>
-                  </div>
-                  <div className="col m-1 border border-2 rounded-3">
-                    <span className="text-gray m-0">Filiale</span>
-                    <p className="">{resource.agency || "Non défini"}</p>
-                  </div>
-                  <div className="col m-1 border border-2 rounded-3">
-                    <span className="text-gray m-0">Ville</span>
-                    <p className="">{resource.department || "Non défini"}</p>
-                  </div>
-                </div>
-              </TabPanel>
-              <TabPanel>
-                <div className="row">
-                  {sub_resources?.length >0 ? sub_resources.map(
-                    ((sub_resource) => (<div>
-                      <div className="col card" key={sub_resource.id}>
-                        <label className="card-title" htmlFor={sub_resource.name}>Nom sous-catégorie</label>
-                        <p className="card-content">{sub_resource.name}</p>
-                      </div>
-                    </div>))
-                  ):<p className="text-danger">Aucune sous-catégorie disponible.</p>}
-                </div>
-              </TabPanel>
-          </Tabs>
-        </div>
-      ),
-      showCloseButton: true,
-    });
-  };
-
   return (
     < >
       <section className="content">
@@ -248,7 +203,7 @@ const PartitionResource = () => {
                             />
                         </div>
                         <table
-                            className={`table table-bordered table-hover text-nowrap mx-auto`}>
+                            className={`table table-bordered table-hover text-nowrap mx-auto table-responsive`}>
                         <thead>
                             <tr>
                             <th className="text-center bg-secondary bg-opacity-50">Actions</th>
@@ -264,19 +219,22 @@ const PartitionResource = () => {
                             <td className="text-center">
                               <button
                                 onClick={() => openFormModal(row)}
-                                className="btn btn-secondary mx-2"
+                                className="btn btn-sm btn-secondary mx-2"
+                                title="Modifier"
                               >
                                 <i className="fa-regular fa-pen-to-square" style={{fontSize:"1rem"}}></i>
                               </button>
                               <button
-                                onClick={() => openShowModal(row)}
-                                className="btn btn-primary mx-2" 
+                                onClick={() => handleShowPartition(row)}
+                                className="btn btn-sm btn-primary mx-2" 
+                                title="Détails"
                               >
                                 <i className="fa-regular fa-eye" style={{fontSize:"1rem"}}></i>
                               </button>
                               <button
                                 onClick={() => handleDelete(row.id)}
-                                className="btn btn-danger mx-2"
+                                className="btn btn-sm btn-danger mx-2"
+                                title="Supprimer"
                               >
                                 <i className="fas fa-trash" style={{fontSize:"1rem"}}></i>
                               </button>
@@ -322,8 +280,9 @@ const PartitionResource = () => {
             </div>
         </div>
         </section>
+        <ShowPartition isOpen={isShowModal} onClose={() => setIsShowModal(false)} partition={partition} />
     </>
   );
 };
 
-export default PartitionResource;
+export default AgencyResource;

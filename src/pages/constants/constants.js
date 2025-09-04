@@ -5,6 +5,13 @@ const beneficiaryTypeOptions = [
     { key: "users", label: "Employé" },
   ];
 
+  const optionsImages = [
+    { id: "image_top", label: "image du haut" },
+    { id: "image_down", label: "image du bas" },
+    { id: "image_left", label: "image de gauche" },
+    { id: "image_right", label: "image de droite" },
+];
+
   const MODAL_STYLES = {
     position: "fixed",
     top: "50%",
@@ -13,8 +20,8 @@ const beneficiaryTypeOptions = [
     backgroundColor: "#FFF",
     padding: "2rem",
     zIndex: 1000,
-    width: "80%",
-    maxWidth: "600px",
+    width: "100%",
+    maxWidth: "800px",
     maxHeight: "80vh",
     borderRadius: "8px",
     boxShadow: "0 4px 20px rgba(0,0,0,0.2)",
@@ -33,8 +40,8 @@ const beneficiaryTypeOptions = [
 
   const CLOSE_BUTTON_STYLES = {
     position: "absolute",
-    top: "10px",
-    right: "10px",
+    top: "00px",
+    right: "20px",
     background: "none",
     border: "none",
     fontSize: "1.5rem",
@@ -42,4 +49,8 @@ const beneficiaryTypeOptions = [
     color: "#666"
   };
 
-export {beneficiaryTypeOptions,CLOSE_BUTTON_STYLES}
+  const truncateText = (text, maxLength) => {
+    return text.length > maxLength ? text.slice(0, maxLength) + "..." : text;
+  };
+
+export {beneficiaryTypeOptions,CLOSE_BUTTON_STYLES,MODAL_STYLES,OVERLAY_STYLES,truncateText,optionsImages}

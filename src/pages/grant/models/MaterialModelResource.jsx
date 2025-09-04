@@ -2,9 +2,9 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import withReactContent from "sweetalert2-react-content";
 import Swal from "sweetalert2";
-import { Tab, TabList, TabPanel, Tabs } from "react-tabs";
-import useMaterialModelStore from "./MaterialModelStore";
 import RemoveItem from "../../../components/ui/RemoveItem";
+import ShowMaterialModel from "./ShowMaterialModel";
+import useMaterialModelStore from "./MaterialModelStore";
 import api from "../../../services/api";
 
 const truncateText = (text, maxLength) => {
@@ -16,23 +16,28 @@ const MySwal = withReactContent(Swal);
 const MaterialModelResource = () => {
   const {
     resources,
-    sub_resources,
-    selected,
     fetchResources,
     createResource,
     updateResource,
-    selectResource,
-    clearSelection,
   } = useMaterialModelStore();
 
-  const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
   const [resetWidth,setResetWidth] = useState('150px');
-  const columns=["Date d'enregistrement", "Nom", "Description"];
-  const elementKeys=["created_at", "name", "description"]
+
+  const columns=["Date d'enregistrement", "Nom", "Sous-Catégorie","Description"];
+  const elementKeys=["created_at", "name", "sub_category","description"]
+
+  //Definition des états pour gérer la modale Show
+  const [isShowModal, setIsShowModal] = useState(false);
+  const [material_model, setSubCategory] = useState(null);
+
+  const handleShowMaterialModel = (material_model) => {
+    setSubCategory(material_model);
+    setIsShowModal(true);
+  };
 
   const filteredData = resources.filter((item) =>
     elementKeys.some((key) =>
@@ -46,7 +51,22 @@ const MaterialModelResource = () => {
 
   const paginate = (pageNumber) => setCurrentPage(pageNumber);
 
-  const [formData, setFormData] = useState({ name: "", description: "" });
+
+ useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      await fetchResources();
+      setLoading(false);
+    };
+    fetchData();
+  }, [fetchResources]);
+
+  const handleDelete = async (id) => {
+    const confirmed = await RemoveItem("sub_categories", id);
+    if (confirmed) {
+      fetchResources()
+    }
+  };
 
   const [sub_categories, setSubCategories] = useState([]);  
   useEffect(() => {
@@ -58,19 +78,6 @@ const MaterialModelResource = () => {
     };
     fetchOptions();
   }, []);
-
-  useEffect(() => {
-    fetchResources();
-    setLoading(false)
-  }, []);
-
-
-  const handleDelete = async (id) => {
-    const confirmed = await RemoveItem("material_models", id);
-    if (confirmed) {
-      fetchResources()
-    }
-  };
 
   const openFormModal = (resource = null) => {
     MySwal.fire({
@@ -126,60 +133,6 @@ const MaterialModelResource = () => {
     });
   };
 
-  const openShowModal = (resource,label="Détails du modèle") => {
-    MySwal.fire({
-      title:  <p className="text-gray" style={{color:"gray",fontWeight:"normal"}}>{label}</p>,
-      html: (
-        <div className="row container-fluid">
-          <Tabs>
-              <TabList>
-                  <Tab>Catéristiques du modèle</Tab>
-                  <Tab>Sous-catégories</Tab>
-              </TabList>
-              <TabPanel>
-                <div className="row">
-                  <div className="col border border-2 rounded-3">
-                    <span className="text-gray m-0">Date d'enregistrement</span>
-                    <p className="mr-1">{resource.created_at || "Non défini"}</p>
-                    <span className="text-gray m-0">Dernière mise à jour</span>
-                    <p className="mr-1">{resource.updated_at || "Non défini"}</p>
-                    <span className="text-gray m-0">Nom Catégorie</span>
-                    <p className="mr-1">{resource.name || "Non défini"}</p>
-                  </div>
-                  <div className="col m-1 border border-2 rounded-3">
-                    <span className="text-gray m-0">Description</span>
-                    <p className="">{resource.description || "Non défini"}</p>
-                  </div>
-                </div>
-              </TabPanel>
-              <TabPanel>
-                <div className="row">
-                  {sub_resources?.length >0 ? sub_resources.map(
-                    ((sub_resource) => (<div>
-                      <div className="col card" key={sub_resource.id}>
-                        <label className="card-title" htmlFor={sub_resource.name}>Nom sous-catégorie</label>
-                        <p className="card-content">{sub_resource.name}</p>
-                      </div>
-                    </div>))
-                  ):<p className="text-danger">Aucune sous-catégorie disponible.</p>}
-                </div>
-              </TabPanel>
-          </Tabs>
-        </div>
-      ),
-      showCloseButton: true,
-    });
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (selected) {
-      await updateResource(selected.id, formData);
-    } else {
-      await createResource(formData);
-    }
-    clearSelection();
-  };
 
   return (
     < >
@@ -189,13 +142,14 @@ const MaterialModelResource = () => {
                 <div className="card table-responsive">
                 <div className="card-header row align-items-center">
                     <div className="col-lg-11 col-md-10 col-sm-9">
-                    <h3 className="card-title">Tous les modèles</h3>
+                    <h3 className="card-title">Tous les modèles de matériels</h3>
                     </div>
                     <div className="col-lg-1 col-md-2 col-sm-3 text-end">
                     <Link
                         onClick={()=>openFormModal()}
                         className="btn btn-primary"
                         style={{ borderRadius: "50%" }}
+                        title="Ajouter un nouveau modèle"
                     >
                         <i className="fas fa-plus" />
                     </Link>
@@ -208,7 +162,7 @@ const MaterialModelResource = () => {
                         <p>Chargement en cours...</p>
                     </div>
                     ) :(!resources || resources.length === 0) ? (
-                    <div className="text-center">Aucune catégorie disponible.</div>
+                    <div className="text-center">Aucun modèle de matériel disponible.</div>
                     ) : (
                     <>
                         <div className="mb-3 d-flex justify-content-end">
@@ -242,19 +196,22 @@ const MaterialModelResource = () => {
                             <td className="text-center">
                               <button
                                 onClick={() => openFormModal(row)}
-                                className="btn btn-secondary mx-2"
+                                className="btn btn-sm btn-secondary mx-2"
+                                title="Modifier"
                               >
                                 <i className="fa-regular fa-pen-to-square" style={{fontSize:"1rem"}}></i>
                               </button>
                               <button
-                                onClick={() => openShowModal(row)}
-                                className="btn btn-primary mx-2" 
+                                onClick={() => handleShowMaterialModel(row)}
+                                className="btn btn-sm btn-primary mx-2" 
+                                title="Détails"
                               >
                                 <i className="fa-regular fa-eye" style={{fontSize:"1rem"}}></i>
                               </button>
                               <button
                                 onClick={() => handleDelete(row.id)}
-                                className="btn btn-danger mx-2"
+                                className="btn btn-sm btn-danger mx-2"
+                                title="Supprimer"
                               >
                                 <i className="fas fa-trash" style={{fontSize:"1rem"}}></i>
                               </button>
@@ -300,6 +257,7 @@ const MaterialModelResource = () => {
             </div>
         </div>
         </section>
+        <ShowMaterialModel isOpen={isShowModal} onClose={() => setIsShowModal(false)} material_model={material_model} />
     </>
   );
 };

@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import ReactDOM from 'react-dom';
+import '../../../src/assets/css/modal_animation.css';
 
 const MODAL_STYLES = {
     position: "fixed",
@@ -10,11 +11,12 @@ const MODAL_STYLES = {
     padding: "2rem",
     zIndex: 1000,
     width: "80%",
-    maxWidth: "600px",
+    maxWidth: "1000px",
     maxHeight: "80vh",
-    borderRadius: "8px",
-    boxShadow: "0 4px 20px rgba(0,0,0,0.2)",
-    overflowY: "auto"
+    borderRadius: "4px",
+    overflowY: "auto",
+    opacity: 0,
+    animation: "custom_modal-show 0.5s forwards"
 }
 
 const OVERLAY_STYLES = { 
@@ -23,27 +25,25 @@ const OVERLAY_STYLES = {
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-    zIndex: 999
+    backgroundColor: "rgba(77, 75, 75, 0.5)",
+    zIndex: 999,
+    animation: "custom_modal-overlay-show 1s forwards"
 }
 
 const CLOSE_BUTTON_STYLES = {
     position: "absolute",
-    top: "10px",
-    right: "10px",
+    top: "00px",
+    right: "20px",
     background: "none",
     border: "none",
     fontSize: "1.5rem",
     cursor: "pointer",
-    color: "#666"
+    color: "#666",
+    transition: "transform 0.2s ease",
 }
 
 const GrantingForModal = ({ isOpen, onClose }) => {
 
-  //Definitions de mes states
-  const [materials, setMaterials] = React.useState([]);
-  const [granting_motives, setGrantingMotive] = React.useState([]);
-  
     useEffect(() => {
         const handleEscape = (e) => {
             if (e.key === 'Escape') onClose();
@@ -68,21 +68,24 @@ const GrantingForModal = ({ isOpen, onClose }) => {
                 style={OVERLAY_STYLES} 
                 onClick={onClose}
                 role="presentation"
+                className="custom_modal-overlay"
             />
-            <div style={MODAL_STYLES} role="dialog" aria-modal="true">
+            <div style={MODAL_STYLES} role="presentation" aria-modal="true" className="custom_modal-modal">
                 <button 
                     style={CLOSE_BUTTON_STYLES}
                     onClick={onClose}
                     aria-label="Fermer la modal"
+                    onMouseOver={(e) => e.currentTarget.style.transform = "scale(1.1)"}
+                    onMouseOut={(e) => e.currentTarget.style.transform = "scale(1)"}
                 >
-                    ×
+                    <span id='close_button' style={{ fontWeight: "bolder", fontSize: "2rem", color: "gray" }}>×</span>
                 </button>
                 <div style={{ padding: '1rem' }}>
                   <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Quam voluptas dolorem voluptatum deserunt necessitatibus praesentium non maxime perferendis esse velit, tenetur illo deleniti sunt eum repellat reprehenderit quisquam fuga modi!</p>
                 </div>
             </div>
         </>,
-        document.getElementById('root')
+        document.getElementById('portal')
     );
 }
 

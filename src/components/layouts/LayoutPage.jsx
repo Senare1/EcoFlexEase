@@ -82,7 +82,7 @@ const LayoutPage = ({ tabs }) => {
                         className="brand-image img-circle elevation-3"
                         style={{ opacity: 0.9 }}
                     />
-                    <span className="brand-text font-weight-light">FlexEase Inventory</span>
+                    <span className="brand-text font-weight-light">FlexEase</span>
                 </a>
                 <div className="sidebar">
                     <nav className="mt-2">

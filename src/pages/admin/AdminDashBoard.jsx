@@ -21,7 +21,7 @@ const AdminDashBoard = () => {
             <div className="small-box bg-secondary">
               <div className="inner">
                 <h3>150</h3>
-                <p>Total administrators</p>
+                <p>Total des administrateurs</p>
               </div>
               <div className="icon">
                 <i className="ion ion-person-add" />
@@ -39,7 +39,7 @@ const AdminDashBoard = () => {
                 <h3>53
                   {/* 53<sup style={{ fontSize: 20 }}>%</sup> */}
                 </h3>
-                <p>Total GrantManagers</p>
+                <p>Total responsable octrois</p>
               </div>
               <div className="icon">
                 <i className="ion ion-person-add" />

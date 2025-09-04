@@ -1,27 +1,10 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState,useEffect } from "react";
 import useBodyClass from "../hooks/useBodyClass";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { AuthContext } from "../contexts/AuthContext";
-
-
-const redirectUser = (role) => {
-  switch (role.toLowerCase()) {
-    case "administrateur":
-      return "/admin/dash";
-    case "employé":
-      return "/employee/dash";
-    case "responsable octroi":
-      return "/grant/dash";
-    case "inventoriste":
-      return "/inventor/dash";
-    case "chef inventoriste":
-    case "chef d'inventaire":
-      return "/chief/dash";
-    default:
-      return "/";
-  }
-};
+import { redirectUser } from "../services/redirectUser";
+import './../assets/css/login.css'
 
 
 const Login = () => {
@@ -30,14 +13,29 @@ const Login = () => {
   const { login } = useContext(AuthContext);
   const [error,setError] = useState('');
   const [loading,setLoading] = useState('');
+  const [currentTextIndex, setCurrentTextIndex] = useState(0);
 
   const navigate = useNavigate();
+
+  const texts = [
+    "La plateforme numérique pour une gestion efficace du matériel de bureau",
+    "Optimisez votre productivité avec FlexEase",
+    "Solution complète de gestion des ressources"
+  ];
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTextIndex((prevIndex) => (prevIndex + 1) % texts.length);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true)
     try {
-      const response = await axios.post("http://127.0.0.1:8000/api/login", {
+      console.log("API_URL",process.env.REACT_APP_API_URL)
+      const response = await axios.post(`${process.env.REACT_APP_API_URL}/login`, {
         email,
         password,
       },{withCredentials:true});
@@ -49,7 +47,7 @@ const Login = () => {
         setError("Erreur de connexion",response.data.message);
       }
     } catch (error) {
-      console.error("Erreur :", error);
+      console.error("Erreur d'accès", error);
       setError(error.response.data.message);
     }finally {
       setLoading(false)
@@ -60,65 +58,96 @@ const Login = () => {
     useBodyClass("hold-transition");
     useBodyClass("login-page");
     return (
-      <div className="login-box">
-        <div className="mt-5 card card-outline card-primary">
-          <div className="card-header text-center">
-            <img
-              src="images/logo_ecobank.png"
-              alt="Ecobank logo"
-              height="100px"
-              style={{ borderRadius: "50%" }}
-            />
-          </div>
-          <div className="card-body">
-            <p className="login-box-msg">Connectez-vous à votre compte</p>
+          <div className="login-box">
+          {/* Deux images de fond */}
+          <div className="background-image left-image"></div>
+          <div className="background-image right-image"></div>
+          
+          {/* Overlay pour assombrir les images de fond */}
+          <div className="background-overlay"></div>
+          
+          <div className="login-content">
+            <div className="animated-header">
+              <h1 className="flexease-title">
+                <span className="letter">F</span>
+                <span className="letter">l</span>
+                <span className="letter">e</span>
+                <span className="letter">x</span>
+                <span className="letter">E</span>
+                <span className="letter">a</span>
+                <span className="letter">s</span>
+                <span className="letter">e</span>
+              </h1>
+              <div className="sliding-text-container">
+                {texts.map((text, index) => (
+                  <span 
+                    key={index}
+                    className={`sliding-text ${index === currentTextIndex ? 'active' : ''}`}
+                  >
+                    {text}
+                  </span>
+                ))}
+              </div>
+            </div>
 
-            <form onSubmit={handleSubmit}>
-              <div className="input-group mb-3">
-                <input
-                  type="email"
-                  className="form-control"
-                  placeholder="Email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
+            <div className="card card-outline card-primary">
+             <div className="card-header text-center">
+               <img
+                  src="images/logo_ecobank.png"
+                  alt="Ecobank logo"
+                  height="100px"
+                  style={{ borderRadius: "50%" }}
                 />
-                <div className="input-group-append">
-                  <div className="input-group-text">
-                    <span className="fas fa-envelope" />
+              </div>
+              <div className="card-body">
+                <p className="login-box-msg">Connectez-vous à votre compte</p>
+
+                <form onSubmit={handleSubmit}>
+                  <div className="input-group mb-3">
+                    <input
+                      type="email"
+                      className="form-control"
+                      placeholder="Email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                    <div className="input-group-append">
+                      <div className="input-group-text">
+                        <span className="fas fa-envelope" />
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
 
-              <div className="input-group mb-3">
-                <input
-                  type="password"
-                  name="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="form-control"
-                  placeholder="Mot de passe"
-                  required
-                />
-                <div className="input-group-append">
-                  <div className="input-group-text">
-                    <span className="fas fa-lock" />
+                  <div className="input-group mb-3">
+                    <input
+                      type="password"
+                      name="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="form-control"
+                      placeholder="Mot de passe"
+                      required
+                    />
+                    <div className="input-group-append">
+                      <div className="input-group-text">
+                        <span className="fas fa-lock" />
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
 
-              <div className="social-auth-links text-center mt-2 mb-3">
-                <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
-                  {loading ? "Traitement..." : "Se connecter"}
-                </button>
+                  <div className="social-auth-links text-center mt-2 mb-3">
+                    <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
+                      {loading ? "Traitement..." : "Se connecter"}
+                    </button>
+                  </div>
+               </form>
+               {error && <p style={{ color: "red" }}>{error}</p>}
               </div>
-            </form>
-
-            {error && <p style={{ color: "red" }}>{error}</p>}
+              </div>
           </div>
         </div>
-    </div>
-      );
+  );
 }
 
-export default Login
+export default Login;

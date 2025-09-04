@@ -3,7 +3,7 @@ import MaterialCard from './MaterialCard';
 
 const ListAllMaterial = ({ materials, onSelect, selectedValue }) => {
     return (
-        <div className='row mx-2 my-2'>
+        <div className='row mx-1 my-2'>
             {materials.length > 0 ? (
                 materials.map((material) => (
                     <MaterialCard 

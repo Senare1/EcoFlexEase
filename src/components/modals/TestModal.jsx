@@ -24,6 +24,7 @@ const TestModal = () => {
       </GrantingForModal>
     </div>
     <div style={OTHER_CONTENT_STYLE}>
+      
       Un contenu qui doit être au-dessus du modal
     </div>
   </>

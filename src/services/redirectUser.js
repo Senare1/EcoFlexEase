@@ -1,7 +1,7 @@
 const redirectUser = (role) => {
     switch (role.toLowerCase()) {
       case "administrateur":
-        return "/admin/dash";
+        return "/admins/dash";
       case "employé":
         return "/employee/dash";
       case "responsable octroi":
@@ -22,6 +22,7 @@ const redirectUser = (role) => {
         return "inventor";
       case "chef inventoriste":
       case "chef d'inventaire":
+      case "chef inventaire":
         return "chief";
       default:
         return "";

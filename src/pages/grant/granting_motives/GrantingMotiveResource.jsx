@@ -2,9 +2,9 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import withReactContent from "sweetalert2-react-content";
 import Swal from "sweetalert2";
-import { Tab, TabList, TabPanel, Tabs } from "react-tabs";
 import useGrantingMotiveStore from "./GrantingMotiveStore";
 import RemoveItem from "../../../components/ui/RemoveItem";
+import ShowGrantingMotive from "./ShowGrantingMotive";
 
 const truncateText = (text, maxLength) => {
     return text.length > maxLength ? text.slice(0, maxLength) + "..." : text;
@@ -12,19 +12,15 @@ const truncateText = (text, maxLength) => {
 
 const MySwal = withReactContent(Swal);
 
-const GrantingMotiveResource = () => {
+const GrantingResource = () => {
   const {
     resources,
-    sub_resources,
     selected,
     fetchResources,
     createResource,
     updateResource,
-    selectResource,
-    clearSelection,
   } = useGrantingMotiveStore();
 
-  const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -32,6 +28,15 @@ const GrantingMotiveResource = () => {
   const [resetWidth,setResetWidth] = useState('150px');
   const columns=["Date d'enregistrement", "Nom", "Description"];
   const elementKeys=["created_at", "name", "description"]
+
+  //Definition des états pour gérer la modale Show
+  const [isShowModal, setIsShowModal] = useState(false);
+  const [granting_motive, setGrantingMotive] = useState(null);
+
+  const handleShowGrantingMotive = (granting_motive) => {
+    setGrantingMotive(granting_motive);
+    setIsShowModal(true);
+  };
 
   const filteredData = resources.filter((item) =>
     elementKeys.some((key) =>
@@ -47,10 +52,14 @@ const GrantingMotiveResource = () => {
 
   const [formData, setFormData] = useState({ name: "", description: "" });
 
-  useEffect(() => {
-    fetchResources();
-    setLoading(false)
-  }, []);
+ useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      await fetchResources();
+      setLoading(false);
+    };
+    fetchData();
+  }, [fetchResources]);
 
   useEffect(() => {
     if (selected) {
@@ -68,8 +77,9 @@ const GrantingMotiveResource = () => {
   };
 
   const openFormModal = (resource = null) => {
-    MySwal.fire({
-      title: resource ? "Modifier le motif d'octroi" : <p className="text-gray text-info" style={{color:"gray",fontWeight:"normal"}}>Ajouter un nouveau motif</p>,
+    MySwal
+    .fire({
+      title: resource ? "Modifier du motif" : <p className="text-gray text-info" style={{color:"gray",fontWeight:"normal"}}>Ajouter un nouveau motif</p>,
       html: (
         <div className="row container-fluid p-2">
           <input
@@ -87,6 +97,8 @@ const GrantingMotiveResource = () => {
         </div>
       ),
       showCancelButton: true,
+      showCloseButton: true,
+
       confirmButtonText: resource ? "Mettre à jour":"Ajouter",
       preConfirm: () => {
         const name = document.getElementById("swal-name").value;
@@ -94,6 +106,7 @@ const GrantingMotiveResource = () => {
         return { name, description };
       },
     }).then(async (result) => {
+      console.log("resutl",result);
         if (result.isConfirmed) {
             if (resource) {
               await updateResource(resource.id, result.value);
@@ -104,61 +117,6 @@ const GrantingMotiveResource = () => {
     });
   };
 
-  const openShowModal = (resource,label="Détails du motif") => {
-    MySwal.fire({
-      title:  <p className="text-gray" style={{color:"gray",fontWeight:"normal"}}>{label}</p>,
-      html: (
-        <div className="row container-fluid">
-          <Tabs>
-              <TabList>
-                  <Tab>Catéristiques du motif</Tab>
-                  <Tab>Sous-catégories</Tab>
-              </TabList>
-              <TabPanel>
-                <div className="row">
-                  <div className="col border border-2 rounded-3">
-                    <span className="text-gray m-0">Date d'enregistrement</span>
-                    <p className="mr-1">{resource.created_at || "Non défini"}</p>
-                    <span className="text-gray m-0">Dernière mise à jour</span>
-                    <p className="mr-1">{resource.updated_at || "Non défini"}</p>
-                    <span className="text-gray m-0">Nom Catégorie</span>
-                    <p className="mr-1">{resource.name || "Non défini"}</p>
-                  </div>
-                  <div className="col m-1 border border-2 rounded-3">
-                    <span className="text-gray m-0">Description</span>
-                    <p className="">{resource.description || "Non défini"}</p>
-                  </div>
-                </div>
-              </TabPanel>
-              <TabPanel>
-                <div className="row">
-                  {sub_resources?.length >0 ? sub_resources.map(
-                    ((sub_resource) => (<div>
-                      <div className="col card" key={sub_resource.id}>
-                        <label className="card-title" htmlFor={sub_resource.name}>Nom sous-catégorie</label>
-                        <p className="card-content">{sub_resource.name}</p>
-                      </div>
-                    </div>))
-                  ):<p className="text-danger">Aucune sous-catégorie disponible.</p>}
-                </div>
-              </TabPanel>
-          </Tabs>
-        </div>
-      ),
-      showCloseButton: true,
-    });
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (selected) {
-      await updateResource(selected.id, formData);
-    } else {
-      await createResource(formData);
-    }
-    clearSelection();
-  };
-
   return (
     < >
       <section className="content">
@@ -167,13 +125,14 @@ const GrantingMotiveResource = () => {
                 <div className="card table-responsive">
                 <div className="card-header row align-items-center">
                     <div className="col-lg-11 col-md-10 col-sm-9">
-                    <h3 className="card-title">Tous les motifs d'octroi</h3>
+                    <h3 className="card-title">Toutes les motifs</h3>
                     </div>
                     <div className="col-lg-1 col-md-2 col-sm-3 text-end">
                     <Link
                         onClick={()=>openFormModal()}
                         className="btn btn-primary"
                         style={{ borderRadius: "50%" }}
+                        title="Ajouter un nouveau motif"
                     >
                         <i className="fas fa-plus" />
                     </Link>
@@ -186,7 +145,7 @@ const GrantingMotiveResource = () => {
                         <p>Chargement en cours...</p>
                     </div>
                     ) :(!resources || resources.length === 0) ? (
-                    <div className="text-center">Aucune catégorie disponible.</div>
+                    <div className="text-center">Aucun motif disponible.</div>
                     ) : (
                     <>
                         <div className="mb-3 d-flex justify-content-end">
@@ -220,19 +179,22 @@ const GrantingMotiveResource = () => {
                             <td className="text-center">
                               <button
                                 onClick={() => openFormModal(row)}
-                                className="btn btn-secondary mx-2"
+                                className="btn btn-sm btn-secondary mx-2"
+                                title="Modifier"
                               >
                                 <i className="fa-regular fa-pen-to-square" style={{fontSize:"1rem"}}></i>
                               </button>
                               <button
-                                onClick={() => openShowModal(row)}
-                                className="btn btn-primary mx-2" 
+                                onClick={() => handleShowGrantingMotive(row)}
+                                className="btn btn-sm btn-primary mx-2" 
+                                title="Détails"
                               >
                                 <i className="fa-regular fa-eye" style={{fontSize:"1rem"}}></i>
                               </button>
                               <button
                                 onClick={() => handleDelete(row.id)}
-                                className="btn btn-danger mx-2"
+                                className="btn btn-sm btn-danger mx-2"
+                                title="Supprimer"
                               >
                                 <i className="fas fa-trash" style={{fontSize:"1rem"}}></i>
                               </button>
@@ -278,8 +240,9 @@ const GrantingMotiveResource = () => {
             </div>
         </div>
         </section>
+        <ShowGrantingMotive isOpen={isShowModal} onClose={() => setIsShowModal(false)} granting_motive={granting_motive} />
     </>
   );
 };
 
-export default GrantingMotiveResource;
+export default GrantingResource;

@@ -1,0 +1,63 @@
+/* Animation d'ouverture de la modale */
+@keyframes custom_modal-show {
+    0% {
+        transform: translate(-50%, -50%) scale(0.7);
+        opacity: 0;
+    }
+    45% {
+        transform: translate(-50%, -50%) scale(1.05);
+        opacity: 0.5;
+    }
+    80% {
+        transform: translate(-50%, -50%) scale(0.95);
+        opacity: 0.9;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+    }
+}
+
+/* Animation de l'overlay */
+@keyframes custom_modal-overlay-show {
+    0% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+/* Animation de fermeture */
+@keyframes custom_modal-hide {
+    0% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(0.5);
+        opacity: 0;
+    }
+}
+
+@keyframes custom_modal-overlay-hide {
+    0% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+/* Pour la fermeture */
+.custom_modal-modal.custom_modal-hide {
+    animation: custom_modal-hide 0.15s forwards;
+}
+
+.custom_modal-overlay.custom_modal-hide {
+    animation: custom_modal-overlay-hide 0.1s forwards;
+}
+
+.close_button:hover {
+    color: #fc1313e5 !important;
+}

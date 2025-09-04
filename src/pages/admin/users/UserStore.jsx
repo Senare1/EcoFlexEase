@@ -8,18 +8,18 @@ const useUserStore = create((set) => ({
   
   fetchResources: async () => {
     try {
-      const { data } = await api.get("/agencies");
+      const { data } = await api.get("/users");
       set({ 
-        resources: data.agencies, 
+        resources: data.users, 
       });
     } catch (error) {
-      console.error("Erreur lors du chargement des catégories :", error);
+      console.error("Erreur lors du chargement des employés :", error);
     }
   },
 
   createResource: async (newResource) => {
     try {
-      await api.post("/agencies", newResource);
+      await api.post("/users", newResource);
       await useUserStore.getState().fetchResources(); 
     } catch (error) {
       console.error("Erreur lors de la création :", error);
@@ -28,7 +28,7 @@ const useUserStore = create((set) => ({
 
   updateResource: async (id, updatedResource) => {
     try {
-      await api.put(`/agencies/${id}`, updatedResource);
+      await api.put(`/users/${id}`, updatedResource);
       await useUserStore.getState().fetchResources();
     } catch (error) {
       console.error("Erreur lors de la mise à jour :", error);

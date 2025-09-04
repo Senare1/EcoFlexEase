@@ -85,7 +85,7 @@ const GrantManagerDashBoard = () => {
             <div className="small-box bg-warning">
               <div className="inner">
                 <h3>{expiredGrantingTotal}</h3>
-                <p>Toutes les octrois expirés</p>
+                <p>Tous les octrois expirés</p>
               </div>
               <div className="icon">
                 <i className="fas fa-archive" />
@@ -124,22 +124,20 @@ const GrantManagerDashBoard = () => {
               <div className="card-body">
                 <table
                   id="example1"
-                  className="table table-bordered table-striped table-responsive text-nowrap"
+                  className="table table-striped table-responsive text-nowrap"
                 >
                   <thead>
-                    <tr>
-                      <th>#</th>
+                    <tr className="table-bordered">
                       <th>Designation</th>
                       <th>Modèle</th>
                       <th>statut</th>
                       <th>état</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="table-bordered">
                   {new_materials.length > 0 ? (
                       new_materials.map(material => (
                         <tr key={material.id}>
-                          <td>{(material?.id)}</td>
                           <td>{material?.designation_name}</td>
                           <td>{material?.materialModel}</td>
                           <td>{material?.status}</td>
@@ -152,15 +150,6 @@ const GrantManagerDashBoard = () => {
                     }
 
                   </tbody>
-                  <tfoot>
-                  {/* <tr>
-                      <th>#</th>
-                      <th>Designation</th>
-                      <th>Modèle</th>
-                      <th>statut</th>
-                      <th>état</th>
-                    </tr> */}
-                  </tfoot>
                 </table>
               </div>
             </div>
@@ -174,20 +163,19 @@ const GrantManagerDashBoard = () => {
               <div className="card-body">
                 <table
                   id="example1"
-                  className="table table-bordered table-striped table-responsive text-nowrap"
+                  className="table table-striped table-responsive text-nowrap"
                 >
                   <thead>
-                    <tr>
+                    <tr className="table-bordered">
                       <th>motif</th>
                       <th>date attribution</th>
                       <th>beneficiaire</th>
                       <th>matériel</th>                      
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="table-bordered">
                   {new_grantings.length > 0 ? (
                       new_grantings.map(granting => (
-                        
                         <tr key={granting.id}>
                           <td>{granting?.granting_motive}</td>
                           <td>{granting?.granting_date}</td>
@@ -200,14 +188,6 @@ const GrantManagerDashBoard = () => {
                     </tr>)
                     }
                   </tbody>
-                  <tfoot>
-                  {/* <tr>
-                      <th>motif</th>
-                      <th>date attribution</th>
-                      <th>beneficiaire</th>
-                      <th>matériel</th> 
-                    </tr> */}
-                  </tfoot>
                 </table>
               </div>
             </div>

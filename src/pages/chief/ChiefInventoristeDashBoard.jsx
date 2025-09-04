@@ -81,7 +81,7 @@ const ChiefInventoristeDashBoard = () => {
               <div className="small-box bg-success">
                 <div className="inner">
                   <h3>{state.total_inventory}</h3>
-                  <p>Total materials inventoriés</p>
+                  <p>Total materiels inventoriés</p>
                 </div>
                 <div className="icon">
                   <i className="fas fa-boxes" />

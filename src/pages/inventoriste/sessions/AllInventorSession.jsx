@@ -86,7 +86,7 @@ const AllInventorSession = () => {
                 <div className="col-lg-11 col-md-10 col-sm-9">
                   <h3 className="card-title">Tous mes inventaires</h3>
                 </div>
-                <div className="col-lg-1 col-md-2 col-sm-3 text-end">
+                {/* <div className="col-lg-1 col-md-2 col-sm-3 text-end">
                   <Link
                     to="/inventor/add_inventory"
                     className="btn btn-primary"
@@ -94,7 +94,7 @@ const AllInventorSession = () => {
                   >
                     <i className="fas fa-plus" />
                   </Link>
-                </div>
+                </div> */}
               </div>
               <div className={`card-body`}>
                 {loading ? (

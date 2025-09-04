@@ -30,18 +30,18 @@ const UserResource = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
   const [resetWidth,setResetWidth] = useState('150px');
-  const columns=["Date d'enregistrement", "Nom", "Email","Ville","Filiale"];
-  const elementKeys=["created_at", "name", "email","town","affiliate"]
+  const columns=["Date d'enregistrement", "Nom complet", "Email","Matricule","Profil"];
+  const elementKeys=["created_at", "fullName", "email","registerNumber","role"]
 
   const [towns, setTowns] = useState([]);  
-  const [affiliates, setAffiliates] = useState([]);  
+  const [roles, setroles] = useState([]);  
   useEffect(() => {
     const fetchOptions = async () => {
       const towns = await api.get(`/towns`);
-      const affiliates = await api.get(`/affiliates`);
-      if (towns.data.status || affiliates.affiliates) {
+      const roles = await api.get(`/roles`);
+      if (towns.data.status || roles.roles) {
         setTowns(towns.data.towns);
-        setAffiliates(affiliates.data.affiliates);
+        setroles(roles.data.roles);
       }
     };
     fetchOptions();
@@ -59,7 +59,7 @@ const UserResource = () => {
 
   const paginate = (pageNumber) => setCurrentPage(pageNumber);
 
-  const [formData, setFormData] = useState({ name: "", email: "" ,affiliate: '',town:""});
+  const [formData, setFormData] = useState({ fullName: "", email: "" ,registerNumber: '',role:""});
 
   useEffect(() => {
     fetchResources();
@@ -83,29 +83,35 @@ const UserResource = () => {
 
   const openFormModal = (resource = null) => {
     MySwal.fire({
-      title: resource ? "Modifier l'agence" : <p className="text-gray text-info" style={{color:"gray",fontWeight:"normal"}}>Ajouter une nouvelle agence</p>,
+      title: resource ? "Modifier l'employé" : <p className="text-gray text-info" style={{color:"gray",fontWeight:"normal"}}>Ajouter une nouvelle employé</p>,
       html: (
         <div className="row container-fluid">
           <input
-            id="swal-name"
+            id="swal-fullName"
             className="form-control my-2"
-            defaultValue={resource?.name || ""}
-            placeholder="Nom de l'agence"
+            defaultValue={resource?.fullName || ""}
+            placeholder="Nom de l'employé"
           />
           <input
             id="swal-email"
             className="form-control my-2"
             defaultValue={resource?.email || ""}
-            placeholder="Email de l'agence"
+            placeholder="Email de l'employé"
+          />
+          <input
+            id="swal-registerNumber"
+            className="form-control my-2"
+            defaultValue={resource?.registerNumber || ""}
+            placeholder="Matricule de l'employé"
           />
           <select
-            id="swal-affiliate"
+            id="swal-role"
             className="form-control swal2-input"
-            defaultValue={resource?.affiliate_id || "default"}
+            defaultValue={resource?.role_id || "default"}
             >
-          <option value="default" disabled>Sélectionner la filiale</option>
-          {affiliates.length > 0 ? (
-            affiliates.map((option) => (
+          <option value="default" disabled>Sélectionner le profil</option>
+          {roles.length > 0 ? (
+            roles.map((option) => (
               <option key={option.id} value={option.id}>
                 {option.name}
               </option>
@@ -114,36 +120,20 @@ const UserResource = () => {
             <option disabled>Aucune donnée disponible</option>
           )}
           </select>
-          <select
-            id="swal-town"
-            className="form-control swal2-input my-2"
-            defaultValue={resource?.town_id || "default"}
-            >
-          <option value="default" disabled>Sélectionner la ville</option>
-          {towns.length > 0 ? (
-            towns.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.name}
-              </option>
-            ))
-          ) : (
-            <option disabled>Aucune donnée disponible</option>
-          )}
-        </select>
         </div>
       ),
       showCancelButton: true,
       confirmButtonText: resource ? "Mettre à jour":"Ajouter",
       preConfirm: () => {
-        const name = document.getElementById("swal-name").value;
+        const fullName = document.getElementById("swal-fullName").value;
         const email = document.getElementById("swal-email").value;
-        const affiliate = document.getElementById("swal-affiliate").value;
-        const town = document.getElementById("swal-town").value;
-        if (affiliate === "default" || town === "default") {
-          Swal.showValidationMessage("Veuillez sélectionner une filiale et une ville !");
+        const registerNumber = document.getElementById("swal-registerNumber").value;
+        const role = document.getElementById("swal-role").value;
+        if (role === "default") {
+          Swal.showValidationMessage("Veuillez sélectionner un profil !");
           return false;
         }
-        return { name, email, affiliate_id:affiliate,town_id:town };
+        return { fullName, email ,registerNumber,role_id:role};
       },
     }).then(async (result) => {
         if (result.isConfirmed) {
@@ -159,15 +149,15 @@ const UserResource = () => {
     });
   };
 
-  const openShowModal = (resource,label="Détails de l'agence") => {
+  const openShowModal = (resource,label="Détails de l'employé") => {
     MySwal.fire({
       title:  <p className="text-gray" style={{color:"gray",fontWeight:"normal"}}>{label}</p>,
       html: (
         <div className="row container-fluid">
           <Tabs>
               <TabList>
-                  <Tab>Catéristiques de l'agence</Tab>
-                  <Tab>Agences</Tab>
+                  <Tab>Catéristiques de l'employé</Tab>
+                  <Tab>employés</Tab>
               </TabList>
               <TabPanel>
                 <div className="row">
@@ -216,7 +206,7 @@ const UserResource = () => {
                 <div className="card table-responsive">
                 <div className="card-header row align-items-center">
                     <div className="col-lg-11 col-md-10 col-sm-9">
-                    <h3 className="card-title">Toutes les agences</h3>
+                    <h3 className="card-title">Toutes les employés</h3>
                     </div>
                     <div className="col-lg-1 col-md-2 col-sm-3 text-end">
                     <Link
@@ -235,7 +225,7 @@ const UserResource = () => {
                         <p>Chargement en cours...</p>
                     </div>
                     ) :(!resources || resources.length === 0) ? (
-                    <div className="text-center">Aucune agence disponible.</div>
+                    <div className="text-center">Aucune employé disponible.</div>
                     ) : (
                     <>
                         <div className="mb-3 d-flex justify-content-end">

@@ -2,21 +2,16 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import withReactContent from "sweetalert2-react-content";
 import Swal from "sweetalert2";
-import { Tab, TabList, TabPanel, Tabs } from "react-tabs";
 import useDepartmentStore from "./DepartmentStore";
 import RemoveItem from "../../../../components/ui/RemoveItem";
+import ShowDepartment from "./ShowDepartment";
 
-const truncateText = (text, maxLength) => {
-    return text.length > maxLength ? text.slice(0, maxLength) + "..." : text;
-  };
 
 const MySwal = withReactContent(Swal);
 
 const DepartmentResource = () => {
   const {
     resources,
-    sub_resources,
-    selected,
     fetchResources,
     createResource,
     updateResource,
@@ -27,8 +22,17 @@ const DepartmentResource = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
   const [resetWidth,setResetWidth] = useState('150px');
-  const columns=["Date d'enregistrement", "Dernière mise à jour","Nom", "Telephone"];
-  const elementKeys=["created_at","updated_at", "name", "phone"]
+  const columns=["Date d'enregistrement", "Dernière mise à jour","Nom du département", "Telephone du département","Description"];
+  const elementKeys=["created_at","updated_at", "name", "phone","description"]
+
+  //Definition des états pour gérer la modale Show
+  const [isShowModal, setIsShowModal] = useState(false);
+  const [department, setDepartment] = useState(null);
+
+  const handleShowDepartment = (department) => {
+    setDepartment(department);
+    setIsShowModal(true);
+  };
 
   const filteredData = resources.filter((item) =>
     elementKeys.some((key) =>
@@ -42,20 +46,15 @@ const DepartmentResource = () => {
 
   const paginate = (pageNumber) => setCurrentPage(pageNumber);
 
-  const [formData, setFormData] = useState({ name: "", phone: ""});
 
-  useEffect(() => {
-    fetchResources();
-    setLoading(false)
-  }, []);
-
-  useEffect(() => {
-    if (selected) {
-      setFormData({ name: selected.name, phone: selected.phone });
-    } else {
-      setFormData({ name: "", phone: ""});
-    }
-  }, [selected]);
+ useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      await fetchResources();
+      setLoading(false);
+    };
+    fetchData();
+  }, [fetchResources]);
 
   const handleDelete = async (id) => {
     const confirmed = await RemoveItem("departments", id);
@@ -105,55 +104,6 @@ const DepartmentResource = () => {
     });
   };
 
-  const openShowModal = (resource,label="Détails du département") => {
-    MySwal.fire({
-      title:  <p className="text-gray" style={{color:"gray",fontWeight:"normal"}}>{label}</p>,
-      html: (
-        <div className="row container-fluid">
-          <Tabs>
-              <TabList>
-                  <Tab>Catéristiques de l'agence</Tab>
-                  <Tab>Agences</Tab>
-              </TabList>
-              <TabPanel>
-                <div className="row">
-                  <div className="col border border-2 rounded-3">
-                    <span className="text-gray m-0">Date d'enregistrement</span>
-                    <p className="mr-1">{resource.created_at || "Non défini"}</p>
-                    <span className="text-gray m-0">Dernière mise à jour</span>
-                    <p className="mr-1">{resource.updated_at || "Non défini"}</p>
-                    <span className="text-gray m-0">Nom</span>
-                    <p className="mr-1">{resource.name || "Non défini"}</p>
-                  </div>
-                  <div className="col m-1 border border-2 rounded-3">
-                    <span className="text-gray m-0">Filiale</span>
-                    <p className="">{resource.affiliate || "Non défini"}</p>
-                  </div>
-                  <div className="col m-1 border border-2 rounded-3">
-                    <span className="text-gray m-0">Ville</span>
-                    <p className="">{resource.town || "Non défini"}</p>
-                  </div>
-                </div>
-              </TabPanel>
-              <TabPanel>
-                <div className="row">
-                  {sub_resources?.length >0 ? sub_resources.map(
-                    ((sub_resource) => (<div>
-                      <div className="col card" key={sub_resource.id}>
-                        <label className="card-title" htmlFor={sub_resource.name}>Nom sous-catégorie</label>
-                        <p className="card-content">{sub_resource.name}</p>
-                      </div>
-                    </div>))
-                  ):<p className="text-danger">Aucune sous-catégorie disponible.</p>}
-                </div>
-              </TabPanel>
-          </Tabs>
-        </div>
-      ),
-      showCloseButton: true,
-    });
-  };
-
   return (
     < >
       <section className="content">
@@ -162,7 +112,7 @@ const DepartmentResource = () => {
                 <div className="card table-responsive">
                 <div className="card-header row align-items-center">
                     <div className="col-lg-11 col-md-10 col-sm-9">
-                    <h3 className="card-title">Tous les départements</h3>
+                    <h3 className="card-title">Toutes les départements</h3>
                     </div>
                     <div className="col-lg-1 col-md-2 col-sm-3 text-end">
                     <Link
@@ -181,7 +131,7 @@ const DepartmentResource = () => {
                         <p>Chargement en cours...</p>
                     </div>
                     ) :(!resources || resources.length === 0) ? (
-                    <div className="text-center">Aucune filiale disponible.</div>
+                    <div className="text-center">Aucun département disponible.</div>
                     ) : (
                     <>
                         <div className="mb-3 d-flex justify-content-end">
@@ -199,7 +149,7 @@ const DepartmentResource = () => {
                             />
                         </div>
                         <table
-                            className={`table table-bordered table-hover text-nowrap mx-auto`}>
+                            className={`table table-bordered table-hover text-nowrap mx-auto table-responsive`}>
                         <thead>
                             <tr>
                             <th className="text-center bg-secondary bg-opacity-50">Actions</th>
@@ -215,29 +165,31 @@ const DepartmentResource = () => {
                             <td className="text-center">
                               <button
                                 onClick={() => openFormModal(row)}
-                                className="btn btn-secondary mx-2"
+                                className="btn btn-sm btn-secondary mx-2"
+                                title="Modifier"
                               >
                                 <i className="fa-regular fa-pen-to-square" style={{fontSize:"1rem"}}></i>
                               </button>
                               <button
-                                onClick={() => openShowModal(row)}
-                                className="btn btn-primary mx-2" 
+                                onClick={() => handleShowDepartment(row)}
+                                className="btn btn-sm btn-primary mx-2" 
+                                title="Détails"
                               >
                                 <i className="fa-regular fa-eye" style={{fontSize:"1rem"}}></i>
                               </button>
                               <button
                                 onClick={() => handleDelete(row.id)}
-                                className="btn btn-danger mx-2"
+                                className="btn btn-sm btn-danger mx-2"
+                                title="Supprimer"
                               >
                                 <i className="fas fa-trash" style={{fontSize:"1rem"}}></i>
                               </button>
                             </td>
                                 {elementKeys.map((key, index) => (
-                                <td key={index}>
-                                    {key === "description" || key ==="goals" || key==="designation_name" || key==="localisation"
-                                    ? truncateText(row[key], 50)
-                                    : row[key]}
-                                </td>
+                               <td key={index}>
+                               {row[key] ? row[key]
+                               : '—'}
+                           </td>
                                 ))} 
 
                             </tr>
@@ -273,6 +225,7 @@ const DepartmentResource = () => {
             </div>
         </div>
         </section>
+        <ShowDepartment isOpen={isShowModal} onClose={() => setIsShowModal(false)} department={department} />
     </>
   );
 };
