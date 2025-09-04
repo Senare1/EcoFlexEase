@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
-import redirectUser from "../services/redirectUser";
+import {redirectUser} from "../services/redirectUser";
 import LoadingSpinner from "../components/ui/LoadingSpinner";
 import { useAuth } from "../components/contexts/AuthContext";
 

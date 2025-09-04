@@ -25,6 +25,14 @@ const initialState = {
   sinistreParVehicule: [],
   sinistreParConducteur: [],
 
+  demandeEnCours: [],
+
+  transmissionCourriers: [],
+
+  avenantImpayes: [],
+
+  assures: [],
+
   vehiculeIncorporable: [],
   vehiculeRetirable: [],
   vehiculeRenouvellable: [],
@@ -177,22 +185,56 @@ const useStore = create((set, get) => ({
       return null;
     }
   },
+  // Création
+  _updateInstance: async (endpoint, body) => {
+    set({ error: null });
+    get()._setLoading(endpoint, true);
+
+    try {
+      const { data } = await api.put(endpoint, body);
+
+      if (data?.success) {
+        get()._setLoading(endpoint, false);
+        return data.data || data.message;
+      }
+      throw new Error(data?.message || "Échec de la mise à jour");
+    } catch (error) {
+      console.error(`Erreur sur ${endpoint}:`, error);
+      set({
+        error:
+          error.response?.data?.message ||
+          error.message ||
+          "Erreur lors de la mise à jour"
+      });
+      get()._setLoading(endpoint, false);
+      return null;
+    }
+  },
 
   // Méthodes spécifiques
   fetchVehicules: (params = {}) =>
     get()._fetchPaginatedData("vehicule/list-all-vehicules", "vehicules", params),
 
   fetchVehiculeAssures: (params = {}) =>
-    get()._fetchPaginatedData("vehicule/renewed", "vehiculeAssures", params),
+    get()._fetchPaginatedData("vehicule/list-all-vehicules", "vehiculeAssures", params),
 
   fetchVehiculeNonAssures: (params = {}) =>
     get()._fetchPaginatedData("vehicule/echues", "vehiculeNonAssures", params),
 
   fetchVehiculeNonRenouveles: (params = {}) =>
-    get()._fetchPaginatedData("vehicule/echues", "vehiculeNonRenouveles", params),
+    get()._fetchPaginatedData("vehicule/renewed", "vehiculeNonRenouveles", params),
 
   fetchSinistres: (params = {}) =>
     get()._fetchPaginatedData("sinistre/list-all-sinistres", "sinistres", params),
+
+  fetchDemandeEnCours: (params = {}) =>
+    get()._fetchPaginatedData("sinistre/list-all-sinistres", "demandeEnCours", params),
+
+  fetchTransmissionCourriers: (params = {}) =>
+    get()._fetchPaginatedData("sinistre/list-all-sinistres", "transmissionCourriers", params),
+
+  fetchAvenantImpayes: (params = {}) =>
+    get()._fetchPaginatedData("avenant/list-all-avenants", "avenantImpayes", params),
 
   fetchSinistreEnCours: (params = {}) =>
     get()._fetchPaginatedData("sinistre/list-all-sinistres", "sinistreEnCours", params),
@@ -222,6 +264,9 @@ const useStore = create((set, get) => ({
 
   fetchResources: () =>
     get()._fetchPaginatedData("auth/list-all-ressources", "resources"),
+  
+  fetchAssures: () =>
+    get()._fetchPaginatedData("assure/list-all-assures", "assures"),
 
   fetchUsers: () =>
     get()._fetchPaginatedData("user/list-all-users", "users"),
@@ -243,6 +288,18 @@ const useStore = create((set, get) => ({
 
   createDemande: (body) =>
     get()._createInstance("avenant/create-new-avenant", body),
+
+  createUser: (body) =>
+    get()._createInstance("user/create-new-user", body),
+  
+  createResource: (body) =>
+    get()._updateInstance("auth/create-new-ressource", body),
+  
+  updateUser: (body) =>
+    get()._createInstance("user/update-user", body),
+  
+  updateResource: (body) =>
+    get()._updateInstance("auth/update-ressource", body),
 
   cancelRequest: (stateKey) => {
     if (abortControllers.has(stateKey)) {

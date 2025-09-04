@@ -1,37 +1,42 @@
-const assuresRoutes = [
+const grantRoutes = [
   {
     name: "home",
     label: "Accueil",
     icon: "bi bi-house",
-    link: "/gesflo/home",
+    link: "/flexease/grant",
     exact: true
   },
   {
-    name: "wallet-analyse",
-    label: "Analyse du portefeuille",
-    icon: "bi bi-pie-chart",
-    link: "/gesflo/wallet-analyse"
+    name: "Organisation",
+    label: "Organisation",
+    icon: "bi bi-diagram-3", // Plus représentatif pour une structure organisationnelle
+    link: "/flexease/grant/structures"
   },
   {
-    name: "situation-financiere",
-    label: "Situation financière",
-    icon: "bi bi-cash-coin",
-    link: "/gesflo/situation-financiere"
+    name: "materials",
+    label: "Matériels",
+    icon: "bi bi-pc-display", // Ou "bi bi-laptop" pour du matériel informatique
+    link: "/flexease/grant/materials"
   },
   {
-    name: "correspondances",
-    label: "Correspondances",
-    icon: "bi bi-envelope",
-    link: "/gesflo/correspondance"
+    name: "affectations",
+    label: "Affectations",
+    icon: "bi bi-arrow-left-right", // Représente l'échange/affectation
+    link: "/flexease/grant/affectations"
   },
   {
-    name: "statistics",
-    label: "Statistiques",
-    icon: "bi bi-bar-chart",
-    link: "/gesflo/statistics"
+    name: "expiredGrants",
+    label: "Octrois expirés",
+    icon: "bi bi-clock-history", // Représente le temps écoulé
+    link: "/flexease/grant/expired-grants"
+  },
+  {
+    name: "downgraded",
+    label: "Déclassements",
+    icon: "bi bi-arrow-down-circle", // Plus explicite pour le déclassement
+    link: "/flexease/grant/downgraded"
   }
 ];
-
 const adminRoutes = [
   {
     name: "adminDashboard",
@@ -59,4 +64,4 @@ const adminRoutes = [
   }
 ]
 
-export { assuresRoutes, adminRoutes };
+export { grantRoutes, adminRoutes };

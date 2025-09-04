@@ -51,13 +51,6 @@ const AddCourrierModal = ({ targetButton }) => {
     "Dommages mixtes": "S6-Declaration de sinistre auto (corporel)"
   };
 
-  const pvObejetOptions = [
-    "S6-Declaration de sinistre BDG auto",
-    "S6-Declaration de sinistre auto (materiel)",
-    "S6-Declaration de sinistre auto (corporel)",
-    "S6-Declaration de sinistre auto (corporel)"
-  ];
-
   const devisObjetOptions = [
     "S3-Devis ou facture pro forma (materiel auto RC)",
     "S3-Devis ou facture pro forma (materiel auto Dommage)",

@@ -21,19 +21,16 @@ const Login = () => {
 
   // Carrousel
   const carouselItems = [
-    { id: 1, image: "images/carroussel_1.jpeg" },
-    { id: 2, image: "images/carroussel_2.jpeg" },
-    { id: 3, image: "images/carroussel_3.jpeg" },
-    { id: 4, image: "images/carroussel_4.jpeg" },
-    { id: 5, image: "images/carroussel_5.jpeg" }
+    { id: 1, image: "images/chaise_4.jpg" },
+    { id: 3, image: "images/table_16.jpg" },
   ];
 
-  // Texte animé
   const texts = [
-    "Bienvenue sur notre plateforme de gestion",
-    "Simplifiez vos opérations en toute sérénité",
-    "Vos données sont sécurisées et accessibles"
+    "La plateforme numérique pour une gestion efficace du matériel de bureau",
+    "Optimisez votre productivité avec FlexEase",
+    "Solution complète de gestion des ressources"
   ];
+
   const [currentTextIndex, setCurrentTextIndex] = useState(0);
 
   // Animation texte
@@ -120,7 +117,7 @@ const Login = () => {
           {/* Texte animé */}
           <div className='text-center'>
             <h1 className="display-5 fw-bold mb-3">
-              Bienvenue sur <span className="text-primary">GesFlo</span>
+              Bienvenue sur <span className="text-primary">FlexEase</span>
             </h1>
             <p key={currentTextIndex} className="h4 animate-text">
               {texts[currentTextIndex]}
@@ -168,10 +165,10 @@ const Login = () => {
           <div className="w-100" style={{ maxWidth: '450px' }}>
             <div className="text-center mb-5">
               <img
-                src="/logo.png"
+                src="images/logo_ecobank.png"
                 alt="Logo"
                 width="80"
-                className="mb-3"
+                className="mb-3 rounded-circle"
               />
               <h2 className="fw-bold">Connexion</h2>
               <p className="text-muted">Entrez vos identifiants pour accéder à votre compte</p>
@@ -181,7 +178,7 @@ const Login = () => {
               <div className="mb-4">
                 <label htmlFor="username" className="form-label fw-bold">
                   <i className="bi bi-person-fill me-2 text-primary"></i>
-                  Email ou Téléphone
+                  Email
                 </label>
                 <div className="input-group">
                   <span className="input-group-text">
@@ -192,7 +189,7 @@ const Login = () => {
                     className={`form-control form-control-lg ${errors.username ? 'is-invalid' : ''}`}
                     id="username"
                     name="username"
-                    placeholder="email@exemple.com ou 0612345678"
+                    placeholder="email@ecobank.bf"
                     value={formData.username}
                     onChange={handleChange}
                     required

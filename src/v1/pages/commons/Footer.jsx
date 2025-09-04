@@ -12,8 +12,8 @@ const Footer = () => {
             <div className="text-center">
                 <strong>
                     <span className="bigger-120">
-                        <span className="text-primary">SANLAM-ALLIANZ</span>
-                        &nbsp;Application &copy; 2024 - {new Date().getFullYear()}
+                        <span className="text-primary text-uppercase">Ecobank-Burkina</span>
+                        &nbsp;  FlexEase &copy; 2024 - {new Date().getFullYear()}
                     </span>
                 </strong>
                  <p className="mb-0 small">

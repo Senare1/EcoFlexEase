@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import axios from 'axios';
 import api, { setRefreshTokenFn } from '../../services/api';
-import redirectUser from '../../services/redirectUser';
+import {redirectUser} from '../../services/redirectUser';
 
 const LOGIN_URL = 'auth/signin';
 const REFRESH_URL = 'auth/refresh-token';

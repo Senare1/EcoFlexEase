@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import UserAvatar from "../../components/ui/UserAvatar";
-import logo192 from "../../../assets/images/logo192.png";
+import logo192 from "../../../assets/images/logo_ecobank.png";
 import { useAuth } from "../../components/contexts/AuthContext";
 
 const NavBar = ({routes = []}) => {
@@ -44,9 +44,9 @@ const NavBar = ({routes = []}) => {
             alt="Logo GesFlo"
             width="40"
             height="40"
-            className="d-inline-block align-top rounded-circle me-2 border border-2 border-white"
+            className="d-inline-block align-top rounded-circle me-2 border-white"
           />
-          <span className="font-weight-bold d-none d-sm-inline">GesFlo</span>
+          <span className="font-weight-bold d-none d-sm-inline">FlexEase</span>
         </Link>
 
         {/* Bouton toggle mobile amélioré */}
@@ -165,7 +165,7 @@ const NavBar = ({routes = []}) => {
                     alt="Profile"
                     width="40"
                     height="40"
-                    className="rounded-circle border border-2 border-white"
+                    className="rounded-circle"
                   />
                   <span className="position-absolute bottom-0 end-0 p-1 bg-success border border-2 border-white rounded-circle"></span>
                 </div> :
