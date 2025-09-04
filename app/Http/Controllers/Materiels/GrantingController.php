@@ -13,6 +13,9 @@ use App\Models\Materiels\Office;
 use App\Models\Materiels\Partition;
 use App\Models\Utilisateurs\User;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class GrantingController extends Controller
 {
@@ -33,8 +36,10 @@ class GrantingController extends Controller
      */
     public function store(GrantingRequest $request)
     {
+        //Recupérer le matériel
         $material = Material::findOrFail($request->material_id);
 
+        //Recupérer le nom de base
         $baseName = $this->baseName($request->beneficiary_type);
         if (!$baseName) {
             return response()->json([
@@ -43,7 +48,7 @@ class GrantingController extends Controller
             ], 400);
         }
 
-        // Expirer le dernier octroi actif si nécessaire
+        // Expirer le dernier octroi actif du matériel si nécessaire
         $this->expireLastGranting($material);
 
         // Créer un nouvel octroi
@@ -53,24 +58,32 @@ class GrantingController extends Controller
             "material_id" => $request->material_id,
             "granting_date" => $request->granting_date ?? Carbon::now(),
             "expire_date" => $request->expire_date,
+            "state" => $request->state,
             "granting_motive_id" => $request->granting_motive_id,
             "is_actual" => true,
         ]);
 
         if($granting) {
-            // Définition du nom de désignation du matériel
-            $beneficiaryName = $granting->beneficiary->fullName ??
-            $granting->beneficiary->name ??
-            $granting->beneficiary->number ??
-            "Non octroyé";
+            /**
+             * Gérer les images du matériel lors de l'octroi
+            */
+            //Vérifier que des images ont été joins
+            $images = ['image_top', 'image_down', 'image_left', 'image_right'];
+            //Enregistrement des images
+            foreach ($images as $image) {
+                if ($request->hasFile($image)) {
+                    $fileName = "octroi_du_".$image.'_'. Carbon::now()->format('Y_m_d_H_i_s').".". $request->file($image)->extension();
+                    $path = $request->file($image)->storeAs('grantings', $fileName);
+                    $granting->$image = str_replace('public/', 'storage/', $path);
+                }
+            }
 
-            $material->designation_name = $material->designation_name
-                ? "{$material->designation_name}_{$material->materialModel->name}_{$beneficiaryName}"
-                : "{$material->materialModel->name}_{$beneficiaryName}";
+            //Mettre à jour l'octroi
+            $granting->save();
 
             // Mise à jour de la localisation
             $location_name = $this->parents_name($request->beneficiary_type, $request->beneficiary_id);
-            $material->localisation = $this->updateMaterialLocalisation($request->beneficiary_type, ...$location_name);
+            $material->localisation = $this->updateMaterialLocalisation($request->beneficiary_type, $location_name);
             $material->save();
         }
 
@@ -122,6 +135,9 @@ class GrantingController extends Controller
                 ? "{$material->materialModel->name}_{$beneficiaryName}"
                 : "{$material->materialModel->name}_{$beneficiaryName}";
 
+            //Mettre à jour l'octroi
+            $granting->save();
+
             // Mise à jour de la localisation
             $location_name = $this->parents_name($request->beneficiary_type, $request->beneficiary_id);
             $material->localisation = $this->updateMaterialLocalisation($request->beneficiary_type, ...$location_name);
@@ -167,53 +183,68 @@ class GrantingController extends Controller
         return $mapping[$beneficiaryType] ?? null;
     }
 
-    private function updateMaterialLocalisation($occupant_type, ...$location_name): string
+    private function updateMaterialLocalisation($beneficiary_type, $location_name): string
     {
-        return match ($occupant_type) {
-            "agencies" => "Agence_{$location_name["agency_name"]}_Ville_{$location_name["town_name"]}",
-            "partitions" => "Agence_{$location_name["agency_name"]}_Ville_{$location_name["town_name"]}_Partition_{$location_name["partition_name"]}",
-            "offices" => "Agence_{$location_name["agency_name"]}_Ville_{$location_name["town_name"]}_Partition_{$location_name["partition_name"]}_Bureau_{$location_name["office_name"]}_Adresse_{$location_name["office_address"]}",
-            "users" => "Agence_{$location_name["agency_name"]}_Ville_{$location_name["town_name"]}_Partition_{$location_name["partition_name"]}_Bureau_{$location_name["office_name"]}_Adresse_{$location_name["office_address"]}_Employé_{$location_name["employee_name"]}",
+        $agency_name = $location_name["agency_name"] ?? "";
+        $town_name = $location_name["town_name"] ?? "";
+        $partition_name = $location_name["partition_name"] ?? "";
+        $office_name = $location_name["office_name"] ?? "";
+        $office_address = $location_name["office_address"] ?? "";
+        $employee_name = $location_name["employee_name"] ?? "";
+
+        return match ($beneficiary_type) {
+            "agencies" => "Agence_{$agency_name}_Ville_{$town_name}",
+            "partitions" => "Agence_{$agency_name}_Ville_{$town_name}_Partition_{$partition_name}",
+            "offices" => "Agence_{$agency_name}_Ville_{$town_name}_Partition_{$partition_name}_Bureau_{$office_name}_Adresse_{$office_address}",
+            "users" => "Agence_{$agency_name}_Ville_{$town_name}_Partition_{$partition_name}_Bureau_{$office_name}_Adresse_{$office_address}_Employé_{$employee_name}",
             default => "Localisation inconnue"
         };
     }
 
-    private function parents_name($occupant_type, $occupant_id): array
+    /**
+     * Cette fonction permet de definir un nom de localisation qui est
+     * une chaîne de caractère qui sert de reference pour retrouver
+     * l'actuel emplacement du matériel
+     * @param string $beneficiary_type Type ou nature du bénéficiaire
+     * @param string $beneficiary_id L'idendifiant du bénéficiaire
+     *
+     * @return array Retourne un tableau contenu les nom combinables
+     */
+    private function parents_name($beneficiary_type, $beneficiary_id): array
     {
-        if ($occupant_type === "agencies") {
-            $agency = Agency::find($occupant_id);
+        if ($beneficiary_type === "agencies") {
+            $agency = Agency::find($beneficiary_id);
             return [
-                "agency_name" => $agency?->name ?? "Inconnu",
-                "town_name" => $agency?->town?->name ?? "Inconnu"
+                "agency_name" => $agency?->name ?? null,
+                "town_name" => $agency?->town?->name ?? null
             ];
-        } elseif ($occupant_type === "partitions") {
-            $partition = Partition::find($occupant_id);
+        } elseif ($beneficiary_type === "partitions") {
+            $partition = Partition::find($beneficiary_id);
             return [
-                "agency_name" => $partition?->agency?->name ?? "Inconnu",
-                "town_name" => $partition?->agency?->town?->name ?? "Inconnu",
-                "partition_name" => $partition?->name ?? "Inconnu"
+                "agency_name" => $partition?->agency?->name ?? null,
+                "town_name" => $partition?->agency?->town?->name ?? null,
+                "partition_name" => $partition?->name ?? null
             ];
-        } elseif ($occupant_type === "offices") {
-            $office = Office::find($occupant_id);
+        } elseif ($beneficiary_type === "offices") {
+            $office = Office::find($beneficiary_id);
             return [
-                "agency_name" => $office?->partition?->agency?->name ?? "Inconnu",
-                "town_name" => $office?->partition?->agency?->town?->name ?? "Inconnu",
-                "partition_name" => $office?->partition?->name ?? "Inconnu",
-                "office_name" => $office?->name ?? "Inconnu",
-                "office_address" => $office?->address ?? "Inconnu"
+                "agency_name" => $office?->partition?->agency?->name ?? null,
+                "town_name" => $office?->partition?->agency?->town?->name ?? null,
+                "partition_name" => $office?->partition?->name ?? null,
+                "office_name" => $office?->number ?? null,
+                "office_address" => $office?->address ?? null
             ];
-        } elseif ($occupant_type === "users") {
-            $employee = User::find($occupant_id);
-            $occupation = $employee?->occupation?->where("isActual", true)->first();
-
+        } elseif ($beneficiary_type === "users") {
+            $employee = User::find($beneficiary_id);
+            $occupation = $employee?->occupations?->where("isActual", true)->first();
             $office = $occupation?->office;
             return [
-                "agency_name" => $office?->partition?->agency?->name ?? "Inconnu",
-                "town_name" => $office?->partition?->agency?->town?->name ?? "Inconnu",
-                "partition_name" => $office?->partition?->name ?? "Inconnu",
-                "office_name" => $office?->name ?? "Inconnu",
-                "office_address" => $office?->address ?? "Inconnu",
-                "employee_name" => $employee?->fullName ?? "Inconnu"
+                "agency_name" => $office?->partition?->agency?->name ?? null,
+                "town_name" => $office?->partition?->agency?->town?->name ?? null,
+                "partition_name" => $office?->partition?->name ?? null,
+                "office_name" => $office?->name ?? null,
+                "office_address" => $office?->address ?? null,
+                "employee_name" => $employee?->fullName ?? null
             ];
         }
 
@@ -235,16 +266,124 @@ class GrantingController extends Controller
     /**
      * Mise à jour d'une attribution
      */
+    // public function update(GrantingRequest $request, Granting $granting)
+    // {
+    //     //Initialiser une transaction
+    //     DB::transaction();
+
+    //     try {
+    //         //1.Mise à jour des champs de bases de l'octroi
+    //         $granting->update($request->validated());
+
+    //         // 2. Gestion des images
+    //         $images = ['image_top', 'image_down', 'image_left', 'image_right'];
+    //         $hasImagesUpdated = false;
+
+    //         foreach ($images as $image) {
+    //             if ($request->hasFile($image)) {
+    //                 // Validation du fichier
+    //                 $request->validate([
+    //                     $image => 'image|mimes:jpeg,png,jpg,gif|max:2048'
+    //                 ]);
+
+    //                 // Supprimer l'ancienne image si elle existe
+    //                 if ($granting->$image && Storage::exists(str_replace('storage/', 'public/', $granting->$image))) {
+    //                     Storage::delete(str_replace('storage/', 'public/', $granting->$image));
+    //                 }
+
+    //                 // Enregistrer la nouvelle image avec un nom unique
+    //                 $fileName = "octroi_du_{$image}_".$granting->id.'_'.now()->format('Y_m_d_H_i_s').'.'.$request->file($image)->extension();
+    //                 $path = $request->file($image)->storeAs('grantings', $fileName);
+
+    //                 // Mettre à jour le champ correspondant
+    //                 $granting->$image = str_replace('public/', 'storage/', $path);
+    //                 $hasImagesUpdated = true;
+    //             }
+    //         }
+
+    //         if ($hasImagesUpdated) {
+    //             $granting->save();
+    //         }
+
+    //         //Valider la transaction
+    //         DB::commit();
+
+    //         return response()->json([
+    //             "status" => true,
+    //             "message" => "Attribution mise à jour avec succès.",
+    //             "granting" => new GrantingResource($granting->fresh()),
+    //         ]);
+
+    //     } catch (\Exception $e) {
+    //         //Annuler la transaction en cas d'erreur
+    //         DB::rollBack();
+
+    //         //Enregistrer l'erreur dans le log
+    //         Log::error("Granting update failed - Granting ID: {$granting->id} - Error: " . $e->getMessage());
+
+    //         return response()->json([
+    //             "status" => false,
+    //             "message" => "Une erreur est survenue lors de la mise à jour du matériel.",
+    //             "error" => config('app.debug') ? $e->getMessage() : null
+    //         ], 500);
+    //     }
+    // }
+
     public function update(GrantingRequest $request, Granting $granting)
     {
-        $granting->update($request->validated());
+        try {
+            return DB::transaction(function () use ($request, $granting) {
+                // 1. Mise à jour des champs de base
+                $granting->update($request->validated());
 
-        return response()->json([
-            "status" => true,
-            "message" => "Attribution mise à jour avec succès.",
-            "granting" => new GrantingResource($granting),
-        ]);
+                // 2. Gestion des images
+                $images = ['image_top', 'image_down', 'image_left', 'image_right'];
+                $hasImagesUpdated = false;
+
+                foreach ($images as $image) {
+                    if ($request->hasFile($image)) {
+                        // Validation du fichier
+                        $request->validate([
+                            $image => 'image|mimes:jpeg,png,jpg,gif|max:2048'
+                        ]);
+
+                        // Suppression de l'ancienne image si elle existe
+                        $oldPath = str_replace('storage/', 'public/', $granting->$image);
+                        if ($granting->$image && Storage::exists($oldPath)) {
+                            Storage::delete($oldPath);
+                        }
+
+                        // Enregistrement de la nouvelle image
+                        $fileName = "octroi_du_{$image}_" . $granting->id . '_' . now()->format('Y_m_d_H_i_s') . '.' . $request->file($image)->extension();
+                        $path = $request->file($image)->storeAs('grantings', $fileName);
+
+                        // Mise à jour du champ image
+                        $granting->$image = str_replace('public/', 'storage/', $path);
+                        $hasImagesUpdated = true;
+                    }
+                }
+
+                if ($hasImagesUpdated) {
+                    $granting->save();
+                }
+
+                return response()->json([
+                    "status" => true,
+                    "message" => "Attribution mise à jour avec succès.",
+                    "granting" => new GrantingResource($granting->fresh()),
+                ]);
+            });
+        } catch (\Exception $e) {
+            Log::error("Granting update failed - Granting ID: {$granting->id} - Error: " . $e->getMessage());
+
+            return response()->json([
+                "status" => false,
+                "message" => "Une erreur est survenue lors de la mise à jour du matériel.",
+                "error" => config('app.debug') ? $e->getMessage() : null
+            ], 500);
+        }
     }
+
 
     /**
      * Suppression d'une attribution

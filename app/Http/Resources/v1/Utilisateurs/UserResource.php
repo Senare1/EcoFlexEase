@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Resources\Inventaires;
+namespace App\Http\Resources\v1\Utilisateurs;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-class InventorySessionResource extends JsonResource
+class UserResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
@@ -14,18 +14,15 @@ class InventorySessionResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-
         return [
             'id' => $this->id,
             'created_at' => $this->created_at?->toDateTimeString(),
             'updated_at' => $this->updated_at?->toDateTimeString(),
-            'name' => $this->name,
-            'start_date' => $this->start_date,
-            'end_date' => $this->end_date ?? null,
-            'is_closed' => $this->is_closed?"true":"false",
-            "goals" => $this->goals,
-            "chief_id" => $this->chief_id??null,
-            "chief" => $this->chief ?? "Non défini"
+            'email' => $this->email,
+            'fullName' => $this->fullName ? ucwords($this->fullName) : null,
+            'registerNumber' => $this->registerNumber,
+            'role_id'=>$this->role_id ?? null,
+            'role' => $this->role?->name,
         ];
     }
 }

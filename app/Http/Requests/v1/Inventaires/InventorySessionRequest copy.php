@@ -18,7 +18,6 @@ class InventorySessionRequest extends FormRequest
             'start_date' => 'required|date|after_or_equal:today',
             'end_date' => 'nullable|date|after:start_date',
             'goals' => 'nullable|string',
-            'is_closed' => 'boolean',
             'chief_id' => 'nullable|uuid|exists:users,id',
         ];
 
@@ -28,7 +27,6 @@ class InventorySessionRequest extends FormRequest
                 'start_date' => 'sometimes|date|after_or_equal:today',
                 'end_date' => 'nullable|date|after:start_date',
                 'goals' => 'nullable|string',
-                'is_closed' => 'sometimes|boolean',
                 'chief_id' => 'nullable|uuid|exists:users,id',
             ];
         }
@@ -51,8 +49,6 @@ class InventorySessionRequest extends FormRequest
             'end_date.after' => 'La date de fin doit être postérieure à la date de début.',
 
             'goals.string' => 'Les objectifs de la session doivent être un texte.',
-
-            'is_closed.boolean' => 'Le statut de clôture doit être vrai ou faux.',
 
             'chief_id.uuid' => 'L\'ID du chef doit être un UUID valide.',
             'chief_id.exists' => 'Le chef sélectionné est introuvable.',

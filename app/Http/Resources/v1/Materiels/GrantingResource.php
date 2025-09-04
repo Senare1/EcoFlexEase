@@ -15,6 +15,7 @@ class GrantingResource extends JsonResource
     {
         // Récupérer la traduction et le route du bénéficiaire
         [$beneficiaryRoute, $beneficiaryType] = $this->translateBeneficiaryType();
+        $app_url = "http://127.0.0.1:8000/storage/";
 
         return [
             'id' => $this->id,
@@ -23,6 +24,7 @@ class GrantingResource extends JsonResource
             "beneficiaryType" => $beneficiaryType,
             "beneficiary_route" => $beneficiaryRoute,
             'beneficiary_type' => $this->beneficiary_type,
+            'beneficiary_id' => $this->beneficiary_id,
 
             'beneficiary' => $this->beneficiary
                 ? ($this->beneficiary->name ?? $this->beneficiary->number ?? $this->beneficiary->fullName ?? null)
@@ -32,7 +34,12 @@ class GrantingResource extends JsonResource
             'material' => $this->material?->designation_name,
             'material_id' => $this->material?->id,
             'granting_motive_id' => $this->grantingMotive?->id,
-            'is_actual' => $this->is_actual
+            'is_actual' => $this->is_actual,
+            'state'=>$this->state,
+            "image_top" => $this->image_top ? $app_url.$this->image_top : null,
+            "image_down" => $this->image_down ? $app_url.$this->image_down : null,
+            "image_left" => $this->image_left ? $app_url.$this->image_left : null,
+            "image_right" => $this->image_right ? $app_url.$this->image_right : null,
         ];
     }
 

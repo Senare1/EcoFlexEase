@@ -386,62 +386,66 @@ class CommonController extends Controller
         ], 200);
     }
 
-    // public function chiefStatistique(){
 
-    //     //Recupérer les inventaires qui ont un état bon par nom de session
-    //     ["session_name","number_inventories_with_good_state"] = Inventory::where("material_state","En bon état")->get();
+    // public function chiefStatistique()
+    // {
+    //     // Récupérer les statistiques des inventaires groupées par session
+    //     $states = InventorySession::withCount([
+    //         'inventories as number_inventories_with_good_state' => function ($query) {
+    //             $query->where('material_state', 'En bon état');
+    //         },
+    //         'inventories as number_inventories_with_bad_state' => function ($query) {
+    //             $query->where('material_state', 'Usagé');
+    //         },
+    //         'inventories as number_inventories_with_present_status' => function ($query) {
+    //             $query->where('material_status', 'Présent');
+    //         },
+    //         'inventories as number_inventories_with_abscent_status' => function ($query) {
+    //             $query->where('material_status', 'Abscent');
+    //         }
+    //     ])->get(['id','name']); // On récupère juste l'ID et le nom de la session
 
-
-    //     //Recupérer les inventaires qui ont un état usagé par nom de session
-    //     ["session_name","number_inventories_with_bad_status"] = Inventory::where("material_state","Usagé")->get();
-
-    //     //Recupérer les inventaires qui ont un statut de matériel présent par nom de session
-    //     ["session_name","number_inventories_with_present_status"] = Inventory::where("material_status","Présent")->get();
-
-    //     //Recupérer les inventaires qui ont un état statut de matériel abscent par nom de session
-    //     ["session_name","number_inventories_with_abscent_status"] = Inventory::where("material_status","Abscent")->get();
-
+    //     return response()->json(["status"=>true,"states"=>$states]);
     // }
-
 
     public function chiefStatistique()
 {
-    // Récupérer les statistiques des inventaires groupées par session
-    $stats = InventorySession::withCount([
-        'inventories as number_inventories_with_good_state' => function ($query) {
-            $query->where('material_state', 'En bon état');
-        },
-        'inventories as number_inventories_with_bad_state' => function ($query) {
-            $query->where('material_state', 'Usagé');
-        },
-        'inventories as number_inventories_with_present_status' => function ($query) {
-            $query->where('material_status', 'Présent');
-        },
-        'inventories as number_inventories_with_abscent_status' => function ($query) {
-            $query->where('material_status', 'Abscent');
-        }
-    ])->get(['id', 'name']); // On récupère juste l'ID et le nom de la session
+    $states = InventorySession::withCount([
+        'inventories as number_inventories_with_good_state' => fn($q) => $q->where('material_state', 'En bon état'),
+        'inventories as number_inventories_with_bad_state' => fn($q) => $q->where('material_state', 'Usagé'),
+        'inventories as number_inventories_with_present_status' => fn($q) => $q->where('material_status', 'Présent'),
+        'inventories as number_inventories_with_abscent_status' => fn($q) => $q->where('material_status', 'Abscent')
+    ])->get(['id', 'name'])->map(function ($session) {
+        return [
+            'id' => $session->id,
+            'name' => $session->name,
+            'Bon état' => $session->number_inventories_with_good_state,
+            'Usagé' => $session->number_inventories_with_bad_state,
+            'Présent' => $session->number_inventories_with_present_status,
+            'Abscent' => $session->number_inventories_with_abscent_status
+        ];
+    });
 
-    return response()->json($stats);
+    return response()->json(["status" => true, "states" => $states]);
 }
 
-public function getInventoryOptions(){
-    return response()->json([
-        "status"=>true,
-        "agencies"=>AgencyResource::collection(Agency::all()),
-        "partitions"=>PartitionResource::collection(Partition::all()),
-        "offices"=>OfficeResource::collection(Office::all()),
-        "users"=>UserResource::collection(User::all()),
-    ]);
-}
+    public function getInventoryOptions(){
+        return response()->json([
+            "status"=>true,
+            "agencies"=>AgencyResource::collection(Agency::all()),
+            "partitions"=>PartitionResource::collection(Partition::all()),
+            "offices"=>OfficeResource::collection(Office::all()),
+            "users"=>UserResource::collection(User::all()),
+        ]);
+    }
 
-public function getMaterialWithCodeImmobilisation(Request $request){
-    $material = Material::find('code_immobilisation',$request->code_immobilisation);
-    return response()->json([
-        "status"=>true,
-        "material"=>$material
-    ],200);
-}
+    public function getMaterialWithCodeImmobilisation(Request $request){
+        $material = Material::find('code_immobilisation',$request->code_immobilisation);
+        return response()->json([
+            "status"=>true,
+            "material"=>$material
+        ],200);
+    }
 
 
 }

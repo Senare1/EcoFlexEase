@@ -17,6 +17,11 @@ class Granting extends Model
             'beneficiary_type',
             'granting_date',
             'expire_date',
+            'state',
+            'image_top',
+            'image_down',
+            'image_left',
+            'image_right',
             "is_actual",
             "attributes",
         ];

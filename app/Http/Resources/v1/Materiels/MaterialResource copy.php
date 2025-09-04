@@ -14,6 +14,15 @@ class MaterialResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $occupantType = "--";
+        $occupant = "--";
+
+        //Trouver le dernier octroi du matériel
+        $granting = $this->grantings()->where("is_actual",true)->first();
+        if($granting) {
+            $occupantType = $granting->beneficiaryType;
+            $occupant = $granting->beneficiary;
+        }
         return [
             'id' => $this->id,
             'created_at' => $this->created_at?->toDateTimeString(),
@@ -27,6 +36,8 @@ class MaterialResource extends JsonResource
             "materialModel"=>$this->materialModel->name ?? null,
             "material_model_id"=>$this->material_model_id,
             "localisation" => $this->localisation ?? null,
+            "occupantType" => $occupantType,
+            "occupant"=> $occupant,
             "image_top" => $this->image_top ?? null,
             "image_down" => $this->image_down ?? null,
             "image_left" => $this->image_left ?? null,

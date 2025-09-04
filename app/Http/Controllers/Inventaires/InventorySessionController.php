@@ -29,32 +29,13 @@ class InventorySessionController extends Controller
      */
     public function store(InventorySessionRequest $request)
     {
-        //Verify if there are running session
-        //Get the last session
-        // $session = InventorySession::where("is_closed",false)->first();
+        $chief = $request->user();
 
-        $session = InventorySession::create([
-            "start_date"=>$request->start_date,
-            "start_date"=>$request->end_date,
-            "name"=>$request->name,
-            "goals"=>$request->goals,
-        ]);
+        $session = InventorySession::create($request->validated());
 
-        // //Close this session
-        // if($session){
-        //     if(!$session->end_date || $session->end_date >= Carbon::now()){
-        //         $session->end_date = Carbon::now();
-        //         $session->is_closed = true;
-        //         $session->save();
-        //     }
-        // }
+        if($session) $session->chief_id = $chief->id;
+        $session->save();
 
-        // $inventory_session = InventorySession::create([
-        //     "name"=> $request->name,
-        //     "start_date" => $request->start_date,
-        //     "end_date" => $request->end_date,
-        //     "goals" => $request->goals,
-        // ]);
         return response()->json([
             "status"=>true,
             "message"=>"Session d'inventaire créee avec succès.",

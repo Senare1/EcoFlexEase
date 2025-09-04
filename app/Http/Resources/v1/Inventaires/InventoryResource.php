@@ -19,6 +19,7 @@ class InventoryResource extends JsonResource
     {
         // Récupérer la traduction et le route du bénéficiaire
         [$occupantRoute, $occupantType] = $this->translateoccupantType();
+        $app_url = "http://127.0.0.1:8000/storage/";
 
         return [
             'id' => $this->id,
@@ -36,7 +37,7 @@ class InventoryResource extends JsonResource
             "occupantType" => $occupantType,
             "occupant_route" => $occupantRoute,
             'occupant_type' => $this->occupant_type,
-            'occupant' => $this->occupant? ($this->occupant->name ?? $this->occupant->number ?? $this->occupant->fullName ?? "En stock"): "En stock",
+            'occupant' => $this->occupant? ($this->occupant->name ?? $this->occupant->number ?? $this->occupant->fullName ?? "--"): "--",
             'material_designation_name' => $this->material_designation_name ?? null,
             'material_id' => $this->material_id,
             'inventory_session_id' => $this->inventory_session_id,
@@ -45,10 +46,10 @@ class InventoryResource extends JsonResource
             'end_date_session' => $this->inventorySession->end_date ?? null,
             'inventor_id' =>$this->inventor_id,
             'inventor' => $this->inventor?->fullName,
-            "material_image_top" => $this->material_image_top ?? null,
-            "material_image_down" => $this->material_image_down ?? null,
-            "material_image_left" => $this->material_image_left ?? null,
-            "material_image_right" => $this->material_image_right ?? null,
+            "image_top" => $this->material_image_top ? $app_url.$this->material_image_top : null,
+            "image_down" => $this->material_image_down ? $app_url.$this->material_image_down : null,
+            "image_left" => $this->material_image_left ? $app_url.$this->material_image_left : null,
+            "image_right" => $this->material_image_right ? $app_url.$this->material_image_right : null,
         ];
     }
 
@@ -68,6 +69,6 @@ class InventoryResource extends JsonResource
             User::class => ["users", "Employé"],
         ];
 
-        return $translations[$this->occupant_type] ?? ["unknown", "En stock"];
+        return $translations[$this->occupant_type] ?? ["unknown", "--"];
     }
 }

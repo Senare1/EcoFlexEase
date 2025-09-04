@@ -14,6 +14,8 @@ use App\Models\Materiels\Office;
 use App\Models\Materiels\Partition;
 use App\Models\Utilisateurs\User;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class MaterialController extends Controller
@@ -93,7 +95,7 @@ class MaterialController extends Controller
                 }
             }
         }else {
-            $material->localisation ? null : $material->localisation = "En stock d'abord";
+            $material->localisation ? null : $material->localisation = "--";
             $material->save();
         }
 
@@ -109,10 +111,15 @@ class MaterialController extends Controller
     {
         return match ($occupant_type) {
             "agencies" => "{$location_name["agency_name"]}_{$location_name["town_name"]}",
-            "partitions" => "{$location_name["agency_name"]}_{$location_name["town_name"]}_{$location_name["partition_name"]}",
-            "offices" => "{$location_name["agency_name"]}_{$location_name["town_name"]}_{$location_name["partition_name"]}_{$location_name["office_name"]}_{$location_name["office_address"]}",
-            "users" => "{$location_name["agency_name"]}_{$location_name["town_name"]}_{$location_name["partition_name"]}_{$location_name["office_name"]}_{$location_name["office_address"]}_{$location_name["employee_name"]}",
-            default => "Localisation inconnue"
+            "partitions" => "{$location_name["agency_name"]}_{$location_name["town_name"]}_
+                {$location_name["partition_name"]}",
+            "offices" => "{$location_name["agency_name"]}_
+                {$location_name["town_name"]}_{$location_name["partition_name"]}_
+                {$location_name["office_name"]}_{$location_name["office_address"]}",
+            "users" => "{$location_name["agency_name"]}_{$location_name["town_name"]}_
+                {$location_name["partition_name"]}_{$location_name["office_name"]}_
+                {$location_name["office_address"]}_{$location_name["employee_name"]}",
+            default => "Localisation Non définie"
         };
     }
 
@@ -167,7 +174,9 @@ class MaterialController extends Controller
         $material->load(['grantings','inventories']);
         $grantings = $material->grantings;
         $current_granting = $grantings->where('is_actual',true)->first();
-        $occupant_type_name = $current_granting->beneficiary->name ?? $current_granting->beneficiary->number ?? $current_granting->beneficiary->fullName ?? "Non octroyé";
+        $occupant_type_name = $current_granting->beneficiary->name ??
+            $current_granting->beneficiary->number ??
+            $current_granting->beneficiary->fullName ?? "Non octroyé";
 
         return response()->json([
             "status"=>true,
@@ -217,14 +226,63 @@ class MaterialController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Material $material, MaterialRequest $request)
+    public function update(MaterialRequest $request, Material $material)
     {
-        $material->update($request->all());
-        return response()->json([
-            "status"=>true,
-            "message"=>"Matériel mis à jour avec succès.",
-            "material"=>new MaterialResource($material)
-        ]);
+        DB::beginTransaction();
+
+        try {
+            // 1. Mise à jour des données de base
+            $material->update($request->validated());
+
+            // 2. Gestion des images
+            $images = ['image_top', 'image_down', 'image_left', 'image_right'];
+            $hasImagesUpdated = false;
+
+            foreach ($images as $image) {
+                if ($request->hasFile($image)) {
+                    // Validation du fichier
+                    $request->validate([
+                        $image => 'image|mimes:jpeg,png,jpg,gif|max:2048'
+                    ]);
+
+                    // Supprimer l'ancienne image si elle existe
+                    if ($material->$image && Storage::exists(str_replace('storage/', 'public/', $material->$image))) {
+                        Storage::delete(str_replace('storage/', 'public/', $material->$image));
+                    }
+
+                    // Enregistrer la nouvelle image avec un nom unique
+                    $fileName = "material_du_{$image}_".$material->id.'_'.now()->format('Y_m_d_H_i_s').'.'.$request->file($image)->extension();
+                    $path = $request->file($image)->storeAs('materials', $fileName);
+
+                    // Mettre à jour le champ correspondant
+                    $material->$image = str_replace('public/', 'storage/', $path);
+                    $hasImagesUpdated = true;
+                }
+            }
+
+            if ($hasImagesUpdated) {
+                $material->save();
+            }
+
+            DB::commit();
+
+            return response()->json([
+                "status" => true,
+                "message" => "Matériel mis à jour avec succès.",
+                "material" => new MaterialResource($material->fresh())
+            ]);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            Log::error("Material update failed - Material ID: {$material->id} - Error: " . $e->getMessage());
+
+            return response()->json([
+                "status" => false,
+                "message" => "Une erreur est survenue lors de la mise à jour du matériel.",
+                "error" => config('app.debug') ? $e->getMessage() : null
+            ], 500);
+        }
     }
 
     /**
